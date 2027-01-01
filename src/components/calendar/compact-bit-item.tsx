@@ -45,6 +45,7 @@ export function CompactBitItem({
   return (
     <div
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId(variant, item.id)}
       {...attributes}
       {...listeners}
       className={cn(

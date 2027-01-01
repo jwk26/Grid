@@ -11,13 +11,6 @@ type MotionAsideProps = ComponentPropsWithoutRef<"aside"> & {
 };
 
 const dndState = vi.hoisted(() => ({
-  conflictState: {
-    open: false,
-    parentDeadline: 0,
-    parentDeadlineAllDay: false,
-  },
-  handleConflictKeepChild: vi.fn(),
-  handleConflictUpdateParent: vi.fn(),
   handleDragEnd: vi.fn(),
   handleDragOver: vi.fn(),
   overTargetId: null as string | null,
@@ -50,8 +43,8 @@ vi.mock("@/components/layout/sidebar", () => ({
   Sidebar: () => <div data-testid="sidebar" />,
 }));
 
-vi.mock("@/components/shared/deadline-conflict-modal", () => ({
-  DeadlineConflictModal: () => null,
+vi.mock("@/components/calendar/drop-questions", () => ({
+  DropQuestions: () => null,
 }));
 
 vi.mock("@/hooks/use-calendar-drop", () => ({

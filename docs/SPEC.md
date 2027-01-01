@@ -1500,6 +1500,8 @@ One rule for the pointer and the keys (from Phase 75). Let go on its own day, no
 
 - **All day ends later than a time:** a task without a time, dropped on the very day its project is due at 15:00, is later than it and asks, as the create window does, and so is a step without a time on the day its task is due at a time (user, 2027-01-01).
 - When both are needed, the question about the parent comes first. Until the answer the item stands where it was; 취소 leaves it there. The question closes with the press, not with the server's answer (Phase 67 mi-20), and draws its last words while it goes (Phase 60 mi-24).
+- From the answer on the item stands on its new day, also while the account is read and while a step's date waits for its place. Dropped back on the day it has stored, or on the left list when it has none, what waits is taken back.
+- A step back or forward in the history takes an open question away, and nothing is written. After a question the focus is on the card that was dragged, or on the item on its day.
 - A save that moves the parent's deadline reads the account again first, as in the edit window ([Editing](#create-and-edit-windows-modal--not-a-route-from-phase-65)): with a newer deadline the question comes again, and when the item is gone nothing is sent.
 - A card of a day let go on the left list, wherever in it, loses its date, as by its menu. One that came from the list keeps it (user, 2026-12-26).
 
@@ -1547,7 +1549,7 @@ Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-f
 - **Right — Weekly Schedule:**
   - 7 vertical day columns (Sun–Sat), tall and scrollable.
   - "Drop items here" placeholder in empty columns.
-  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). One without a time gets the day, all day, and a Chunk later than its Bit's deadline and its Node's too goes back with a toast (from Phase 75, Task 363: [What a drop does](#what-a-drop-does); its questions from Task 364).
+  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). One without a time gets the day, all day, and a Chunk later than its Bit's deadline and its Node's too goes back with a toast (from Phase 75: [What a drop does](#what-a-drop-does), with its questions).
   - **1 item in a day:** Standard Bit component.
   - **2+ items:** Compact list (colored left border, title, time on right, date badge in corner).
   - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest; equal ones as the [Calendar](#calendar-from-phases-75-and-76) says.
@@ -1910,8 +1912,8 @@ comes again. What the question has not covered yet (the kind was switched, or th
 parent's deadline changed meanwhile and the server refused with
 `deadline_exceeds_parent`) it asks on 만들기 or 저장. Only the parent itself is moved.
 An item that was already later is asked about only when its date or its parent
-changes here. The task window asks it from Phase 68; the Calendar keeps the older
-question until Phase 75 ([What a drop does](#what-a-drop-does)). The breadcrumb's date is not held to the parent's.
+changes here. The task window asks it from Phase 68, and a drop on
+the Calendar from Phase 75 ([What a drop does](#what-a-drop-does)). The breadcrumb's date is not held to the parent's.
 
 **Creating and saving.** `Enter` in the title, `⌘Enter` anywhere in the window, or
 the button, each once for a held key; an `Enter` that ends a Hangul syllable does
@@ -4323,7 +4325,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
 | `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
 | `src/lib/utils/month-fit.ts` *(Phase 75)* | How many of a day's items fit at the foot of a day of the month, and what "+N" counts (Task 360; until Phase 76 draws the month) |
-| `src/lib/utils/calendar-items.ts`, `calendar-list.ts`, `calendar-drop.ts`; `src/hooks/use-calendar-drop.ts` *(Phase 75)* | What a day, a week and a month hold and the order of the left list; what a drop comes to; its one owner, with its questions ([Calendar](#calendar-from-phases-75-and-76)) |
+| `src/lib/utils/calendar-items.ts`, `calendar-list.ts`, `calendar-drop.ts`; `src/hooks/use-calendar-drop.ts`, `src/components/calendar/drop-questions.tsx`, `src/lib/calendar-focus.ts` *(Phase 75)* | What a day, a week and a month hold and the order of the left list; what a drop comes to; its one owner, its questions, and the focus after them ([Calendar](#calendar-from-phases-75-and-76)) |
 | `src/components/calendar/row-card.tsx`, `src/components/calendar/left-list/`; `src/hooks/use-calendar-keys.ts`, `use-day-focus.ts`; `src/lib/copy/calendar.ts` *(Phase 76)* | The card of a project, a task and a step; the left list; the keys of the head and the focus over the days; the words |
 | `src/lib/utils/archive-contents.ts`, `src/lib/utils/item-place.ts`, `src/lib/utils/find-text.ts` *(Phase 73)* | Covers, contents, counts, order and search of the Archive; where an item stands ("홈 › …", "아카이브 › …", "아이디어") and what is with the project above it; a found word in a title. Pure, used by both screens |
 | `src/hooks/use-move-to-archive.ts`, `src/hooks/use-restore.ts` *(Phase 73)* | The one owner of an archive with its Undo, and of a restore with its toast and Undo; plain functions behind the hooks, so Undo works from any page |

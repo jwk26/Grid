@@ -177,3 +177,34 @@ it("says what a second, separately written rule says, on made-up accounts", () =
   expect(Object.keys(met).sort()).toEqual(["bit", "bit asks", "bit asks pulls", "bit pulls", "chunk", "chunk asks", "node", "node pulls", "own-day", "refused"]);
   for (const count of Object.values(met)) expect(count).toBeGreaterThan(20);
 });
+
+// What is on screen while a date of the item waits, over what is stored (Task 364).
+describe("with a date on screen that is not stored yet", () => {
+  const drop = (item: CalendarDropItem, target: Parameters<typeof calendarDrop>[1], rows: AccountRows, due: Date_) => calendarDrop(item, target, rows, new Map([[item.id, due]]));
+  const day = (date: number) => ({ kind: "day", day: june(date) }) as const;
+  const LIST = { kind: "list", isFromDay: true } as const;
+
+  it.each([["a task", COPY, "copy"], ["a step", REVIEW, "review"]] as const)("%s", (_, item, key) => {
+    const rows = account({ [key]: allDay(10) });
+    // The day it shows, and the one it has stored.
+    expect(drop(item, day(12), rows, allDay(12))).toEqual({ kind: "own-day" });
+    expect(drop(item, day(10), rows, allDay(12))).toEqual({ kind: "back" });
+    // The time that shows is kept, so the stored day alone is not what is stored.
+    expect(drop(item, day(10), rows, timed(12, 15))).toMatchObject({ kind: "day", due: timed(10, 15) });
+    expect(drop(item, day(13), rows, timed(12, 15))).toMatchObject({ kind: "day", due: timed(13, 15) });
+    // A first date that waits is taken back on the left list, and a clear that waits by the stored day.
+    expect(drop(item, LIST, account({}), allDay(12))).toEqual({ kind: "back" });
+    expect(drop(item, LIST, rows, allDay(12))).toEqual({ kind: "clear" });
+    expect(drop(item, day(10), rows, NONE)).toEqual({ kind: "back" });
+    expect(drop(item, LIST, rows, NONE)).toEqual({ kind: "none" });
+  });
+  it("takes a stored date back also when it is later than every parent's", () => {
+    const rows = account({ site: allDay(5), copy: allDay(6), review: allDay(10) });
+    expect(drop(REVIEW, day(10), rows, allDay(4))).toEqual({ kind: "back" });
+  });
+  it("lists what is inside by the stored date, which is what moves", () => {
+    const rows = account({ copy: allDay(10), review: allDay(18) });
+    expect(short(drop(COPY, day(15), rows, allDay(20)))).toMatchObject({ pull: [] });
+    expect(short(drop(COPY, day(9), rows, allDay(20)))).toMatchObject({ pull: ["review"] });
+  });
+});

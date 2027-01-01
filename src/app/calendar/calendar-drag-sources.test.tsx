@@ -71,7 +71,7 @@ async function drag(card: Element, from: { x: number; y: number }, to: { x: numb
   fireEvent.mouseUp(document, { clientX: to.x, clientY: to.y });
   await settle(60);
 }
-const writes = () => [store.updateNode, store.updateBit, store.updateChunk].flatMap((write) => write.mock.calls);
+const writes = () => [store.updateNode, store.updateBit, store.updateChunk].flatMap((write) => write.mock.calls).map(([id, due]) => [id, due]);
 
 const copyInItems = () => within(itemsPool()).getByRole("button", { name: "Open Copy" }).parentElement!;
 /** The row of a project or a task in the Node pool, and the grip it is dragged by. */
@@ -86,6 +86,7 @@ beforeEach(() => {
   store.getCalendarItems.mockResolvedValue({ nodes: [SITE, PAGES], bits: [COPY], chunks: [] });
   data.value = {
     rows: { nodes: [SITE, PAGES], bits: [COPY], chunks: [] },
+    stored: { nodes: [SITE, PAGES], bits: [COPY], chunks: [] },
     nodeMap: new Map([SITE, PAGES].map((node) => [node.id, node])),
     bitMap: new Map([[COPY.id, COPY]]),
     colorMap: new Map(),
@@ -94,7 +95,7 @@ beforeEach(() => {
     isLoading: false,
   };
   useCalendarStore.setState({ drillDownPath: [], currentWeekStart: new Date(2026, 3, 12), expandedDay: null, isPoolCollapsed: false });
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     if (this.matches("section") && this.contains(screen.queryByRole("heading", { name: "Node pool" }))) return box(0, 48, 288, 500);
     if (this.matches("section") && this.contains(screen.queryByRole("heading", { name: "Items pool" }))) return box(0, 548, 288, 400);
@@ -168,11 +169,30 @@ describe("a task that is in both pools and on a day", () => {
 
 describe("a project in the Node pool", () => {
   it("goes to the day under the pointer by its own id, as an icon and as a row", async () => {
-    await drag(nodePool().querySelector('[aria-roledescription="draggable"]')!, NODES, dayAt(14));
+    await drag(nodePool().querySelector('[aria-roledescription="draggable"]')!, NODES, dayAt(17));
     openSite();
     await drag(gripOf(rowInNodes("Pages")), NODES, dayAt(15));
     expect(writes().map(([id]) => id)).toEqual(["site", "pages"]);
   });
+});
+
+it("asks about what is later inside after a real drag, which its own second press does not answer, and gives the focus back", async () => {
+  const icon = nodePool().querySelector<HTMLElement>('[aria-roledescription="draggable"]')!;
+  await lift(icon, NODES);
+  fireEvent.mouseMove(document, { clientX: dayAt(14).x, clientY: dayAt(14).y });
+  await settle();
+  fireEvent(window, new MouseEvent("pointerup", { clientX: dayAt(14).x, clientY: dayAt(14).y }));
+  fireEvent.mouseUp(document, { clientX: dayAt(14).x, clientY: dayAt(14).y });
+  await settle(60);
+  const yes = screen.getByRole("button", { name: "함께 조정" });
+  const at = { clientX: dayAt(14).x + 1, clientY: dayAt(14).y, bubbles: true, cancelable: true };
+  fireEvent(yes, new MouseEvent("pointerdown", at));
+  fireEvent(yes, new MouseEvent("click", { ...at, detail: 2 }));
+  await settle();
+  expect([screen.queryByRole("alertdialog") === null, writes()]).toEqual([false, []]);
+  fireEvent.click(screen.getByRole("button", { name: "마감일 바꾸기 그만두기" }));
+  await settle(50);
+  expect([writes(), document.activeElement?.getAttribute("data-drag-id")]).toEqual([[], "node-pool:site"]);
 });
 
 it("gives the card of each place an id of its own", async () => {

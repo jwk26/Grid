@@ -23,10 +23,15 @@ export type StepDate = {
   read: () => Promise<readonly Chunk[]>;
   /** Its one call. */
   write: (place?: ChunkPlaceByDate) => Promise<void>;
+  /**
+   * What has to be known before it may go, asked once; it never throws. `null`: it goes. Otherwise it does not, and what
+   * comes back is called, unless the date was taken back or replaced by then.
+   */
+  check?: () => Promise<(() => void) | null>;
   /** With `null` once it is saved, before the step shows what is stored; never for one that was not sent. */
   onEnd?: (error: unknown) => void;
 };
-type Waiting = StepDate & { mark: StepChoice; /** The newest choice before it. */ before: number | undefined };
+type Waiting = StepDate & { mark: StepChoice; /** The newest choice before it. */ before: number | undefined; /** Its check has ended. */ isReady: boolean };
 
 /** What an open window adds. */
 type Window = {
@@ -67,6 +72,7 @@ export class StepQueue {
   private press: Promise<void> | null = null;
   private isPressOver = false;
   private running: Promise<void> | null = null;
+  private readonly checks = new Set<Promise<void>>();
   private isAgain = false;
 
   /** Opens with the window; what it returns closes it. */
@@ -96,27 +102,50 @@ export class StepQueue {
     const older = this.waiting.get(stepId);
     // Its time alone was cleared: the day is as new as before.
     const isDayLeft = older !== undefined && this.takesPlace(older) && date.due.deadline !== null;
-    this.waiting.set(stepId, {
+    const mine: Waiting = {
       ...date,
       mark,
       takesPlace: date.takesPlace || isDayLeft,
       before: older === undefined ? this.newest.get(stepId) : older.before,
-    });
+      isReady: date.check === undefined,
+    };
+    this.waiting.set(stepId, mine);
     this.newest.set(stepId, mark.at);
     this.show(stepId, date.due);
+    if (date.check !== undefined) this.check(mine, date.check);
     void this.run();
+  }
+
+  /** That date alone waits for it; the others go meanwhile. */
+  private check(mine: Waiting, ask: () => Promise<(() => void) | null>): void {
+    const { stepId } = mine.mark;
+    const checked = ask().then((refuse) => {
+      this.checks.delete(checked);
+      if (this.waiting.get(stepId) !== mine) return;
+      if (refuse === null) mine.isReady = true;
+      else {
+        this.forget(mine);
+        refuse();
+      }
+      void this.run();
+    });
+    this.checks.add(checked);
   }
 
   /** The date that waits for the step is not wanted any more. */
   takeBack(stepId: string): void {
     const older = this.waiting.get(stepId);
     if (older === undefined) return;
-    this.waiting.delete(stepId);
-    if (older.before === undefined) this.newest.delete(stepId);
-    else this.newest.set(stepId, older.before);
-    this.show(stepId, null);
+    this.forget(older);
     // Another may have waited for it.
     void this.run();
+  }
+
+  private forget({ mark: { stepId }, before }: Waiting): void {
+    this.waiting.delete(stepId);
+    if (before === undefined) this.newest.delete(stepId);
+    else this.newest.set(stepId, before);
+    this.show(stepId, null);
   }
 
   /** No newer date was given for its step. */
@@ -132,7 +161,12 @@ export class StepQueue {
     return this.waiting.size > 0;
   }
 
-  /** The task itself is about to go: what waits is sent now, without its place. */
+  /** Every check has ended. */
+  async checked(): Promise<void> {
+    while (this.checks.size > 0) await Promise.all(this.checks);
+  }
+
+  /** The task itself is about to go: what waits is sent now, without its place; not what is still being checked. */
   async sendAll(): Promise<void> {
     for (const date of this.waiting.values()) date.takesPlace = false;
     await this.run();
@@ -251,13 +285,15 @@ export class StepQueue {
   private async sendWhatMay(): Promise<void> {
     while (this.waiting.size > 0) {
       const dates = [...this.waiting.values()].sort((a, b) => a.mark.at - b.mark.at);
+      const ready = dates.filter(({ isReady }) => isReady);
+      if (ready.length === 0) return;
       let steps: Chunk[] = [];
       // Each: its write goes by what it has read last.
-      for (const date of dates) steps = inOrder(await date.read());
+      for (const date of ready) steps = inOrder(await date.read());
       // Another was given, or one taken back, meanwhile.
       if (dates.length !== this.waiting.size || dates.some((date) => this.waiting.get(date.mark.stepId) !== date)) continue;
 
-      const over = dates.find(({ mark, due }) => {
+      const over = ready.find(({ mark, due }) => {
         const step = steps.find(({ id }) => id === mark.stepId);
         return step === undefined || sameDue(due, { deadline: step.time, deadlineAllDay: step.timeAllDay });
       });
@@ -269,7 +305,7 @@ export class StepQueue {
       }
 
       const isSettled = dates.length === 1 && this.unsettled.size === 0 && !this.isBehind;
-      const atOnce = dates.find((date) => !this.takesPlace(date) || (isSettled && !this.moves(steps, date)));
+      const atOnce = ready.find((date) => !this.takesPlace(date) || (isSettled && !this.moves(steps, date)));
       if (atOnce !== undefined) {
         // By the rule all the same: a write that the queue does not know of, as a deadline that pulls the steps along,
         // can still be refused. Where no row moves the store sends no place.
@@ -278,9 +314,9 @@ export class StepQueue {
       }
       if (this.holds.size > 0 || this.onTheirWay.size > 0) return;
       if (!this.isPressOver) return this.waitForPress();
-      const [first, ...others] = dates;
+      const [first] = ready;
       if (this.moves(steps, first)) this.window?.onPlacing(first.mark.stepId);
-      this.send(first, { by: "date", waiting: others.map(({ mark }) => mark.stepId) });
+      this.send(first, { by: "date", waiting: dates.filter((date) => date !== first).map(({ mark }) => mark.stepId) });
     }
   }
 
@@ -320,11 +356,31 @@ const queues = new Map<string, StepQueue>();
 
 /** The one queue of a task, for as long as the app is open. */
 export function stepQueue(bitId: string): StepQueue {
-  const queue = queues.get(bitId) ?? new StepQueue();
+  const known = queues.get(bitId);
+  if (known !== undefined) return known;
+  const queue = new StepQueue();
   queues.set(bitId, queue);
+  queue.subscribe(() => {
+    allShown = new Map([...queues.values()].flatMap((one) => [...one.getShown()]));
+    for (const listener of [...allListeners]) listener();
+  });
   return queue;
 }
+
+let allShown: ReadonlyMap<string, Due> = new Map();
+const allListeners = new Set<() => void>();
+/** What the steps of every task show from their choice to the answer, for a screen that draws them all. */
+export const getShownSteps = (): ReadonlyMap<string, Due> => allShown;
+export const subscribeShownSteps = (listener: () => void): (() => void) => {
+  allListeners.add(listener);
+  return () => void allListeners.delete(listener);
+};
 
 export const hasWaitingDates = (bitId: string): boolean => queues.get(bitId)?.isWaiting === true;
 /** Before the task goes to Trash or becomes a project: the dates that wait for its steps go first. */
 export const sendWaitingDates = async (bitId: string): Promise<void> => queues.get(bitId)?.sendAll();
+/** What is still being checked too, which Trash does not wait for. */
+export async function sendCheckedDates(bitId: string): Promise<void> {
+  await queues.get(bitId)?.checked();
+  await sendWaitingDates(bitId);
+}

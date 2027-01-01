@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Chunk, ChunkPlaceByDate } from "@/lib/db/schema";
 import { A, B, BIT, BOOM, C, LOST, stepServer, uuid } from "@/lib/db/step-server-test-utils";
 import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
-import { sendWaitingDates, StepQueue, stepQueue } from "./step-queue";
+import { sendCheckedDates, sendWaitingDates, StepQueue, stepQueue } from "./step-queue";
 
 // The queue of a task's dates on the real store (SPEC Bit Detail Popup, "A step's place", From Phase 75).
 
@@ -24,11 +24,12 @@ async function setup(options: Parameters<typeof stepServer>[0] & { queue?: StepQ
       onPlacing: (id) => void placed.push(id),
       onRefused: (id) => void placed.push(`${id} back`),
     });
-  const give = (id: string, day: number | null, more: { mark?: ReturnType<StepQueue["choose"]>; takesPlace?: boolean } = {}) =>
+  const give = (id: string, day: number | null, more: { mark?: ReturnType<StepQueue["choose"]>; takesPlace?: boolean; check?: () => Promise<(() => void) | null> } = {}) =>
     queue.give(more.mark ?? queue.choose(id), {
       due: { deadline: day, deadlineAllDay: false },
       takesPlace: more.takesPlace ?? day !== null,
       read,
+      check: more.check,
       write: (place?: ChunkPlaceByDate) => t.store.updateChunk(id, { time: day, timeAllDay: false }, { report: false, ...(place ? { place } : {}) }),
       onEnd: (error) => void ends.push(error === null ? "saved" : error instanceof WriteOutcomeUnknownError ? `unknown ${error.kept}` : error instanceof WriteOfflineError ? "offline" : "refused"),
     });
@@ -586,4 +587,95 @@ it("says what a delete's end means for the step", () => {
   expect(queue.judgeDelete(D, new WriteOutcomeUnknownError(false))).toBe("there");
   expect(queue.judgeDelete(D, new WriteOfflineError())).toBe("there");
   expect(queue.judgeDelete(D, null)).toBe("gone");
+});
+
+// A yes on the Calendar reads the account before its date goes (Task 364).
+describe("a date with a check", () => {
+  function checking() {
+    let end!: (refuse: (() => void) | null) => void;
+    const check = vi.fn(() => new Promise<(() => void) | null>((resolve) => (end = resolve)));
+    return { check, end: async (refuse: (() => void) | null) => (end(refuse), await settle()) };
+  }
+
+  it("shows at once, is checked once, and goes with its place when it may", async () => {
+    const t = await setup();
+    const press = t.open();
+    const c = checking();
+    t.give(C, 26, c);
+    await settle();
+    expect([t.requests.length, t.queue.getShown().has(C)]).toEqual([0, true]);
+    await c.end(null);
+    expect(t.sent()).toEqual(["c26 after a"]);
+    await t.answerAll();
+    expect([c.check.mock.calls.length, t.ends, t.server()]).toEqual([1, ["saved"], "a25 c26 b27"]);
+    press();
+  });
+
+  it.each(["before", "after"])("refused, it goes back and says so once, and another step's date chosen %s it is sent", async (when) => {
+    const t = await setup();
+    const c = checking();
+    const told = vi.fn();
+    if (when === "before") t.give(A, 28);
+    t.give(C, 26, c);
+    if (when === "after") t.give(A, 28);
+    await settle();
+    // It waited for nobody, and the other counts as undated.
+    expect(t.sent()).toEqual(["a28 after b"]);
+    await c.end(told);
+    await t.answerAll();
+    expect([told.mock.calls.length, t.requests.length, t.server(), t.queue.getShown().size]).toEqual([1, 1, "b27 a28 c31", 0]);
+  });
+
+  it("counts as undated for the place of another, whatever is stored", async () => {
+    const t = await setup();
+    t.give(C, 26, checking());
+    t.give(A, 32);
+    await settle();
+    expect(t.sent()).toEqual(["a32 after b"]);
+  });
+
+  it("a clear of another step goes at once meanwhile", async () => {
+    const t = await setup();
+    t.give(C, 26, checking());
+    t.give(A, null);
+    await settle();
+    expect(t.sent()).toEqual(["a"]);
+  });
+
+  it("says nothing once it was taken back, or replaced", async () => {
+    const t = await setup();
+    const [first, second] = [checking(), checking()];
+    const told = vi.fn();
+    t.give(C, 26, first);
+    t.queue.takeBack(C);
+    await first.end(told);
+    t.give(C, 26, second);
+    t.give(C, 28);
+    await second.end(told);
+    await t.answerAll();
+    expect([told.mock.calls.length, t.sent()]).toEqual([0, ["c28"]]);
+  });
+
+  it("Trash does not wait for it, and a promotion does", async () => {
+    const queue = stepQueue("checked-task");
+    const t = await setup({ queue });
+    const c = checking();
+    t.give(C, 26, c);
+    const order: string[] = [];
+    void sendWaitingDates("checked-task").then(() => order.push("trash"));
+    void sendCheckedDates("checked-task").then(() => order.push("promotion"));
+    await settle();
+    expect([order, t.requests.length]).toEqual([["trash"], 0]);
+    await c.end(null);
+    expect([order, t.requests.length]).toEqual([["trash", "promotion"], 1]);
+  });
+
+  it("is over without a word when its task has gone by then", async () => {
+    const t = await setup();
+    const c = checking();
+    t.give(C, 26, c);
+    t.read.mockResolvedValue([]);
+    await c.end(null);
+    expect([t.requests.length, t.ends, t.queue.getShown().size]).toEqual([0, [], 0]);
+  });
 });

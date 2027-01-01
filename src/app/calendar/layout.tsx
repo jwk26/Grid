@@ -5,10 +5,10 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { DropQuestions } from "@/components/calendar/drop-questions";
 import { ItemsPool } from "@/components/calendar/items-pool";
 import { NodePool } from "@/components/calendar/node-pool";
 import { Sidebar } from "@/components/layout/sidebar";
-import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { CalendarDataProvider } from "@/hooks/use-calendar-data";
 import { useCalendarDrop } from "@/hooks/use-calendar-drop";
 import { calendarCollisionDetection } from "@/lib/calendar-dnd";
@@ -25,16 +25,7 @@ export default function CalendarLayout({ children }: { children: ReactNode }) {
 }
 
 function CalendarFrame({ children }: { children: ReactNode }) {
-  const {
-    conflictState,
-    handleConflictKeepChild,
-    handleConflictUpdateParent,
-    handleDragCancel,
-    handleDragEnd,
-    handleDragOver,
-    overTargetId,
-    sensors,
-  } = useCalendarDrop();
+  const { handleDragCancel, handleDragEnd, handleDragOver, overTargetId, questions, sensors } = useCalendarDrop();
   const isMonth = usePathname() === "/calendar/monthly";
   const setToastDragActive = useToastAnchorStore((state) => state.setDragActive);
   const resetToastAnchor = useToastAnchorStore((state) => state.reset);
@@ -143,13 +134,7 @@ function CalendarFrame({ children }: { children: ReactNode }) {
           </div>
         </DndContext>
 
-        <DeadlineConflictModal
-          open={conflictState.open}
-          parentDeadline={conflictState.parentDeadline}
-          parentDeadlineAllDay={conflictState.parentDeadlineAllDay}
-          onKeepChild={handleConflictKeepChild}
-          onUpdateParent={handleConflictUpdateParent}
-        />
+        <DropQuestions {...questions} />
       </main>
     </div>
   );

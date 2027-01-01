@@ -5,12 +5,17 @@ import { useCalendarDrop } from "@/hooks/use-calendar-drop";
 import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor } from "@/lib/dnd-sensors";
 import { WriteRejectedError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
+import { calendarRows } from "@/lib/utils/calendar-list";
 import { allDay, bit, chunk, june, node, timed } from "@/lib/utils/calendar-rows.fixture";
+import type { Bit, Chunk, Node } from "@/types";
 import { useLocaleStore } from "@/stores/locale-store";
 
-// What a drop on the Calendar sends, asks and says; what it comes to is tested in `calendar-drop.test.ts`.
+// What a drop on the Calendar sends and says; what it comes to is tested in `calendar-drop.test.ts`, and what it asks on
+// the real store in `src/app/calendar/calendar-drop-questions.test.tsx`.
 
-const store = vi.hoisted(() => ({ updateNode: vi.fn(), updateBit: vi.fn(), updateChunk: vi.fn(), getCalendarItems: vi.fn() }));
+const store = vi.hoisted(() => ({ updateNode: vi.fn(), updateBit: vi.fn(), updateChunk: vi.fn(), getCalendarItems: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), getChunks: vi.fn() }));
+const data = vi.hoisted(() => ({ stored: {} as object }));
+vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => data }));
 const toasts = vi.hoisted(() => ({ showToast: vi.fn(), showToastIn: vi.fn() }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
 vi.mock("@/lib/feedback/toast", () => toasts);
@@ -25,11 +30,20 @@ const asStep = ({ deadline, deadlineAllDay }: Date_) => ({ time: deadline, timeA
 /** Site holds the project Pages and the task Copy, which holds the step Review. */
 function account({ site = NONE, pages = NONE, copy = NONE, review = NONE }: Partial<Record<"site" | "pages" | "copy" | "review", Date_>> = {}) {
   const rows = { nodes: [node("site", site), node("pages", { parentId: "site", ...pages })], bits: [bit("copy", "site", copy)], chunks: [chunk("review", "copy", asStep(review))] };
-  store.getCalendarItems.mockResolvedValue(rows);
+  have(rows);
   return rows;
 }
+type Rows = { nodes: Node[]; bits: Bit[]; chunks: Chunk[] };
+function have(rows: Rows) {
+  data.stored = calendarRows(rows);
+  store.getCalendarItems.mockResolvedValue(rows);
+  store.getNode.mockImplementation(async (id: string) => rows.nodes.find((row) => row.id === id));
+  store.getBit.mockImplementation(async (id: string) => rows.bits.find((row) => row.id === id));
+  store.getChunks.mockImplementation(async (id: string) => rows.chunks.filter(({ parentId }) => parentId === id));
+}
 const withDate = (type: Kind, due: Date_) => account({ [IDS[type]]: due });
-const writes = () => [...store.updateNode.mock.calls, ...store.updateBit.mock.calls, ...store.updateChunk.mock.calls];
+/** Without what a write says of its own refusal. */
+const writes = () => [store.updateNode, store.updateBit, store.updateChunk].flatMap((write) => write.mock.calls).map(([id, due]) => [id, due]);
 const sent = (type: Kind, due: Date_) => [[IDS[type], type === "chunk" ? asStep(due) : due]];
 
 const LIST = { kind: "calendar-unschedule" };
@@ -37,7 +51,11 @@ const dayOf = (day: number) => ({ kind: "calendar-date", timestamp: june(day), d
 const event = (type: Kind, over: object | null, place = "pool"): DragEndEvent =>
   ({ active: { id: `${place}:${IDS[type]}`, data: { current: { id: IDS[type], type, title: "Old title" } } }, over: over && { id: "over", data: { current: over } } }) as unknown as DragEndEvent;
 const mount = () => renderHook(() => useCalendarDrop()).result;
-const drop = (result: ReturnType<typeof mount>, ...args: Parameters<typeof event>) => act(async () => void (await result.current.handleDragEnd(event(...args))));
+const drop = (result: ReturnType<typeof mount>, ...args: Parameters<typeof event>) => act(async () => {
+  await result.current.handleDragEnd(event(...args));
+  // A step goes through the queue of its task.
+  await new Promise((done) => setTimeout(done));
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -55,7 +73,7 @@ describe("one request for a day", () => {
       await drop(result, type, dayOf(12));
       expect(writes()).toEqual(sent(type, due));
     }
-    expect(result.current.conflictState.open).toBe(false);
+    expect(result.current.questions).toMatchObject({ late: null, pull: null });
     expect(toasts.showToastIn).not.toHaveBeenCalled();
   });
 
@@ -67,15 +85,6 @@ describe("one request for a day", () => {
     await drop(result, type, dayOf(11), "placed");
     expect(writes()).toEqual(sent(type, timed(11, 15)));
   });
-
-  it("sends a task that is later than its project, which the server refuses, until Task 364", async () => {
-    account({ site: timed(12, 15) });
-    store.updateBit.mockRejectedValue(markReported(new WriteRejectedError("late", { code: "deadline_exceeds_parent" })));
-    const result = mount();
-    await drop(result, "bit", dayOf(12));
-    expect(writes()).toEqual(sent("bit", allDay(12)));
-    expect(result.current.conflictState.open).toBe(false);
-  });
 });
 
 describe("the left list", () => {
@@ -85,49 +94,11 @@ describe("the left list", () => {
     for (const place of ["pool", "node-pool"]) await drop(result, type, LIST, place);
     expect(writes()).toEqual([]);
     await drop(result, type, LIST, "placed");
-    expect(writes()).toEqual([[IDS[type], type === "chunk" ? { time: null } : NONE]]);
+    expect(writes()).toEqual([[IDS[type], type === "chunk" ? asStep(NONE) : NONE]]);
   });
 });
 
 describe("a step past its task's deadline", () => {
-  it.each([
-    ["without a date", NONE, allDay(12)],
-    ["with a time", timed(10, 17), timed(12, 17)],
-  ])("%s: asks, and yes sends the day and its flag with the task's deadline, once", async (_, review, due) => {
-    account({ copy: timed(12, 15), review });
-    const result = mount();
-    await drop(result, "chunk", dayOf(12));
-    expect(writes()).toEqual([]);
-    expect(result.current.conflictState).toMatchObject({ open: true, parentDeadline: june(12, 15), parentDeadlineAllDay: false });
-    await act(async () => void (await Promise.all([result.current.handleConflictUpdateParent(), result.current.handleConflictUpdateParent()])));
-    expect(writes()).toEqual([["review", asStep(due), { extendParent: true }]]);
-    expect(result.current.conflictState.open).toBe(false);
-  });
-
-  it("writes nothing after no, a late press on yes included", async () => {
-    account({ copy: allDay(11) });
-    const result = mount();
-    await drop(result, "chunk", dayOf(12));
-    act(() => result.current.handleConflictKeepChild());
-    // It keeps its words while it fades.
-    expect(result.current.conflictState).toMatchObject({ open: false, parentDeadline: june(11) });
-    await act(async () => void (await result.current.handleConflictUpdateParent()));
-    expect(writes()).toEqual([]);
-  });
-
-  it("closes no later question with a late answer", async () => {
-    let answer!: () => void;
-    store.updateChunk.mockReturnValue(new Promise<void>((resolve) => (answer = resolve)));
-    account({ copy: allDay(11) });
-    const result = mount();
-    await drop(result, "chunk", dayOf(12));
-    await act(async () => void result.current.handleConflictUpdateParent());
-    act(() => result.current.handleConflictKeepChild());
-    await drop(result, "chunk", dayOf(13));
-    await act(async () => answer());
-    expect(result.current.conflictState).toMatchObject({ open: true, pending: { time: june(13) } });
-  });
-
   it.each([
     ["ko", "프로젝트 마감보다 늦어 'review'의 날짜를 옮기지 못했어요"],
     ["en", "Couldn't move the date of 'review' past the project's due date"],
@@ -137,12 +108,12 @@ describe("a step past its task's deadline", () => {
     const result = mount();
     await drop(result, "chunk", dayOf(13));
     expect(writes()).toEqual([]);
-    expect(result.current.conflictState.open).toBe(false);
+    expect(result.current.questions.late).toBeNull();
     const [said, row, title] = toasts.showToastIn.mock.lastCall!;
     expect([said, row.tone, row.single(title)]).toEqual([language, "failure", text]);
     // A day earlier it is a question and no refusal.
     await drop(result, "chunk", dayOf(12));
-    expect(result.current.conflictState.open).toBe(true);
+    expect(result.current.questions.late).toMatchObject({ kind: "step", item: allDay(12) });
   });
 });
 
@@ -150,27 +121,27 @@ describe("what changed during the drag", () => {
   it.each(KINDS)("%s: one that another tab trashed is not written", async (type) => {
     const rows = withDate(type, allDay(10));
     const without = <Row extends { id: string }>(list: Row[]) => list.filter(({ id }) => id !== IDS[type]);
-    store.getCalendarItems.mockResolvedValue({ nodes: without(rows.nodes), bits: without(rows.bits), chunks: without(rows.chunks) });
+    have({ nodes: without(rows.nodes), bits: without(rows.bits), chunks: without(rows.chunks) });
     const result = mount();
     for (const over of [dayOf(12), LIST]) await drop(result, type, over, "placed");
     expect(writes()).toEqual([]);
   });
   it("leaves alone what is in a project on its way to Trash, which the account still shows as there", async () => {
     const rows = account({ copy: allDay(10), review: allDay(10), pages: allDay(10) });
-    store.getCalendarItems.mockResolvedValue({ ...rows, nodes: rows.nodes.filter(({ id }) => id !== "site") });
+    have({ ...rows, nodes: rows.nodes.filter(({ id }) => id !== "site") });
     const result = mount();
     for (const type of KINDS) await drop(result, type, dayOf(12), "placed");
     expect(writes()).toEqual([]);
   });
   it("leaves alone everything once the account was left", async () => {
-    store.getCalendarItems.mockResolvedValue({ nodes: [], bits: [], chunks: [] });
+    have({ nodes: [], bits: [], chunks: [] });
     const result = mount();
     for (const type of KINDS) await drop(result, type, dayOf(12), "placed");
     expect(writes()).toEqual([]);
   });
   it("gives a finished task its day all the same", async () => {
     const rows = account({ copy: allDay(10) });
-    store.getCalendarItems.mockResolvedValue({ ...rows, bits: [{ ...rows.bits[0], status: "complete" }] });
+    have({ ...rows, bits: [{ ...rows.bits[0], status: "complete" }] });
     await drop(mount(), "bit", dayOf(12));
     expect(writes()).toEqual(sent("bit", allDay(12)));
   });
@@ -179,9 +150,9 @@ describe("what changed during the drag", () => {
     const result = mount();
     await drop(result, "chunk", dayOf(12));
     expect(writes()).toEqual(sent("chunk", timed(12, 15)));
-    store.getCalendarItems.mockResolvedValue({ ...rows, bits: [...rows.bits, bit("other", "site", allDay(11))], chunks: [{ ...rows.chunks[0], parentId: "other" }] });
+    have({ ...rows, bits: [...rows.bits, bit("other", "site", allDay(11))], chunks: [{ ...rows.chunks[0], parentId: "other" }] });
     await drop(result, "chunk", dayOf(12));
-    expect(result.current.conflictState).toMatchObject({ open: true, parentDeadline: june(11) });
+    expect(result.current.questions.late).toMatchObject({ parent: { id: "other", ...allDay(11) } });
   });
   it.each(KINDS)("%s: sends once what this tab does not know yet to be refused, and adds nothing to the store's word", async (type) => {
     for (const write of [store.updateNode, store.updateBit, store.updateChunk]) write.mockRejectedValue(markReported(new WriteRejectedError("gone", { code: "not_found" })));
@@ -190,8 +161,9 @@ describe("what changed during the drag", () => {
     expect(toasts.showToastIn).not.toHaveBeenCalled();
   });
   it("still throws an error nobody reported", async () => {
+    withDate("node", allDay(10));
     store.updateNode.mockRejectedValue(new Error("bug"));
-    await expect(mount().current.handleDragEnd(event("node", dayOf(12)))).rejects.toThrow("bug");
+    await expect(mount().current.handleDragEnd(event("node", LIST, "placed"))).rejects.toThrow("bug");
   });
 });
 

@@ -36,10 +36,10 @@ vi.mock("@/hooks/use-grid-actions", () => ({
 }));
 vi.mock("motion/react", () => ({ motion: { aside: "div" }, AnimatePresence: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@dnd-kit/core", () => ({ DndContext: ({ children }: { children: ReactNode }) => children }));
-vi.mock("@/hooks/use-calendar-drop", () => ({ useCalendarDrop: () => ({ conflictState: { open: false }, overTargetId: null, sensors: [] }) }));
+vi.mock("@/hooks/use-calendar-drop", () => ({ useCalendarDrop: () => ({ overTargetId: null, sensors: [] }) }));
 vi.mock("@/components/calendar/items-pool", () => ({ ItemsPool: () => null }));
 vi.mock("@/components/calendar/node-pool", () => ({ NodePool: () => null }));
-vi.mock("@/components/shared/deadline-conflict-modal", () => ({ DeadlineConflictModal: () => null }));
+vi.mock("@/components/calendar/drop-questions", () => ({ DropQuestions: () => null }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");
 const { EntrySurface } = await import("@/components/quick-capture/entry-surface");

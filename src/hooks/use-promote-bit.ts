@@ -8,7 +8,7 @@ import { getDataStore } from "@/lib/db/datastore";
 import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { isReportedFailure } from "@/lib/db/write-failure";
 import { showToastIn } from "@/lib/feedback/toast";
-import { hasWaitingDates, sendWaitingDates } from "@/lib/step-queue";
+import { hasWaitingDates, sendCheckedDates } from "@/lib/step-queue";
 import { useLocaleStore } from "@/stores/locale-store";
 
 // The one owner of Promote to Node (SPEC §Item menus and Grid keyboard, "Promote to Node"; D1). Its busy
@@ -43,7 +43,7 @@ export async function promoteBit({ id, title }: { id: string; title: string }): 
     if (waitingDues.has(id) || hasWaitingDates(id)) {
       const { store: account } = getSessionController();
       const epoch = account.getEpoch();
-      await sendWaitingDates(id);
+      await sendCheckedDates(id);
       await afterWaitingDue(id);
       // The account was left meanwhile: it would go out for the next one.
       if (account.getEpoch() !== epoch) return false;

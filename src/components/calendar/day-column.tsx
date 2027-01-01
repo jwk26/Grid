@@ -39,6 +39,7 @@ function CompactNodeItem({
   return (
     <div
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("placed", node.id)}
       {...attributes}
       {...listeners}
       className={cn(
@@ -100,6 +101,7 @@ function PlacedNodeCard({
   return (
     <div
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("placed", node.id)}
       {...attributes}
       {...listeners}
       className={cn(
@@ -168,6 +170,7 @@ function PlacedBitCard({
   return (
     <div
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("placed", item.id)}
       {...attributes}
       {...listeners}
       className={cn(
@@ -294,7 +297,7 @@ export function DayColumn({
       <CompactBitItem
         item={item}
         onClick={() => openBit(item.parentId)}
-        onUnschedule={() => unscheduleChunk(item.id)}
+        onUnschedule={() => unscheduleChunk(item)}
         parentColor={resolveItemColor(item, parentColorMap)}
         variant="placed"
       />
@@ -330,6 +333,7 @@ export function DayColumn({
     >
       <button
         type="button"
+        data-calendar-day={dateKey}
         className={cn(
           "mb-3 flex w-full items-baseline justify-between gap-2 px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
           !isExpanded && "cursor-pointer hover:bg-accent/80",

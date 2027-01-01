@@ -17,6 +17,8 @@ vi.mock("@/lib/db/datastore", () => ({
   liveRead: (read: (store: DataStore) => Promise<unknown>) => (current.store as DataStore).liveRead(read),
 }));
 
+const { dropWaitingDue, showTask, unshowTask, waitingDues } = await import("@/hooks/waiting-due");
+const { stepQueue } = await import("@/lib/step-queue");
 const { CalendarDataProvider, useCalendarData } = await import("@/hooks/use-calendar-data");
 
 const USER = "00000000-0000-4000-8000-0000000000aa";
@@ -137,5 +139,47 @@ describe("useCalendarData", () => {
     const read = vi.spyOn(current.store as DataStore, "getCalendarItems");
     await fetchAgain();
     expect(read).not.toHaveBeenCalled();
+  });
+});
+
+describe("a date that is chosen and not stored yet", () => {
+  const rows = () => ({ nodes: [node("site")], bits: [bit("copy", "site", allDay(10)), bit("seo", "site", allDay(11))], chunks: [chunk("review", "copy", { time: june(10), timeAllDay: true })] });
+  const keysOf = (days: Map<string, { id: string }[]>, id: string) => [...days].filter(([, items]) => items.some((item) => item.id === id)).map(([key]) => key);
+
+  it("shows a task on its new day and in its new place in the list, with the stored rows beside it", async () => {
+    const { result } = await mount(rows());
+    const before = result.current;
+    const due = allDay(12);
+    act(() => showTask("copy", due));
+    expect(keysOf(result.current.days, "copy")).toEqual(["2026-06-12"]);
+    expect(ids(result.current.rows.bits)).toEqual(["seo", "copy"]);
+    expect(result.current.stored).toBe(before.stored);
+    // The end of an older date leaves a newer one.
+    const newer = allDay(13);
+    act(() => showTask("copy", newer));
+    act(() => unshowTask("copy", due));
+    expect(keysOf(result.current.days, "copy")).toEqual(["2026-06-13"]);
+    act(() => unshowTask("copy", newer));
+    expect(result.current.rows).toBe(before.rows);
+  });
+
+  it("shows a step of any task while its queue has it, its window never opened", async () => {
+    const { result } = await mount(rows());
+    const before = result.current;
+    const queue = stepQueue("copy");
+    const release = queue.hold();
+    act(() => queue.give(queue.choose("review"), { due: allDay(14), takesPlace: true, read: async () => account.chunks, write: async () => {}, check: () => new Promise(() => {}) }));
+    expect(keysOf(result.current.days, "review")).toEqual(["2026-06-14"]);
+    act(() => queue.takeBack("review"));
+    expect(result.current.rows).toBe(before.rows);
+    release();
+  });
+
+  it("is ended by the × of the task, which then clears it", async () => {
+    const { result } = await mount(rows());
+    act(() => showTask("copy", allDay(12)));
+    waitingDues.set("copy", { due: allDay(12), sent: Promise.resolve(false) });
+    act(() => dropWaitingDue("copy"));
+    expect([waitingDues.has("copy"), ...keysOf(result.current.days, "copy")]).toEqual([false, "2026-06-10"]);
   });
 });

@@ -63,7 +63,7 @@ export function ItemsPool() {
             onUnschedule={
               "deadline" in item
                 ? () => unscheduleBit(item.id)
-                : () => unscheduleChunk(item.id)
+                : () => unscheduleChunk(item)
             }
             parentColor={colorMap.get(item.id) ?? "hsl(var(--border))"}
             variant="pool"

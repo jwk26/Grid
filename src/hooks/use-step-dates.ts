@@ -3,10 +3,10 @@
 import { isSameDay } from "date-fns";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { dueOf, type StepDue } from "@/components/bit-detail/step-date";
+import { giveStepDate } from "@/hooks/give-step-date";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
 import { useDeadlineQuestion } from "@/hooks/use-deadline-question";
 import { useNow } from "@/hooks/use-now";
-import { addDueByStep, duesByStep } from "@/hooks/waiting-due";
 import { toastCopy } from "@/lib/copy/feedback";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { fill, pickCopy } from "@/lib/copy/resource";
@@ -140,33 +140,8 @@ export function useStepDates({
     return pastProjectLine(refused.due, parents.project, now, language);
   }
 
-  /**
-   * Hands a date to the queue, which sends it with its place once no row is held. `agreed`: the parents by which the
-   * user agreed that the task's deadline moves too; not when it has moved otherwise by then, or it would go back.
-   */
-  function give({ stepId, due, mark, isClear }: Choice, agreed: Parents | null, onEnd: (error: unknown) => void) {
-    let task: Bit | null = null;
-    queue.give(mark, {
-      due,
-      takesPlace: !isClear,
-      read: async () => {
-        task = (await readParents(bitId))?.task ?? null;
-        return task === null ? [] : readChunks(bitId);
-      },
-      write: async (place) => {
-        const now = task;
-        const extendParent = agreed !== null && now !== null && [agreed.task, ...duesByStep(bitId)].some((known) => sameDue(known, now));
-        const onAnswered = extendParent ? addDueByStep(bitId, due) : null;
-        const options = { report: false, language, ...(extendParent ? { extendParent } : {}), ...(place ? { place } : {}) } as const;
-        try {
-          await updateChunk(stepId, { time: due.deadline, timeAllDay: due.deadlineAllDay }, options);
-        } finally {
-          onAnswered?.();
-        }
-      },
-      onEnd,
-    });
-  }
+  const give = ({ due, mark, isClear }: Choice, agreed: Parents | null, onEnd: (error: unknown) => void) =>
+    giveStepDate(mark, { bitId, due, takesPlace: !isClear, agreed: agreed?.task ?? null, language, actions: { updateChunk, readChunks, readParents }, onEnd });
 
   function save(choice: Choice, agreed: Parents | null = null) {
     const { stepId, part, isClear } = choice;

@@ -71,6 +71,19 @@ export function calendarRows({ nodes, bits, chunks }: AccountRows): CalendarRows
   return { nodes: projects, bits: ordered, chunks: ordered.flatMap(({ id }) => inTask.get(id) ?? []) };
 }
 
+type Shown = ReadonlyMap<string, { deadline: number | null; deadlineAllDay: boolean }>;
+
+/** The rows with the dates that tasks and steps show before they are stored. The same rows when there is none. */
+export function withShown(rows: CalendarRows, tasks: Shown, steps: Shown): CalendarRows {
+  if (!rows.bits.some(({ id }) => tasks.has(id)) && !rows.chunks.some(({ id }) => steps.has(id))) return rows;
+  const bits = rows.bits.map((bit) => ({ ...bit, ...tasks.get(bit.id) }));
+  const chunks = rows.chunks.map((chunk) => {
+    const due = steps.get(chunk.id);
+    return due === undefined ? chunk : { ...chunk, time: due.deadline, timeAllDay: due.deadlineAllDay };
+  });
+  return calendarRows({ nodes: rows.nodes, bits, chunks });
+}
+
 /** The projects right inside one, or on Home with `null`. */
 export const projectsOf = (rows: CalendarRows, parentId: string | null): Node[] => rows.nodes.filter((node) => node.parentId === parentId);
 

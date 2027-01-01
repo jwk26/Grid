@@ -3,13 +3,9 @@
 import { useCallback } from "react";
 import { getDataStore, type ExtendParentOption, type PullOption, type ReportOption } from "@/lib/db/datastore";
 import type { PullInBit, UpdateBit, UpdateNode } from "@/lib/db/schema";
-import { placeToName, readAccountAgain, storedDueOf } from "@/hooks/read-account-again";
+import { placeToName, readAccountAgain, storedDueOf, whyOffline } from "@/hooks/read-account-again";
 import { useMoveToTrash } from "@/hooks/use-move-to-trash";
 import { dropAnsweredByStep, duesByStep } from "@/hooks/waiting-due";
-import { getConnectionMonitor } from "@/lib/db/connection";
-import { WriteOfflineError } from "@/lib/db/write-errors";
-import { markReported } from "@/lib/db/write-failure";
-import { reportOfflineWrite } from "@/lib/feedback/offline-write";
 import { sameDue } from "@/lib/utils/deadline-question";
 import type { Bit, Chunk, Node } from "@/types";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -51,10 +47,8 @@ export function useBitDetailActions() {
   const readTaskAgain = useCallback(
     async (id: string): Promise<TaskAgain> => {
       const { language } = useLocaleStore.getState();
-      if (getConnectionMonitor().isOffline()) {
-        reportOfflineWrite(language);
-        return { error: markReported(new WriteOfflineError()) };
-      }
+      const offline = whyOffline(language);
+      if (offline !== null) return { error: offline };
       dropAnsweredByStep(id);
       const [before, stored] = [await readTask(id), storedDueOf("bit", id)];
       const error = await readAccountAgain(language);

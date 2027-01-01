@@ -90,6 +90,7 @@ function DraggableNodeTile({
   return (
     <button
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("placed", node.id)}
       {...attributes}
       {...listeners}
       aria-label={`Open ${node.title} details or drag to reschedule`}
@@ -132,6 +133,7 @@ function DraggableDot({
   return (
     <button
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("placed", item.id)}
       {...attributes}
       {...listeners}
       aria-label={`Open ${item.title} details or drag to reschedule`}
@@ -228,6 +230,7 @@ function MonthDateCell({
         <button
           aria-label={`Open details for ${format(date, "EEEE, MMMM d, yyyy")}, ${dayItems.length} ${dayItems.length === 1 ? "item" : "items"}`}
           className="mb-2 flex w-full items-start justify-end gap-1 rounded-sm text-right transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+          data-calendar-day={dayKey(date)}
           type="button"
           onClick={(e) => e.stopPropagation()}
         >

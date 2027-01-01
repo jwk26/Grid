@@ -41,7 +41,7 @@ import type { Bit, Chunk, Node } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { usePressOver } from "@/hooks/use-press-over";
 import { useOpening } from "@/hooks/use-opening";
-import { afterWaitingDue, waitingDues, type WaitingDue } from "@/hooks/waiting-due";
+import { afterWaitingDue, dropWaitingDue, newestDues, waitingDues, type WaitingDue } from "@/hooks/waiting-due";
 import { isPromoting, promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
 import { dropWindowFocus, isWindowFocusWanted, registerBitWindow, takeWindowFocus, type WindowPlace } from "@/lib/bit-window-focus";
 import { showTitleDropped } from "@/lib/feedback/create-refusal";
@@ -144,8 +144,6 @@ export function BitDetailPopup() {
   const bitId = bit?.id ?? null;
   const promoting = useIsPromoting(bitId);
   const beginAnswer = useOpening(bitId);
-  /** The newest deadline sent for each task: the refusal of an older one is no longer of use. */
-  const newestSent = useRef(new Map<string, Due>());
   /** The date of each task that waits to be sent: it shows at once, in the window opened again too. */
   const [shownDues, setShownDues] = useState<ReadonlyMap<string, Due>>(new Map());
   const showDue = useCallback((id: string, due: Due | null) => {
@@ -161,7 +159,7 @@ export function BitDetailPopup() {
   if (bit && shownDue !== undefined && sameDue(shownDue, bit)) showDue(bit.id, null);
   const endWaiting = useCallback(
     (id: string) => {
-      waitingDues.delete(id);
+      dropWaitingDue(id);
       showDue(id, null);
     },
     [showDue],
@@ -388,8 +386,11 @@ export function BitDetailPopup() {
       waitingDues.set(id, mine);
       showDue(id, due);
       const again = await readTaskAgain(id).catch((error: Error) => ({ error }));
-      // Chosen anew meanwhile.
-      if (waitingDues.get(id) !== mine) return settle(false);
+      // Chosen anew meanwhile, here or by a drop on the Calendar, of which the window does not know.
+      if (waitingDues.get(id) !== mine) {
+        setShownDues((now) => (now.get(id) === due ? new Map([...now].filter(([one]) => one !== id)) : now));
+        return settle(false);
+      }
       const sendNothing = (error: Error, isReplaced = false) => {
         endWaiting(id);
         tellDeadlineFailure(error, title, { isReplaced, isExtended: true, hasPulled: pulled !== undefined && pulled.length > 0 });
@@ -409,7 +410,7 @@ export function BitDetailPopup() {
       if (isExtended) place = again.place;
       waitingDues.delete(id);
     }
-    newestSent.current.set(id, due);
+    newestDues.set(id, due);
     // What another tab changed meanwhile is left as it is.
     const pull = pulled === undefined ? null : pullOf(pulled, { nodes: [], bits: [], chunks: steps });
     const options = { report: false, ...(isExtended ? { extendParent: true } : {}), ...(pull === null ? {} : { pull }) };
@@ -419,12 +420,12 @@ export function BitDetailPopup() {
     );
     settle(true);
     const error: unknown = await sending;
-    if (newestSent.current.get(id) === due && !waitingDues.has(id)) showDue(id, null);
+    if (newestDues.get(id) === due && !waitingDues.has(id)) showDue(id, null);
     if (error === null) return;
     // Whether a newer one takes its place is known once that one has been sent, or not; it may have asked by then.
     const isLate = waitingDues.has(id);
     await afterWaitingDue(id);
-    const isReplaced = () => newestSent.current.get(id) !== due || waitingDues.has(id);
+    const isReplaced = () => newestDues.get(id) !== due || waitingDues.has(id);
     const tell = () => tellDeadlineFailure(error, title, { isReplaced: isReplaced(), isExtended, hasPulled: pull !== null });
     if (!isDeadlineConflictError(error)) return tell();
     // Another tab moved the project's date. Another one sent since then has taken this one's place.

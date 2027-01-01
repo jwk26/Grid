@@ -37,6 +37,7 @@ function DraggableNodeIcon({
       <TooltipTrigger asChild>
         <button
           ref={setNodeRef}
+          data-drag-id={getCalendarDragId("node-pool", node.id)}
           type="button"
           className={cn(
             "flex h-14 w-14 items-center justify-center rounded-2xl transition-transform hover:scale-105",
@@ -88,6 +89,7 @@ function DraggableRow({
   return (
     <button
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("node-pool", itemId)}
       type="button"
       className={cn(
         "flex w-full items-center gap-3 rounded-xl border border-transparent bg-background/60 px-3 py-2 text-left transition-colors hover:border-border hover:bg-accent/60",

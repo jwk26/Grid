@@ -26,6 +26,10 @@ Unattended run (user, 2027-01-02): Tasks 363 → 364 → 365, by the night order
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 364 | The item stands on its new day from 함께 조정 on, while the account is still read | a task dropped after its project's deadline | `showTask()` in `use-calendar-drop.ts` |
+| 364 | Back or forward with a question open takes it away, and nothing is written | the same, then the browser's Back | the `popstate` listener there |
+| 364 | A late refusal asks again only when nothing else is open or dragged; else today's toast | only with a refused save | `canAskLate()` there |
+| 364 | When the question before was about a deadline that changed since, it comes again with the new one, also when it would only be moved less far | a second device | `isAgreed()` there |
 
 Order (user, 2027-01-01): Phase 75 is the next app phase after 70. The order of 73 and 76 is open; written so in the plan, SPEC, PROMOTION_MAP and DECISION.
 
@@ -265,7 +269,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: In Progress
-- Next: stage 1
+- Next: the full gate and the Finish review
 - Open: mi-2 (Task 377's, closed by this task)
 
 ### Log
@@ -291,3 +295,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Review (work plan): 1 reading the account inside the queue's read loses another step's date (high), 2 and repeats the read and holds others up, 3 a date taken back still counts as the newest, 4 a task's `×` during the read, 5 a step judged by its task's older date, 6 two rules for a changed deadline (medium), 7 to 10 the question after the read, older answers, the time of a stored date, the place of a release after a scroll (low), all fix now → all in the plan. Notes, low: Trash does not wait for a task's read, and "a failure toast follows" → made silent; the task window opened during the read "shows the old deadline" → left.
 - Decision: go-ahead on the work plan by the night order: nothing to decide, every finding taken in (user, 2027-01-02).
 - The usage limit stood the run still from about 00:45 to 02:00.
+- Stages 1 and 2 were built as one change with one review, since a date that waits has no caller without the questions. Each guard was taken out once in copies of the code, and a test failed each time, but for `isAgreed()` in `answerInside()`: the check after the read does the same.
+- Taken in beside the plan: a step's `×` takes back the date that waits, not left to Task 365; the newest deadline of a task is one map for the task window and the Calendar.
+- Browser (second database, in the week and the month, by mouse, touch and key, 1920×960 and 1024×640, Korean and English; requests counted, rows read afterwards): the three cases of the acceptance, each answer and each way to give up, the focus on the card afterwards; the order of the steps in the task window; a deadline moved in another tab before the answer and before the server's, and an injected refusal, each asked again; a drop back while the account is read; two steps on slow answers; keys pressed with the drop; Back from the month to the week; `⌘K` over a question.
+- Review (the built code): 1 a step's late question could take another's place, 2 a step's `×` lost to the date that waited (medium, fix now) → fixed. Notes, low: 3 the newest date known separately to both screens, 4 the Calendar drew a date that the window had replaced, 5 a guard without a test, 6 no test with a real drag, 7 rows of `Issues_Deferred.md` → all done; 8 no defect.
+- mi-2 (Task 377's): done; for the user to close.

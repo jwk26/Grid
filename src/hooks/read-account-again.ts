@@ -11,6 +11,13 @@ import type { Due } from "@/lib/utils/deadline-question";
 
 type Kind = "node" | "bit";
 
+/** Offline nothing is read or sent: told here, and what a save ends with. `null` while there is a connection. */
+export function whyOffline(language: Language): Error | null {
+  if (!getConnectionMonitor().isOffline()) return null;
+  reportOfflineWrite(language);
+  return markReported(new WriteOfflineError());
+}
+
 /** Reads the account again. `null`: it is known now. Otherwise why nothing can be sent. */
 export async function readAccountAgain(language: Language): Promise<Error | null> {
   const { store: account } = getSessionController();
@@ -21,9 +28,7 @@ export async function readAccountAgain(language: Language): Promise<Error | null
   if (read === "applied") return null;
   // The account's own screen tells it.
   if (read === "rejected") return markReported(new Error("The account was refused"));
-  if (!getConnectionMonitor().isOffline()) return new Error("The account could not be read again");
-  reportOfflineWrite(language);
-  return markReported(new WriteOfflineError());
+  return whyOffline(language) ?? new Error("The account could not be read again");
 }
 
 /** The item as the server holds it, without what this tab still waits for. */
