@@ -222,7 +222,7 @@ const isActive = (row: { deletedAt: number | null; archivedAt: number | null }) 
   row.deletedAt === null && row.archivedAt === null;
 
 // The function each ordinary write method calls (SCHEMA §Exposed functions); a test checks that
-// the method sends exactly one request to it.
+// the method sends exactly one request to it (`emptyTrash` then reads the account again).
 export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> = {
   createNode: "create_node",
   updateNode: "update_node",
@@ -646,6 +646,31 @@ export function createSupabaseStore(
   const restored = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean =>
     current[table].get(id)?.deletedAt === null;
 
+  // A restore from the Archive, or the Undo of an archive, is done when the item is neither archived nor in Trash.
+  const isLive = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean => {
+    const row = current[table].get(id);
+    return row !== undefined && isActive(row);
+  };
+  const isGone = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean => !current[table].has(id);
+
+  // Empty Trash is done when nothing is left of what this tab listed in Trash now, at the press. An item with
+  // another time was restored meanwhile and trashed again; one that was not listed is not asked about.
+  const trashEmptied = (): ((current: AccountView) => boolean) => {
+    const { nodes: listedNodes, bits: listedBits } = view();
+    const isLeft = (rows: ReadonlyMap<string, Node | Bit>, listed: ReadonlyMap<string, Node | Bit>) =>
+      [...listed.values()].some(({ id, deletedAt }) => deletedAt !== null && rows.get(id)?.deletedAt === deletedAt);
+    return (current) => !isLeft(current.nodes, listedNodes) && !isLeft(current.bits, listedBits);
+  };
+
+  // An answer that comes after the account was left is told to nobody, in the store or in a caller: no
+  // toast names an item of it.
+  const accountGuard = () => {
+    const account = snapshot.getEpoch();
+    return () => {
+      if (snapshot.getEpoch() !== account) throw markReported(new Error("The account was left before the answer"));
+    };
+  };
+
   // What a restore answered. The answer of a call that wrote nothing has no `undo`.
   const restoreResult = (envelope: Envelope): RestoreResult => {
     const undo = (envelope.result as { undo?: unknown } | null)?.undo;
@@ -665,7 +690,8 @@ export function createSupabaseStore(
   // `failure` names what to tell the feedback layer when the shown change is rolled back: once,
   // here, so no caller reports it again; without it (`report: false`) the caller tells everything.
   // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
-  // or a promotion, Phase 60; a step's delete, Phase 68); a command without one throws at once.
+  // or a promotion, Phase 60; a step's delete, Phase 68; a permanent delete and Empty Trash, Phase 72);
+  // a command without one throws at once.
   const send = async (
     key: string | readonly string[],
     call: (client: GriddoSupabaseClient) => Promise<Envelope>,
@@ -680,12 +706,7 @@ export function createSupabaseStore(
       throw markReported(new WriteOfflineError());
     }
     const sendRequest = () => call(client());
-    // An answer that comes after the account was left is told to nobody, here or in a caller: no
-    // toast names an item of it.
-    const account = snapshot.getEpoch();
-    const dropIfLeft = () => {
-      if (snapshot.getEpoch() !== account) throw markReported(new Error("The account was left before the answer"));
-    };
+    const dropIfLeft = accountGuard();
     // Tells the feedback layer once and marks the error, so a caller can drop it.
     const report = <E extends Error>(error: E, extra?: Partial<WriteFailure>): E => {
       if (!failure) return error;
@@ -873,7 +894,7 @@ export function createSupabaseStore(
       );
     },
     hardDeleteNode: async (id) => {
-      await send(`nodes:${id}`, (c) => callById(c, "hard_delete_node", id), nodeAbout(id));
+      await send(`nodes:${id}`, (c) => callById(c, "hard_delete_node", id), nodeAbout(id), [], null, isGone("nodes", id));
       return { status: "deleted" };
     },
     archiveNode: async (id) => {
@@ -885,7 +906,8 @@ export function createSupabaseStore(
         failureOf("archive", "nodes", id),
       );
     },
-    unarchiveNode: async (id) => restoreResult(await send(`nodes:${id}`, (c) => callById(c, "unarchive_node", id), nodeAbout(id))),
+    unarchiveNode: async (id) =>
+      restoreResult(await send(`nodes:${id}`, (c) => callById(c, "unarchive_node", id), nodeAbout(id), [], null, isLive("nodes", id))),
     undoArchiveNode: async (id, archivedAt) => {
       const envelope = await send(
         `nodes:${id}`,
@@ -893,10 +915,7 @@ export function createSupabaseStore(
         nodeAbout(id),
         [],
         null,
-        (current) => {
-          const row = current.nodes.get(id);
-          return row !== undefined && row.archivedAt === null && row.deletedAt === null;
-        },
+        isLive("nodes", id),
       );
       return { wentHome: (envelope.result as { went_home?: string | null } | null)?.went_home ?? null };
     },
@@ -907,7 +926,12 @@ export function createSupabaseStore(
       return { status: "deleted" };
     },
     emptyTrash: async () => {
-      await send("account", callEmptyTrash, { label: "Account" });
+      const dropIfLeft = accountGuard();
+      await send("account", callEmptyTrash, { label: "Account" }, [], null, trashEmptied());
+      // The answer names only what this call deleted. What another tab had deleted before it is still in the
+      // snapshot, so the account is read again; a read that fails changes nothing of the answer.
+      await snapshot.refetch();
+      dropIfLeft();
       return { status: "deleted" };
     },
     ensureSystemNodes: async () => {
@@ -967,7 +991,7 @@ export function createSupabaseStore(
     restoreBit: async (id) =>
       restoreResult(await send(`bits:${id}`, (c) => callById(c, "restore_bit", id), bitAbout(id), [], null, restored("bits", id))),
     hardDeleteBit: async (id) => {
-      await send(`bits:${id}`, (c) => callById(c, "hard_delete_bit", id), bitAbout(id));
+      await send(`bits:${id}`, (c) => callById(c, "hard_delete_bit", id), bitAbout(id), [], null, isGone("bits", id));
       return { status: "deleted" };
     },
     archiveBit: async (id) => {
@@ -980,7 +1004,7 @@ export function createSupabaseStore(
       );
     },
     unarchiveBit: async (id) => {
-      await send(`bits:${id}`, (c) => callById(c, "unarchive_bit", id), bitAbout(id));
+      await send(`bits:${id}`, (c) => callById(c, "unarchive_bit", id), bitAbout(id), [], null, isLive("bits", id));
     },
     createChunk: async (data, options) => {
       const parsed = createChunkSchema.parse(data);

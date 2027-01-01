@@ -346,8 +346,13 @@ export interface DataStore {
    * or nothing, also when something inside has brought the Node back already (SCHEMA Hook 5).
    */
   undoTrashNode(id: string, deletedAt: number): Promise<void>;
+  /** After a lost answer `WriteOutcomeUnknownError.kept` says whether the row is gone; `hardDeleteBit()` too. */
   hardDeleteNode(id: string): Promise<AggregateHardDeleteResult>;
-  /** Permanently deletes every trashed Node closure and trashed Bit in one write (Hook 6). */
+  /**
+   * Permanently deletes every trashed Node closure and trashed Bit in one write (Hook 6), then reads the account
+   * again before it resolves, since another tab may have deleted what is still listed here. After a lost answer
+   * `kept` is `true` when nothing is left of what this tab listed in Trash at the call.
+   */
   emptyTrash(): Promise<AggregateHardDeleteResult>;
   cleanupExpiredTrash(): Promise<AggregateHardDeleteResult>;
 
@@ -368,6 +373,7 @@ export interface DataStore {
   // --- Lifecycle ---
   archiveNode(id: string): Promise<void>;
   archiveBit(id: string): Promise<void>;
+  /** After a lost answer `kept` says whether the item is neither archived nor in Trash; `unarchiveBit()` too. */
   unarchiveNode(id: string): Promise<RestoreResult>;
   /**
    * The Undo of a restore, with the value that the restore answered: the item is back in Trash or in the

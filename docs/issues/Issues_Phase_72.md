@@ -200,7 +200,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the store's verdicts with their unit tests
+- Next: the database suites of stage 2, once the hold file is free; then Finish
 - Open: none (mi-4 deferred)
 
 ### Log
@@ -215,10 +215,11 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
     - Empty Trash is two requests now (`empty_trash`, `get_snapshot`). New: another tab empties first, then this one, whose list is empty afterwards.
     - The typecheck trial of the plan: errors only in `src/` callers, none in `supabase/`. Not committed.
   - **Verification.** Unit tests of each call: answered, refused, kept, not kept, unsettled (the read failed; it answered while the request was open), offline, the account left before the answer and during the read; one request each. Empty Trash also: something trashed after the press; restored elsewhere, also trashed again; an item left; the read after the answer held back, failed, left. Mutations, each caught: every verdict, each half of the unarchive rule, the ids of the press, the `deletedAt`, the read, its await, its guard. The full gate. In the isolated browser: two tabs on Trash, the second still listing the items at the press (a focused tab reads by itself, so this is recorded), then empty after `empty_trash` and `get_snapshot`; one lost answer, kept, on today's Trash and one on a project in today's Archive.
-  - **Today's screens:** no change of words. "Trash emptied." comes once the read has ended; after a lost answer the failure sentence comes after the read, also when it was done (Phase 68 MI-5, until Phases 73 and 74). Past the time limit the row is busy for up to about 30 seconds, not 15.
+  - **Today's screens:** no change of words. "Trash emptied." comes once the read has ended; after a lost answer the failure sentence comes after the read, also when it was done (Phase 68 MI-5, until Phases 73 and 74). Past the time limit the row is busy for up to about 30 seconds, not 15 (about 45 when it joins a read already open).
   - **Accepted limits:** an item that another tab trashed and this tab never listed is not asked about; after a gateway error the server may commit after the read (older, every verdict).
   - **Documents:** SPEC already says this. Phase 69 mi-2 in `Issues_Deferred.md` closes with acceptance.
   - Learnings: Testing (Vitest).
 - mi-4 [Deferred]: the hourly Trash cleanup in a second tab names no ids for what another tab deleted, so expired items stay listed until the next read (low, older, by reading) — cause: as Phase 69 mi-2 — fix: Phase 74 Task 351 (user, 2027-01-01).
 - Review of the work plan (`expert`): approve with two corrections, both applied: the moved database calls must assert their status, and `unarchiveBit()` gets a verdict too. Six notes: five applied, the sixth is mi-4.
 - Decision: go-ahead on the work plan, with its two corrections of the plan; mi-4 is deferred to Phase 74 (user, 2027-01-01).
+- Review (`expert`, stage 1): nothing to fix now. Fixed: two comments, a test's name, two tests (an older read in flight, a write that ends during the read). Left, all low: the read after Empty Trash can join an older one that then fails, or give up after five writes that end during it, and the list stays as it was until the next read (the second as Phase 68 mi-11); "Trash emptied." can show for a moment while the account is being deleted from elsewhere; an item restored and put back by its Undo in another tab reads as "not done".

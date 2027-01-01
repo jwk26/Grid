@@ -168,7 +168,7 @@ describe("ordinary writes: the request each method sends", () => {
     expect(await beside(() => store.updateBit(BIT, { deadline: 5 }, { extendParent: true }))).toStrictEqual({ p_extend_parent: true });
   });
 
-  it("Empty Trash and the Chunk reorder are one request each", async () => {
+  it("Empty Trash and the Chunk reorder are one write each", async () => {
     const { rpc, store } = setup(() => ok(applied()));
     await expect(store.emptyTrash()).resolves.toEqual({ status: "deleted" });
     await store.reorderChunks(BIT, ["c2", "c1"]);
