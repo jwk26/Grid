@@ -1,3 +1,4 @@
+import type { CreateDialogRequest } from "@/stores/quick-capture-store";
 import type { CreateTarget } from "@/lib/utils/create-target";
 import { comparable } from "@/lib/utils/text-match";
 import type { Bit, Node } from "@/types";
@@ -148,6 +149,12 @@ export function launcherTargets({
     node: { parentId, level, place, dim: isAvailable && level > DEEPEST_LEVEL ? "deepest" : dim },
     bit: requireParent && isAvailable ? { parentId: null, level, place: { at: "ask" }, dim: null } : { parentId, level, place, dim },
   };
+}
+
+/** What asks for the create window from the page: with its Grid, and for a task `into` when a project was chosen for it. */
+export function createRequest(targets: LauncherTargets, kind: "node" | "bit", { title, into }: { title?: string; into?: string } = {}): CreateDialogRequest {
+  const grid = { id: targets.node.parentId, level: targets.node.level };
+  return kind === "node" ? { kind, grid, title } : { kind, grid, parentId: into ?? targets.bit.parentId, title };
 }
 
 // ── Rows ──

@@ -7,7 +7,7 @@ import { useLayoutEffect } from "react";
 // waiting for a layer's own handler to call `preventDefault`: the owner decides before any
 // `document` listener has closed a layer, so an open layer always counts, locked or not.
 
-export type EscapeLayerKind = "layer" | "triage-drag" | "step-drag";
+export type EscapeLayerKind = "layer" | "triage-drag" | "step-drag" | "favorite-drag";
 
 const open = new Map<symbol, EscapeLayerKind>();
 

@@ -22,6 +22,8 @@ export type ParentListState = {
   /** Read, so an empty list is an empty one. */
   isRead: boolean;
   hasProjects: boolean;
+  /** Whether any of them can be chosen here. */
+  hasChoices: boolean;
   sections: readonly ParentSection[];
   /** The projects from Home down to the one gone into, itself included. */
   place: readonly string[];
@@ -43,7 +45,7 @@ const NO_TRAIL: readonly TrailStep[] = [];
 const NO_SELECTION: Selection = { list: "", key: null, byKey: false };
 
 /** The projects a new item may go into, live; `null` until they are read. */
-function useParents(isOpen: boolean, ownId: string | null): Parents | null {
+function useParents(isOpen: boolean, ownId: string | null, isForFavorites: boolean): Parents | null {
   const [rows, setRows] = useState<[Node[], Bit[]] | null>(null);
   useEffect(() => {
     if (!isOpen) return;
@@ -57,7 +59,7 @@ function useParents(isOpen: boolean, ownId: string | null): Parents | null {
       setRows(null);
     };
   }, [isOpen]);
-  return useMemo(() => (isOpen && rows !== null ? readParents(...rows, ownId) : null), [isOpen, rows, ownId]);
+  return useMemo(() => (isOpen && rows !== null ? readParents(...rows, ownId, isForFavorites) : null), [isOpen, rows, ownId, isForFavorites]);
 }
 
 /**
@@ -69,15 +71,18 @@ export function useParentList({
   isOpen,
   text,
   ownId = null,
+  isForFavorites = false,
   onTextChange,
 }: {
   isOpen: boolean;
   /** The project of the task that is edited, which can be chosen again though it is full. */
   ownId?: string | null;
+  /** The projects that can become Favorites. */
+  isForFavorites?: boolean;
   text: string;
   onTextChange: (text: string) => void;
 }): ParentListState {
-  const parents = useParents(isOpen, ownId);
+  const parents = useParents(isOpen, ownId, isForFavorites);
   const [trail, setTrail] = useState(NO_TRAIL);
   const [selection, setSelection] = useState(NO_SELECTION);
   if (!isOpen && trail !== NO_TRAIL) setTrail(NO_TRAIL);
@@ -143,7 +148,8 @@ export function useParentList({
   const titlesTo = (project: ParentProject | undefined) => (project === undefined ? [] : [...project.path, project.title]);
   return {
     isRead: parents !== null,
-    hasProjects: parents !== null && parents.byId.size > 0,
+    hasProjects: parents !== null && parents.hasProjects,
+    hasChoices: parents !== null && parents.byId.size > 0,
     sections,
     place: titlesTo(place),
     canGoBack: living.length > 0,

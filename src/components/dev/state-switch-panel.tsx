@@ -36,6 +36,7 @@ import {
   registerForcedItemStates,
   type ForcedState,
 } from "@/lib/feedback/forced-item-status";
+import { REAL_RAIL_MARKS, registerForcedRailMarks, type ForcedRailMarks } from "@/lib/forced-rail-marks";
 import { LANGUAGES, type Language } from "@/lib/locale/language";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useTriageStore } from "@/stores/triage-store";
@@ -445,6 +446,43 @@ function NetworkSection() {
   );
 }
 
+const IDEA_CHOICES = [0, 3, 7, 8, 15, 99, 120] as const;
+const URGENCY_CHOICES = ["none", "near", "soon", "overdue"] as const satisfies readonly ForcedRailMarks["urgency"][];
+
+/** Phase 70: the marks of the rail, forced for a look. Buttons, since the comparison tool presses them. */
+function RailMarksSection() {
+  const marks = useStateSwitchStore((state) => state.railMarks);
+  const setMarks = useStateSwitchStore((state) => state.setRailMarks);
+  const choice = (label: string, pressed: boolean, onClick: () => void) => (
+    <button
+      key={label}
+      type="button"
+      aria-pressed={pressed}
+      className="rounded border border-border px-2 py-0.5 aria-pressed:bg-accent"
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <section aria-labelledby="state-switch-rail-heading" className="space-y-1.5">
+      <h3 id="state-switch-rail-heading" className="font-semibold">
+        Rail
+      </h3>
+      <div className="flex flex-wrap gap-1">
+        {IDEA_CHOICES.map((ideas) =>
+          choice(`Ideas ${ideas}`, marks.ideas === ideas, () => setMarks({ ideas: marks.ideas === ideas ? null : ideas })),
+        )}
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {URGENCY_CHOICES.map((urgency) =>
+          choice(`Calendar ${urgency}`, marks.urgency === urgency, () => setMarks({ urgency: marks.urgency === urgency ? null : urgency })),
+        )}
+      </div>
+    </section>
+  );
+}
+
 const BACKUP_INJECTIONS = [
   { value: "unknown-before-send", label: "Back Up Now: request lost (verdict not_started)" },
   { value: "unknown-after-send", label: "Back Up Now: answer lost (verdict from the server)" },
@@ -606,6 +644,11 @@ export function StateSwitchPanel() {
   useEffect(() => {
     registerForcedBackup(backupScenario);
   }, [backupScenario]);
+  const railMarks = useStateSwitchStore((state) => state.railMarks);
+  useEffect(() => {
+    registerForcedRailMarks(railMarks);
+  }, [railMarks]);
+  useEffect(() => () => registerForcedRailMarks(REAL_RAIL_MARKS), []);
   const deletionGraceScenario = useStateSwitchStore((state) => state.deletionGraceScenario);
   useEffect(() => {
     registerForcedDeletionGrace(deletionGraceScenario);
@@ -657,6 +700,7 @@ export function StateSwitchPanel() {
 
           <NetworkSection />
 
+          <RailMarksSection />
           <BackupSection />
           <DeletionGraceSection />
 

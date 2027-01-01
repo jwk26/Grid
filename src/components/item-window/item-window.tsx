@@ -1,6 +1,7 @@
 "use client";
 
-import { CirclePlus, House, SquarePlus, X } from "lucide-react";
+import { House, X } from "lucide-react";
+import { KIND_ICONS } from "@/components/icons/kind-icons";
 import { usePathname } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
@@ -215,8 +216,8 @@ export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSav
   const [creates, closes] = (edit ? copy.saveClose : copy.createClose).split(" ");
   const editTitle = kind === "node" ? copy.editProject : copy.editTask;
   const kindName: Readonly<Record<ItemKind, ReactNode>> = {
-    node: <><SquarePlus aria-hidden="true" />{common.project}</>,
-    bit: <><CirclePlus aria-hidden="true" />{common.task}</>,
+    node: <><KIND_ICONS.node aria-hidden="true" />{common.project}</>,
+    bit: <><KIND_ICONS.bit aria-hidden="true" />{common.task}</>,
   };
   const priorityName = (priority: Priority) =>
     ({ high: copy.priorityHigh, mid: copy.priorityMedium, low: copy.priorityLow, none: copy.priorityNone })[priority ?? "none"];

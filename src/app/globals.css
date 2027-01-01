@@ -48,7 +48,6 @@
 
   /* ── Spacing — generates w-*, p-*, m-*, gap-* utilities ── */
   --spacing-sidebar: var(--sidebar-width);
-  --spacing-sidebar-collapsed: var(--sidebar-collapsed-width);
 
   /* ── Container — generates max-w-* utilities ── */
   --container-bit-detail: var(--bit-detail-max-width);
@@ -60,18 +59,8 @@
   --radius-sm: calc(var(--radius) - 4px);
 
   /* ── griddo Custom Animations ── */
-  --animate-jiggle: jiggle 0.3s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
 
-  @keyframes jiggle {
-    0%,
-    100% {
-      transform: rotate(-1.5deg);
-    }
-    50% {
-      transform: rotate(1.5deg);
-    }
-  }
   @keyframes float {
     0%,
     100% {
@@ -210,8 +199,61 @@
   --grid-bg-l3: 48.8 21.6% 85.5%; /* #e2dfd2 */
 
   /* Layout Dimensions */
-  --sidebar-width: 14rem;
-  --sidebar-collapsed-width: 0rem;
+  /* The rail (Task 324): steps by the window's width and height below; what stands beside it reads --sidebar-width. */
+  --sidebar-width: 68px;
+  --sidebar-button-by-width: 44px;
+  --sidebar-button-by-height: 44px;
+  --sidebar-button-size: min(var(--sidebar-button-by-width), var(--sidebar-button-by-height));
+  --sidebar-button-radius: 50%;
+  --sidebar-icon-size: 20px;
+  --sidebar-line-width: 24px;
+  --sidebar-gap: 6px;
+  --sidebar-padding: 14px;
+  --sidebar-line-margin: 6px;
+  /* The Favorites (Task 327): a project's drawing and a dotted slot step with the button. */
+  --sidebar-short-line-width: 14px;
+  --sidebar-short-line-margin: 4px;
+  --favorite-size: calc(var(--sidebar-button-size) - 8px);
+  --favorite-slot-margin: 4px;
+  --favorite-slot-line: 48 6.3% 62.4%; /* #a5a399 */
+  --favorite-box-radius: 6px;
+  --favorites-lit-edge: -5px max(-6px, (var(--sidebar-button-size) - var(--sidebar-width)) / 2 + 2px); --favorites-lit-radius: 10px;
+  --held-size: 46px; --held-radius: 8px; --held-minus: 22px; --held-icon-size: 26px; --held-words-gap: 10px;
+  --drawer-button-radius: 12px;
+  --drawer-width: 220px;
+  --drawer-row-height: 40px;
+  --drawer-row-gap: 2px;
+  --drawer-row-padding: 3px 10px 3px 6px;
+  --drawer-icon-size: 30px;
+  --drawer-icon-gap: 12px;
+  --drawer-max-height: calc(6.5 * (var(--drawer-row-height) + var(--drawer-row-gap)) + var(--menu-padding)); /* the seventh row is cut, so that more shows */
+  /* The chooser beside a dotted slot (Task 333), from the proposal b6-slot, B. */
+  --chooser-width: 320px;
+  --chooser-padding: 12px;
+  --chooser-gap: 8px;
+  --chooser-list-height: 262px;
+  --chooser-list-bleed: 8px; /* the list's rows reach further out than the field */
+  /* The marks at an entry's corner (Task 325): the count, the dot, the "!" pill; their steps follow the button's. */
+  --mark-ring: 2px;
+  --mark-line: 1.2px;
+  --mark-leading: 1;
+  --count-size: 18px;
+  --count-font-size: 10.5px;
+  --count-weight: 700;
+  --count-padding: 4px;
+  --count-right: -4px;
+  --signal-size: 10px;
+  --signal-pill-width: 15px;
+  --signal-pill-height: 14px;
+  --signal-pill-font-size: 10px;
+  --signal-pill-weight: 900;
+  --signal-pill-right: -2px;
+  --mark-warn-bg: 37.3 100% 59%; /* #ffb02e */
+  --mark-fail-bg: 8.3 100% 59%; /* #ff4b2e */
+  --account-ring-size: 28px;
+  --account-badge-size: 19px;
+  --account-badge-right: -3px;
+  --account-badge-icon-size: 12px;
   --bit-detail-max-width: 40rem;
   --bit-detail-max-height: 85vh;
 
@@ -246,12 +288,6 @@
   --calendar-today-border-style: solid;
   --calendar-today-border-color: hsl(var(--primary));
   --calendar-today-shadow: var(--calendar-cell-shadow);
-
-  /* Color Theme Swatches */
-  --color-theme-swatch-griddo: #f4f3ee;
-  --color-theme-swatch-neumorphism: hsl(210 20% 90%);
-  --color-theme-swatch-claymorphism: hsl(340 30% 91%);
-  --color-theme-swatch-retro-mac: hsl(0 0% 95%);
 
   /* Feedback status tokens (DP-FB-01, Task 243): HSL channel triplets. Toasts and
      badges use success/warning/error; item status (? ! and emphasis) uses the
@@ -356,6 +392,9 @@
   --dialog-padding: 24px; /* today's, kept (Task 281) */
   --confirm-padding: 24px 24px 20px 24px;
   --account-padding: 24px 28px;
+  --account-detail-size: 13px;
+  --account-row-gap: 14px;
+  --account-row-padding: 12px 14px;
   --dialog-width: 512px; /* today's, kept (Task 281) */
   --confirm-width: 480px;
   --grid-confirm-width: 420px;
@@ -370,6 +409,8 @@
   --menu-icon-gap: 12px; /* icon to label; probe menu/node-point (Task 282) */
   --menu-key-size: 10.5px; --menu-key-leading: 16px; --menu-key-weight: 500; /* key chip; probe menu/node-point (Task 287) */
   --menu-key-padding: 0 5px;
+  --menu-head-size: 11px; --menu-head-leading: 14.3px; --menu-head-weight: 600; /* words over a group; probe sidebar/add-open (Task 326) */
+  --menu-head-padding: 6px 10px 3px;
   --menu-key-radius: 4px;
   /* The launcher, its rows and the overflow cue (Task 292; probes launcher/open, launcher/find, launcher/typing) */
   --launcher-width: 640px;
@@ -437,6 +478,20 @@
   --pull-check-size: 16px; --pull-check-icon-size: 11px; --pull-check-radius: 4px;
   --pull-tile-size: 24px; --pull-tile-icon-size: 18px; --pull-tile-radius: 5px;
   --pull-stays-opacity: 0.42;
+  /* The theme window (Task 329; probes theme/modal, hover): one picture at 80 % of the app's size, which a smaller window only cuts. */
+  --theme-window-padding: 25px 31px 29px; /* with its 1px edge, the board's 26 32 30 */
+  --theme-window-max: calc(100% - 2rem);
+  --theme-head-gap: 24px; --theme-title-size: 26px; --theme-title-leading: 33.8px; --theme-title-weight: 800; --theme-title-tracking: -0.26px;
+  --theme-close-size: 36px; --theme-close-radius: 50%; --theme-close-icon-size: 20px;
+  --theme-picture-width: 356px; --theme-picture-height: 250px; /* the whole picture, never scaled */
+  --theme-preview-width: 356px; --theme-preview-height: 250px; --theme-preview-gap: 22px 24px; --theme-preview-radius: 8px;
+  --theme-preview-ground: 46.7 17% 89.6%; /* #e9e7e0 */
+  --theme-preview-shadow: 0 1px 2px rgb(29 29 27 / 0.1), 0 4px 12px rgb(29 29 27 / 0.08);
+  --theme-preview-shadow-lifted: 0 10px 22px rgb(29 29 27 / 0.16);
+  --theme-ring-width: 2px; --theme-ring-halo: 3px;
+  --theme-ring-shadow: 0 0 0 var(--theme-ring-width) hsl(var(--foreground)), 0 0 0 calc(var(--theme-ring-width) + var(--theme-ring-halo)) hsl(var(--selection-bg));
+  --theme-name-gap: 9px; --theme-name-height: 22px; --theme-name-size: 15px; --theme-name-weight: 700;
+  --theme-tag-gap: 10px; --theme-tag-padding: 2px 8px; --theme-tag-size: 11.5px; --theme-tag-leading: 14.95px; --theme-tag-weight: 800;
   --tag-height: 19px; --tag-padding: 0 6px;
   --icon-button-height: 40px;
   --icon-button-gap: 9px;
@@ -578,6 +633,10 @@
   --toast-place: top-left;
   /* Theme presentation setting "Project icon set" (DESIGN_TOKENS; Task 301), read by use-theme-setting.ts. */
   --project-icon-set: drawn;
+  /* Theme presentation setting "Navigation shell" (DESIGN_TOKENS; Task 324); nothing reads it until a theme differs. */
+  --navigation-shell: icon-rail;
+  /* Theme presentation setting "Favorites overflow" (DESIGN_TOKENS; Task 327); nothing reads it until a theme differs. */
+  --favorites-overflow: drawer;
   --toast-mark-weight: 800; /* the `!` icon of a warning or failure, today's (Task 282) */
   /* The ink toast for every kind (Task 279 Q4 A); read by the toast part (Task 282). */
   --toast-surface: var(--foreground);
@@ -605,6 +664,83 @@
   --loader-color: 60 3.6% 11%;
   --loader-cycle: 0.9s;
 
+}
+
+/* The rail's steps (mockup DECISION "Small windows"; Task 324): the width sets the rail, its icons and lines, the
+   height its spaces, and of the two buttons the smaller one counts. */
+@media (width < 1440px) {
+  :root {
+    --sidebar-width: 56px;
+    --sidebar-button-by-width: 38px;
+    --sidebar-icon-size: 18px;
+    --sidebar-line-width: 20px;
+    --theme-window-padding: 19px 27px 21px;
+    --theme-head-gap: 16px;
+    --theme-preview-width: 330px;
+    --theme-preview-gap: 16px 20px;
+  }
+}
+
+@media (width < 1152px) {
+  :root {
+    --sidebar-width: 48px;
+    --sidebar-button-by-width: 36px;
+    --sidebar-icon-size: 16px;
+    --sidebar-line-width: 18px;
+    --sidebar-short-line-width: 12px;
+    --theme-window-padding: 15px 23px 17px;
+    --theme-preview-width: 280px;
+    --theme-preview-gap: 14px 18px;
+  }
+}
+
+@media (height < 760px) {
+  :root {
+    --theme-preview-height: 178px;
+    --sidebar-button-by-height: 38px;
+    --sidebar-gap: 3px;
+    --sidebar-padding: 10px;
+    --sidebar-line-margin: 3px;
+    --sidebar-short-line-margin: 3px;
+  }
+}
+
+@media (height < 700px) {
+  :root {
+    --sidebar-button-by-height: 36px;
+  }
+}
+
+/* The marks step with the button: 38px in the first, 36px in the second. */
+@media (width < 1440px) or (height < 760px) {
+  :root {
+    --count-size: 16px;
+    --count-font-size: 10px;
+    --signal-size: 9px;
+    --signal-pill-width: 13px;
+    --signal-pill-height: 12px;
+    --signal-pill-font-size: 9px;
+    --account-ring-size: 25px;
+    --account-badge-size: 17px;
+    --account-badge-icon-size: 11px;
+  }
+}
+
+@media (width < 1152px) or (height < 700px) {
+  :root {
+    --count-size: 15px;
+    --count-font-size: 9.5px;
+    --count-padding: 3px;
+    --count-right: -3px;
+    --signal-size: 8px;
+    --signal-pill-width: 12px;
+    --signal-pill-height: 11px;
+    --signal-pill-right: -1px;
+    --account-ring-size: 24px;
+    --account-badge-size: 16px;
+    --account-badge-right: -2px;
+    --account-badge-icon-size: 10px;
+  }
 }
 
 .dark {
@@ -1162,8 +1298,21 @@
 }
 
 /* Home lands the folded breadcrumb: starts when the fold ends. */
-.home-button[data-landing="true"] {
+.home-button[data-landing="true"]:not([aria-current="page"]) {
   animation: home-landing 0.6s ease-out;
+}
+
+/* An entry turns lime from the pointer's circle while its ring spreads; both end together (user, 2026-12-29). */
+@keyframes sidebar-arrive {
+  from {
+    box-shadow: 0 0 0 0 hsl(var(--selection-bg) / 0.9);
+    background-color: hsl(var(--well-bg));
+  }
+  to {
+    /* As far as `home-landing`: the rail cuts off what reaches past it. */
+    box-shadow: 0 0 0 min(10px, (var(--sidebar-width) - var(--sidebar-button-size)) / 2) hsl(var(--selection-bg) / 0);
+    background-color: hsl(var(--selection-bg));
+  }
 }
 
 @keyframes home-landing {
@@ -1172,7 +1321,8 @@
     background-color: hsl(var(--primary) / 0.14);
   }
   to {
-    box-shadow: 0 0 0 10px hsl(var(--primary) / 0);
+    /* Within the rail, which cuts off what reaches past it. */
+    box-shadow: 0 0 0 min(10px, (var(--sidebar-width) - var(--sidebar-button-size)) / 2) hsl(var(--primary) / 0);
     background-color: transparent;
   }
 }
@@ -1193,7 +1343,7 @@
 
   /* A static ring for the 0.6s the hook keeps `data-landing` set (the base layer
      forces animation durations to 0.01ms here). */
-  .home-button[data-landing="true"] {
+  .home-button[data-landing="true"]:not([aria-current="page"]) {
     animation: none;
     box-shadow: 0 0 0 2px hsl(var(--primary));
     background-color: hsl(var(--primary) / 0.12);
@@ -1232,23 +1382,7 @@
   box-shadow: none;
 }
 
-/* Backup button and dialog (Task 258; DESIGN_TOKENS DP-BACKUP-01 BK-2 to BK-4). */
-/* BK-3, R3: the cloud (the 2nd path of Lucide cloud-upload) stays still; the arrow (the 1st and 3rd
-   paths) rises about 4px from below while fading in, then fades out at the top. No rotation. */
-@keyframes backup-arrow-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  35%,
-  65% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-2px);
-  }
-}
+/* The lamp of the backup dialog (Task 258; DESIGN_TOKENS DP-BACKUP-01 BK-4). */
 @keyframes backup-lamp-fade {
   0%,
   100% {
@@ -1258,25 +1392,15 @@
     opacity: 1;
   }
 }
-[data-app-role="backup-button"][data-backup-motion="running"] svg path:nth-child(1),
-[data-app-role="backup-button"][data-backup-motion="running"] svg path:nth-child(3) {
-  animation: backup-arrow-rise 1.5s ease-in-out infinite;
-}
 .backup-lamp--running {
   animation: backup-lamp-fade 2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-app-role="backup-button"][data-backup-motion="running"] svg path:nth-child(1),
-  [data-app-role="backup-button"][data-backup-motion="running"] svg path:nth-child(3),
   .backup-lamp--running {
     animation: none;
   }
   .backup-lamp--running {
     opacity: 1;
-  }
-  /* The still dot in the BK-2 slot replaces the loop. */
-  .backup-running-dot {
-    display: block;
   }
 }
 
@@ -5670,7 +5794,7 @@
   transition: none !important;
 }
 /* It lies over the cards beside its own: a press there is theirs. */
-[data-radix-popper-content-wrapper]:has(> [data-triage-role="explorer-title-tooltip"]) {
+[data-radix-popper-content-wrapper]:has(> :is([data-triage-role="explorer-title-tooltip"], [data-sidebar-balloon])) {
   pointer-events: none !important;
 }
 /* Explorer truncated-title plate (Task 179A): the stored title as typed, wrapped, static. */

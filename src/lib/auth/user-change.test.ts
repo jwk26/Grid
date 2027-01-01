@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { resetAppForUserChange, takeHomeReturn } from "@/lib/auth/user-change";
 import { baseEntities } from "@/lib/db/boundary-cases";
+import { keepFavoriteNodes, lastFavoriteNodes } from "@/stores/last-favorites";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
 
@@ -21,6 +22,12 @@ describe("resetAppForUserChange", () => {
     expect(useQuickCaptureStore.getState().createDialog).not.toBeNull();
     resetAppForUserChange();
     expect(useQuickCaptureStore.getState().createDialog).toBeNull();
+  });
+
+  it("forgets the Favorites that the next rail would start with", () => {
+    keepFavoriteNodes([baseEntities.node]);
+    resetAppForUserChange();
+    expect(lastFavoriteNodes()).toBeNull();
   });
 
   it("asks for one return to Home, taken once", () => {

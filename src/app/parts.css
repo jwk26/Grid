@@ -338,6 +338,142 @@
     outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
+  /* ── Theme window (Task 329) ── As wide as three previews, however many there are; it scrolls itself when it must. */
+  [data-surface="dialog"][data-kind="theme"] {
+    display: block;
+    width: max-content;
+    max-width: var(--theme-window-max);
+    max-height: var(--theme-window-max);
+    padding: var(--theme-window-padding);
+    overflow-y: auto;
+  }
+
+  [data-slot="theme-head"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--theme-head-gap);
+  }
+
+  [data-surface="dialog"][data-kind="theme"] [data-part="title"] {
+    font-size: var(--theme-title-size);
+    line-height: var(--theme-title-leading);
+    font-weight: var(--theme-title-weight);
+    letter-spacing: var(--theme-title-tracking);
+  }
+
+  [data-surface="dialog"][data-kind="theme"] [data-part="close"] {
+    width: var(--theme-close-size);
+    height: var(--theme-close-size);
+    border-radius: var(--theme-close-radius);
+    color: hsl(var(--foreground));
+  }
+
+  [data-surface="dialog"][data-kind="theme"] [data-part="close"] svg {
+    width: var(--theme-close-icon-size);
+    height: var(--theme-close-icon-size);
+  }
+
+  [data-slot="theme-list"] {
+    display: grid;
+    grid-template-columns: repeat(3, var(--theme-preview-width));
+    gap: var(--theme-preview-gap);
+  }
+
+  [data-slot="theme-choice"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--theme-name-gap);
+    min-width: 0;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: transform 150ms;
+  }
+
+  [data-slot="theme-preview"] {
+    display: block;
+    height: var(--theme-preview-height);
+    overflow: hidden;
+    border-radius: var(--theme-preview-radius);
+    background-color: hsl(var(--theme-preview-ground));
+    box-shadow: var(--theme-preview-shadow);
+  }
+
+  /* Never scaled: 80 % of the app, from its top left corner. */
+  [data-slot="theme-preview"] > img {
+    width: var(--theme-picture-width);
+    min-width: var(--theme-picture-width);
+    height: var(--theme-picture-height);
+  }
+
+  @media (hover: hover) {
+    [data-slot="theme-choice"]:hover {
+      transform: translateY(-2px);
+    }
+
+    [data-slot="theme-choice"]:hover [data-slot="theme-preview"] {
+      box-shadow: var(--theme-preview-shadow-lifted);
+    }
+  }
+
+  /* Outside the crop, so that nothing moves with it. */
+  [data-slot="theme-choice"][aria-checked="true"] [data-slot="theme-preview"] {
+    box-shadow: var(--theme-ring-shadow);
+  }
+
+  @media (forced-colors: active) {
+    /* The ground and the shadow are gone there. */
+    [data-slot="theme-preview"] {
+      outline: var(--focus-ring-width) solid GrayText;
+    }
+
+    [data-slot="theme-choice"][aria-checked="true"] [data-slot="theme-preview"] {
+      outline: var(--theme-ring-width) solid CanvasText;
+    }
+  }
+
+  [data-slot="theme-choice"]:focus-visible [data-slot="theme-preview"] {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  /* The focus goes around the ring of the one in use. */
+  [data-slot="theme-choice"][aria-checked="true"]:focus-visible [data-slot="theme-preview"] {
+    outline-offset: calc(var(--theme-ring-width) + var(--theme-ring-halo) + var(--focus-ring-gap));
+  }
+
+  @media (forced-colors: active) {
+    /* Its ring is an outline there and stays, so the focus goes around the whole choice. */
+    [data-slot="theme-choice"][aria-checked="true"]:focus-visible [data-slot="theme-preview"] {
+      outline: var(--theme-ring-width) solid CanvasText;
+      outline-offset: 0;
+    }
+
+    [data-slot="theme-choice"][aria-checked="true"]:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(var(--theme-ring-width) + var(--focus-ring-gap));
+    }
+  }
+
+  [data-slot="theme-name"] {
+    display: flex;
+    align-items: center;
+    gap: var(--theme-tag-gap);
+    height: var(--theme-name-height);
+    font-size: var(--theme-name-size);
+    font-weight: var(--theme-name-weight);
+  }
+
+  [data-slot="theme-name"] > [data-part="tag"] {
+    height: auto;
+    margin: 0;
+    padding: var(--theme-tag-padding);
+    font-size: var(--theme-tag-size);
+    line-height: var(--theme-tag-leading);
+    font-weight: var(--theme-tag-weight);
+  }
+
   /* ── Tooltip (balloon) ── */
   [data-surface="balloon"] {
     padding: var(--tooltip-padding);
@@ -458,6 +594,16 @@
 
   [data-surface="menu"] [data-part="item"]:has(> svg) > [data-part="reason"] {
     grid-column: 2;
+  }
+
+  /* The words over a group of rows (Task 326). */
+  [data-surface="menu"] [data-part="head"] {
+    padding: var(--menu-head-padding);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--menu-head-size);
+    line-height: var(--menu-head-leading);
+    font-weight: var(--menu-head-weight);
+    user-select: none;
   }
 
   /* The key chip: which key does the same on the Grid. */
@@ -1734,6 +1880,23 @@
     top: 100%;
     bottom: auto;
     rotate: 180deg;
+  }
+
+  /* Beside the rail: its point looks at what it speaks of. */
+  [data-part="drop-word"][data-beside] {
+    position: fixed;
+    z-index: 51;
+    pointer-events: none;
+  }
+
+  [data-part="drop-word"][data-beside]::before {
+    top: 50%;
+    bottom: auto;
+    left: calc(-1 * var(--drop-word-point-height));
+    width: var(--drop-word-point-height);
+    height: var(--drop-word-point-width);
+    translate: 0 -50%;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
 
   [data-slot="drag-keys"] {
@@ -3891,6 +4054,524 @@
 
     [data-slot="step-line"] {
       background-color: CanvasText;
+    }
+  }
+
+  /* ── The rail (Task 324) ── */
+  [data-part="sidebar"] {
+    width: var(--sidebar-width);
+    border-right: 1px solid hsl(var(--border));
+    background-color: hsl(var(--sidebar-bg));
+    color: hsl(var(--foreground));
+  }
+
+  [data-slot="sidebar-scroll"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sidebar-gap);
+    height: 100%;
+    padding-block: var(--sidebar-padding);
+    /* An entry that the focus brings into view keeps its ring. */
+    scroll-padding-block: var(--sidebar-padding);
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+
+  [data-slot="sidebar-scroll"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-sidebar-zone] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sidebar-gap);
+  }
+
+  [data-sidebar-zone="c"] {
+    margin-top: auto;
+  }
+
+  [data-slot="sidebar-line"] {
+    flex: none;
+    width: var(--sidebar-line-width);
+    margin-block: var(--sidebar-line-margin);
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  [data-sidebar-key] {
+    position: relative;
+    flex: none;
+    width: var(--sidebar-button-size);
+    height: var(--sidebar-button-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--sidebar-button-radius);
+    cursor: pointer;
+    outline: none;
+    transition-property: background-color, opacity, filter;
+    transition-duration: 150ms;
+  }
+
+  [data-slot="sidebar-icon"] {
+    width: var(--sidebar-icon-size);
+    height: var(--sidebar-icon-size);
+  }
+
+  [data-sidebar-key]:not([data-dim], [data-pressed], [aria-current="page"]):is(:hover, [data-hot]) {
+    background-color: hsl(var(--well-bg));
+  }
+
+  /* The page in view, or its own list or window is open (user, 2026-12-29). */
+  [data-sidebar-key]:is([aria-current="page"], [data-pressed]) {
+    background-color: hsl(var(--selection-bg));
+  }
+
+  /* The place has changed, or a list or window opens. An animation, since a rail drawn anew has nothing to fade from. */
+  :is([data-arriving] [data-sidebar-key][aria-current="page"], [data-sidebar-key][data-pressed]) {
+    animation: sidebar-arrive 0.5s ease-out;
+  }
+
+  [data-sidebar-key]:is(:focus-visible, [data-focus]) {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  [data-sidebar-key][data-dim] {
+    opacity: 0.4;
+    filter: saturate(0.5);
+  }
+
+  /* ── The Favorites (Task 327) ── */
+  [data-slot="sidebar-line"][data-short] {
+    width: var(--sidebar-short-line-width);
+    margin-block: var(--sidebar-short-line-margin);
+  }
+
+  [data-slot="sidebar-favorites"] {
+    /* For the picture of a Favorite that goes. */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sidebar-gap);
+  }
+
+  /* ── Dragging over the Favorites (Task 328) ── */
+  /* Drawn behind, so that nothing moves under the pointer as it lights up. */
+  [data-slot="sidebar-favorites"][data-lit] {
+    isolation: isolate;
+  }
+
+  [data-slot="sidebar-favorites"][data-lit]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: var(--favorites-lit-edge);
+    border: var(--drop-edge);
+    border-radius: var(--favorites-lit-radius);
+    background-color: var(--drop-bg);
+  }
+
+  /* What is held passes over them, and the pointer is not on them. */
+  [data-slot="sidebar-favorites"][data-lit] > * {
+    pointer-events: none;
+  }
+
+  /* The place that opens for what is held, as large as the row that will stand there. */
+  [data-slot="sidebar-gap"] {
+    flex: none;
+    width: var(--sidebar-button-size);
+    height: var(--sidebar-button-size);
+    border: var(--mark-line) solid hsl(var(--foreground));
+    border-radius: var(--favorite-box-radius);
+    background-color: hsl(var(--selection-bg));
+  }
+
+  [data-slot="sidebar-drawer-rows"] > [data-slot="sidebar-gap"] {
+    width: 100%;
+    height: var(--drawer-row-height);
+  }
+
+  /* The one that is held, unseen in its list: over the utility classes of its box. */
+  :is([data-slot="sidebar-favorites"], [data-slot="sidebar-drawer-rows"]) > :has([data-origin]) {
+    position: absolute !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-sidebar-key="drawer"][data-taking] {
+    border: var(--mark-line) solid hsl(var(--foreground));
+    background-color: hsl(var(--selection-bg));
+    box-shadow: 0 0 hsl(var(--sidebar-bg) / 0);
+  }
+
+  /* Over everything, so that what lies under the pointer shows nothing of it. */
+  [data-slot="sidebar-held-over"] {
+    position: fixed;
+    z-index: 59;
+    inset: 0;
+    cursor: grabbing;
+  }
+
+  [data-slot="sidebar-held"] {
+    position: fixed;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: var(--held-size);
+    height: var(--held-size);
+    border: var(--drag-edge) solid hsl(var(--foreground));
+    border-radius: var(--held-radius);
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+    box-shadow: var(--drag-shadow);
+    pointer-events: none;
+  }
+
+  /* A card where the Grid would cut it off, over the rail. */
+  [data-slot="sidebar-card-over"] {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  /* The card itself, whose half would stick out from under the rail. */
+  body:has(> [data-slot="sidebar-held"][data-card]:not([hidden])) [data-dragging] > :is([data-slot="project-card-face"], [data-slot="task-card-face"]) {
+    visibility: hidden;
+  }
+
+  /* It can be let go here, and only goes back. */
+  [data-slot="sidebar-held"][data-refusing] > * {
+    opacity: 0.4;
+  }
+
+  [data-slot="sidebar-held"] > [data-slot="sidebar-icon"] {
+    width: var(--held-icon-size);
+    height: var(--held-icon-size);
+  }
+
+  body:has(> [data-slot="sidebar-held"][data-refusing]:not([hidden])) :is([data-part="sidebar"], [data-sidebar-key], [data-slot="sidebar-drawer-row"]) {
+    cursor: not-allowed;
+  }
+
+  [data-slot="sidebar-held"] > [data-slot="project-icon"] {
+    width: var(--favorite-size);
+    height: var(--favorite-size);
+  }
+
+  [data-slot="sidebar-held"] > :is([data-part="drop-word"], [data-slot="drag-keys"]) {
+    left: calc(100% + var(--held-words-gap));
+  }
+
+  [data-slot="sidebar-held"][data-flip] > [data-part="drop-word"] {
+    right: calc(100% + var(--held-words-gap));
+    left: auto;
+  }
+
+  [data-slot="sidebar-minus"] {
+    position: absolute;
+    top: calc(var(--held-minus) / -2 + 1px);
+    left: calc(var(--held-minus) / -2 + 1px);
+    display: grid;
+    place-items: center;
+    width: var(--held-minus);
+    height: var(--held-minus);
+    border: 2px solid hsl(var(--card));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--foreground));
+  }
+
+  [data-slot="sidebar-minus"]::before {
+    content: "";
+    width: calc(var(--held-minus) * 0.45);
+    border-top: 2px solid hsl(var(--background));
+  }
+
+  [data-part="drop-word"][data-removing] {
+    background-color: hsl(var(--card));
+  }
+
+  [data-part="drop-word"][data-removing]::before {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    :is([data-slot="sidebar-gap"], [data-sidebar-key="drawer"][data-taking]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* The project in view lies inside this one: an edge alone, as the current place has none. */
+  :is([data-sidebar-key], [data-slot="sidebar-drawer-row"])[data-inside] {
+    border-radius: var(--favorite-box-radius);
+    box-shadow: inset 0 0 0 var(--mark-line) hsl(var(--foreground));
+  }
+
+  [data-sidebar-key="favorite"] > [data-slot="project-icon"] {
+    width: var(--favorite-size);
+    height: var(--favorite-size);
+  }
+
+  [data-sidebar-key="slot"] {
+    width: var(--favorite-size);
+    height: var(--favorite-size);
+    margin-top: var(--favorite-slot-margin);
+    border: 1px dashed hsl(var(--favorite-slot-line));
+    border-radius: var(--favorite-box-radius);
+  }
+
+  /* The drawer's button, whose drawing is square. Open, it is lime, as every entry whose window is open. */
+  [data-sidebar-key="drawer"] {
+    border-radius: var(--drawer-button-radius);
+  }
+
+  [data-slot="sidebar-more"] {
+    width: var(--favorite-size);
+    height: var(--favorite-size);
+  }
+
+  [data-slot="sidebar-more"] > [data-face="paper"] {
+    fill: hsl(var(--card));
+  }
+
+  [data-slot="sidebar-more"] > [data-face="ink"] {
+    fill: currentColor;
+  }
+
+  [data-slot="sidebar-drawer"] {
+    max-height: min(var(--drawer-max-height), var(--radix-popover-content-available-height));
+  }
+
+  /* A row that the focus brings into view stands above the cue. */
+  [data-slot="sidebar-drawer"][data-more] > [data-slot="scroll-viewport"] {
+    scroll-padding-block: var(--menu-padding) var(--cue-height);
+  }
+
+  [data-slot="sidebar-drawer-rows"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--drawer-row-gap);
+    padding: var(--menu-padding);
+  }
+
+  [data-slot="sidebar-drawer-row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--drawer-icon-gap);
+    width: 100%;
+    min-height: var(--drawer-row-height);
+    padding: var(--drawer-row-padding);
+    border-radius: var(--menu-row-radius);
+    font-size: var(--menu-item-size);
+    font-weight: var(--menu-item-weight);
+    line-height: var(--menu-item-leading);
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+  }
+
+  [data-slot="sidebar-drawer-row"] > [data-slot="project-icon"] {
+    flex: none;
+    width: var(--drawer-icon-size);
+    height: var(--drawer-icon-size);
+  }
+
+  [data-slot="sidebar-drawer-row"] > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot="sidebar-drawer-row"]:not([aria-current="page"]):is(:hover, [data-hot]) {
+    background-color: hsl(var(--accent));
+  }
+
+  [data-slot="sidebar-drawer-row"][aria-current="page"] {
+    background-color: hsl(var(--selection-bg));
+  }
+
+  [data-slot="sidebar-drawer-row"]:is(:focus-visible, [data-focus]) {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  /* ── The chooser beside a dotted slot (Task 333): the parent field and list, without a box around the list ── */
+  [data-slot="sidebar-chooser"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--chooser-gap);
+    max-height: var(--radix-popover-content-available-height);
+    padding: var(--chooser-padding) var(--chooser-padding) calc(var(--chooser-padding) - var(--chooser-list-bleed));
+  }
+
+  [data-slot="sidebar-chooser-title"] {
+    flex: none;
+    font-size: var(--menu-head-size);
+    line-height: var(--menu-head-leading);
+    font-weight: var(--menu-head-weight);
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="sidebar-chooser"] > [data-slot="parent-picker"] {
+    min-height: 0;
+  }
+
+  [data-slot="sidebar-chooser"] [data-slot="parent-search"] {
+    flex: none;
+  }
+
+  [data-slot="sidebar-chooser"] [data-slot="parent-box"] {
+    max-height: var(--chooser-list-height);
+    margin-inline: calc(-1 * var(--chooser-list-bleed));
+    border: 0;
+  }
+
+  /* ── The marks at an entry's corner (Task 325) ── */
+  [data-part="count"] {
+    position: absolute;
+    top: -2px;
+    right: var(--count-right);
+    display: grid;
+    place-items: center;
+    min-width: var(--count-size);
+    height: var(--count-size);
+    padding: 0 var(--count-padding);
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--well-bg));
+    color: hsl(var(--foreground));
+    box-shadow: 0 0 0 var(--mark-ring) hsl(var(--sidebar-bg));
+    font-size: var(--count-font-size);
+    font-weight: var(--count-weight);
+    line-height: var(--mark-leading);
+  }
+
+  [data-part="signal"] {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: var(--signal-size);
+    height: var(--signal-size);
+    border-radius: var(--pill-radius);
+    box-shadow: 0 0 0 var(--mark-ring) hsl(var(--sidebar-bg));
+  }
+
+  [data-part="signal"][data-urgency] {
+    border: var(--mark-line) solid hsl(var(--foreground));
+  }
+
+  [data-part="signal"][data-urgency="near"] {
+    background-color: hsl(var(--urgency-near));
+  }
+
+  [data-part="signal"][data-urgency="soon"] {
+    background-color: hsl(var(--urgency-soon));
+  }
+
+  [data-part="signal"][data-urgency="overdue"] {
+    top: 0;
+    right: var(--signal-pill-right);
+    display: grid;
+    place-items: center;
+    width: var(--signal-pill-width);
+    height: var(--signal-pill-height);
+    background-color: hsl(var(--urgency-overdue));
+    color: hsl(var(--foreground));
+    font-size: var(--signal-pill-font-size);
+    font-weight: var(--signal-pill-weight);
+    line-height: var(--mark-leading);
+  }
+
+  /* The account's person stands in a ring, dashed for a guest; one badge names what needs attention. */
+  [data-sidebar-key="account"] > [data-slot="sidebar-icon"] {
+    width: var(--account-ring-size);
+    height: var(--account-ring-size);
+    padding: calc((var(--account-ring-size) - var(--sidebar-icon-size)) / 2);
+    border: var(--focus-ring-width) solid currentColor;
+    border-radius: var(--pill-radius);
+  }
+
+  [data-sidebar-key="account"][data-account="guest"] > [data-slot="sidebar-icon"] {
+    border-style: dashed;
+    border-color: hsl(var(--muted-foreground));
+  }
+
+  [data-part="signal"][data-s] {
+    top: auto;
+    right: var(--account-badge-right);
+    bottom: -1px;
+    display: grid;
+    place-items: center;
+    width: var(--account-badge-size);
+    height: var(--account-badge-size);
+    background-color: hsl(var(--mark-fail-bg));
+    color: hsl(var(--foreground));
+  }
+
+  [data-part="signal"][data-s="warn"] {
+    background-color: hsl(var(--mark-warn-bg));
+  }
+
+  [data-part="signal"][data-s] > svg {
+    width: var(--account-badge-icon-size);
+    height: var(--account-badge-icon-size);
+  }
+
+  /* ── The account window's way to backup ── */
+  [data-surface="dialog"] [data-slot="account-row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--account-row-gap);
+    width: 100%;
+    padding: var(--account-row-padding);
+    border-radius: var(--button-radius);
+    background-color: var(--page-bg);
+    cursor: pointer;
+    outline: none;
+    transition-property: background-color;
+    transition-duration: 150ms;
+  }
+
+  [data-surface="dialog"] [data-slot="account-row"] > svg {
+    flex: none;
+    width: var(--sidebar-icon-size);
+    height: var(--sidebar-icon-size);
+  }
+
+  [data-surface="dialog"] [data-slot="account-row"]:hover {
+    background-color: hsl(var(--accent));
+  }
+
+  [data-surface="dialog"] [data-slot="account-row"]:focus-visible {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  @media (forced-colors: active) {
+    :is([data-part="count"], [data-part="signal"][data-s]) {
+      border: 1px solid CanvasText;
+    }
+
+    [data-sidebar-key][aria-current="page"] {
+      border: 2px solid Highlight;
+    }
+
+    [data-sidebar-key][data-pressed]:not([aria-current="page"]) {
+      border: 1px solid ButtonText;
+    }
+
+    /* Shadows and faces go here: an edge says each of them. */
+    [data-sidebar-key="drawer"]:not([data-pressed]),
+    :is([data-sidebar-key], [data-slot="sidebar-drawer-row"])[data-inside] {
+      border: 1px solid ButtonText;
+    }
+
+    [data-slot="sidebar-drawer-row"][aria-current="page"] {
+      border: 2px solid Highlight;
     }
   }
 

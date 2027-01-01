@@ -6,16 +6,17 @@ import {
   Circle,
   CircleArrowUp,
   CircleCheck,
-  CirclePlus,
   CircleX,
   Ellipsis,
   Pencil,
   RotateCcw,
-  SquarePlus,
+  Star,
+  StarOff,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
 import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { KIND_ICONS } from "@/components/icons/kind-icons";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { RedrawnScreen, useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import {
@@ -34,6 +35,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useArchiveActions } from "@/hooks/use-archive";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
+import { addFavorite, removeFavorite } from "@/hooks/use-favorites";
 import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { PENDING_SENTENCE } from "@/lib/copy/feedback";
@@ -48,13 +50,15 @@ import type { Bit, Node } from "@/types";
 const ICONS: Readonly<Record<MenuAction, LucideIcon>> = {
   open: ArrowUpRight,
   edit: Pencil,
+  favorite: Star,
+  unfavorite: StarOff,
   complete: CircleCheck,
   reopen: Circle,
   promote: CircleArrowUp,
   archive: Archive,
   trash: Trash2,
-  "new-node": SquarePlus,
-  "new-bit": CirclePlus,
+  "new-node": KIND_ICONS.node,
+  "new-bit": KIND_ICONS.bit,
   restore: RotateCcw,
   delete: CircleX,
 };
@@ -71,9 +75,10 @@ type MenuParts = {
 export function ItemMenuRows({
   subject,
   onRun,
+  hasTrashKey = true,
   Item,
   Separator,
-}: MenuParts & { subject: MenuSubject; onRun: (action: MenuAction) => void }) {
+}: MenuParts & { subject: MenuSubject; onRun: (action: MenuAction) => void; /** `⌫` does the same on what the menu belongs to. */ hasTrashKey?: boolean }) {
   const { labels, reasons } = menuText(useScreenLanguage());
   return menuRows(subject).map(({ action: row, separated, dim }: MenuRow) => {
     const Icon = ICONS[row];
@@ -84,7 +89,7 @@ export function ItemMenuRows({
           dim={dim !== undefined}
           onSelect={() => onRun(row)}
           reason={dim && reasons[dim]}
-          shortcut={SHORTCUTS[row]}
+          shortcut={row === "trash" && !hasTrashKey ? undefined : SHORTCUTS[row]}
           variant={row === "trash" || row === "delete" ? "danger" : undefined}
         >
           <Icon />
@@ -143,7 +148,9 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, onPoint, o
   const afterClose = useRef<(() => void) | null>(null);
 
   const subject: MenuSubject = node
-    ? { kind: "node", builtIn: node.systemRole !== null }
+    ? node.systemRole !== null
+      ? { kind: "node", builtIn: true }
+      : { kind: "node", builtIn: false, isFavorite: node.favoriteOrder !== null }
     : { kind: "bit", complete: menu.bit.status === "complete", title: menu.bit.title, parentLevel: menu.parentLevel };
 
   function run(action: MenuAction) {
@@ -159,6 +166,12 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, onPoint, o
         if (bit) {
           void updateBit(bit.id, { status: action === "complete" ? "complete" : "active" }).catch(dropReportedFailure);
         }
+        return;
+      case "favorite":
+        if (node) void addFavorite(node.id);
+        return;
+      case "unfavorite":
+        if (node) void removeFavorite(node.id);
         return;
       case "promote":
         if (bit) void promoteBit(bit);

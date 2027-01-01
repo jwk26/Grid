@@ -11,6 +11,7 @@ import { ArrowUpCircle, ArrowUpRight, CheckCircle2, Pencil, Star, Trash2 } from 
 import { ItemMenuRows } from "@/components/grid/item-menu";
 import { ToastPart } from "@/components/feedback/toast-part";
 import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
+import { EntryRows } from "@/components/quick-capture/entry-surface";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -42,7 +43,8 @@ import { LauncherSpecimens } from "./launcher-specimens";
 import { QuickAddSpecimens } from "./quick-add-specimens";
 
 const ITEM_MENUS: { id: string; label: string; subject: MenuSubject }[] = [
-  { id: "node", label: "Node", subject: { kind: "node", builtIn: false } },
+  { id: "node", label: "Node", subject: { kind: "node", builtIn: false, isFavorite: false } },
+  { id: "favorite", label: "Node, a Favorite", subject: { kind: "node", builtIn: false, isFavorite: true } },
   { id: "built-in", label: "built-in Node", subject: { kind: "node", builtIn: true } },
   { id: "bit", label: "Bit", subject: { kind: "bit", complete: false, title: "", parentLevel: 0 } },
   { id: "bit-done", label: "Bit, complete", subject: { kind: "bit", complete: true, title: "", parentLevel: 0 } },
@@ -147,6 +149,29 @@ function ItemMenuSpecimen({ id, subject }: { id: string; subject: MenuSubject })
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <ItemMenuRows Item={DropdownMenuItem} Separator={DropdownMenuSeparator} onRun={() => {}} subject={subject} />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** The `+` menu: what the page under it allows. */
+const ENTRY_MENUS: { id: string; label: string; dims: Parameters<typeof EntryRows>[0]["dims"] }[] = [
+  { id: "open", label: "+ menu", dims: { node: null, bit: null } },
+  { id: "full", label: "+ menu, a full Grid", dims: { node: "full", bit: "full" } },
+  { id: "deepest", label: "+ menu, the deepest level", dims: { node: "deepest", bit: null } },
+  { id: "unavailable", label: "+ menu, an unavailable Grid", dims: { node: "unavailable", bit: "unavailable" } },
+];
+
+function EntryMenuSpecimen({ id, dims }: Pick<(typeof ENTRY_MENUS)[number], "id" | "dims">) {
+  return (
+    <DropdownMenu open modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="normal" size="sm" data-specimen={`entry-menu-trigger-${id}`}>
+          +
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" avoidCollisions={false} data-specimen={`entry-menu-${id}`} onCloseAutoFocus={(event) => event.preventDefault()}>
+        <EntryRows dims={dims} onRun={() => {}} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -334,6 +359,19 @@ export function MenusCatalog() {
                 <div key={id}>
                   <Caption>{label}</Caption>
                   <ItemMenuSpecimen id={id} subject={subject} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </Section>
+
+        <Section title="The + menu · by what the page allows">
+          {[ENTRY_MENUS.slice(0, 2), ENTRY_MENUS.slice(2)].map((row, index) => (
+            <div key={index} className="grid grid-cols-3 gap-6 bg-white p-6 pb-[270px]">
+              {row.map(({ id, label, dims }) => (
+                <div key={id}>
+                  <Caption>{label}</Caption>
+                  <EntryMenuSpecimen id={id} dims={dims} />
                 </div>
               ))}
             </div>

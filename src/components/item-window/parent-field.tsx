@@ -60,20 +60,24 @@ type ParentPickerProps = {
   text: string;
   onTextChange: (text: string) => void;
   /** Its row has the tag 현재. */
-  currentId: string | null;
+  currentId?: string | null;
   /** The project of a task that is edited, which can be chosen again though it is full. */
-  ownId: string | null;
-  readOnly: boolean;
+  ownId?: string | null;
+  /** The projects that can become Favorites, without the strip of keys; `noneLeft` says that all of them are. */
+  forFavorites?: { noneLeft: string };
+  readOnly?: boolean;
   copy: ItemWindowCopy;
   language: Language;
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef?: RefObject<HTMLInputElement | null>;
   /** Another project is looked at: one is searched for, or the list went into one. */
-  isElsewhereRef: RefObject<boolean>;
+  isElsewhereRef?: RefObject<boolean>;
   onChoose: (id: string) => void;
 };
 
 /** The launcher's parent list in the field's place, under a search field that keeps the focus. */
-export function ParentPicker({ text, onTextChange, currentId, ownId, readOnly, copy, language, inputRef, isElsewhereRef, onChoose }: ParentPickerProps) {
+export function ParentPicker({ text, onTextChange, currentId = null, ownId = null, forFavorites, readOnly = false, copy, language, inputRef: givenRef, isElsewhereRef, onChoose }: ParentPickerProps) {
+  const ownRef = useRef<HTMLInputElement>(null);
+  const inputRef = givenRef ?? ownRef;
   const words = launcherText(language);
   const id = `${useId()}-list`;
   const isComposing = useRef(false);
@@ -82,6 +86,7 @@ export function ParentPicker({ text, onTextChange, currentId, ownId, readOnly, c
     isOpen: true,
     text,
     ownId,
+    isForFavorites: forFavorites !== undefined,
     onTextChange: (next) => {
       // A syllable still open would come back into the text put in its place, so it ends first.
       if (isComposing.current) {
@@ -95,6 +100,7 @@ export function ParentPicker({ text, onTextChange, currentId, ownId, readOnly, c
 
   const isElsewhere = text.trim() !== "" || list.canGoBack;
   useEffect(() => {
+    if (isElsewhereRef === undefined) return;
     isElsewhereRef.current = isElsewhere;
     return () => {
       isElsewhereRef.current = false;
@@ -155,16 +161,18 @@ export function ParentPicker({ text, onTextChange, currentId, ownId, readOnly, c
       {/* The list goes at a press, so the second one of a double click would land on what comes in its place. */}
       <div data-slot="parent-box" onClick={swallowSecondPress}>
         <ScrollWithCue viewportRef={viewportRef} viewportTabIndex={-1}>
-          <ParentList currentId={currentId} id={id} list={list} onChoose={(project) => choose(project.id)} query={text} text={words} />
+          <ParentList currentId={currentId} id={id} list={list} noneLeft={forFavorites?.noneLeft} onChoose={(project) => choose(project.id)} query={text} text={words} />
         </ScrollWithCue>
-        <LauncherFooter
-          hints={[
-            ["↑↓", copy.move],
-            ["↵", copy.choose],
-            ["→", words.common.open],
-            ["←", words.copy.back],
-          ]}
-        />
+        {forFavorites ? null : (
+          <LauncherFooter
+            hints={[
+              ["↑↓", copy.move],
+              ["↵", copy.choose],
+              ["→", words.common.open],
+              ["←", words.copy.back],
+            ]}
+          />
+        )}
       </div>
     </div>
   );

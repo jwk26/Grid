@@ -147,6 +147,28 @@ describe("the deepest-level notice", () => {
     expect(notice()).not.toBeNull();
   });
 
+  it("waits for the window that a menu's row opens as the menu goes", async () => {
+    const { view, rerender } = await load();
+    const layer = (role: string) => document.body.appendChild(Object.assign(document.createElement("div"), { role }));
+    const menu = layer("menu");
+    menu.setAttribute("role", "menu");
+    rerender(view("deep"));
+    await settle();
+    let opened: HTMLElement | null = null;
+    await act(async () => {
+      setTimeout(() => {
+        opened = layer("dialog");
+        opened.setAttribute("role", "dialog");
+      });
+      menu.remove();
+    });
+    await settle();
+    expect(notice()).toBeNull();
+    opened!.remove();
+    await settle();
+    expect(notice()).toBeInTheDocument();
+  });
+
   it("a key held since before it opened does not close it", async () => {
     const { view, rerender } = await load();
     rerender(view("deep"));

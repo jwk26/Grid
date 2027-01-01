@@ -18,6 +18,8 @@ type ParentListProps = {
   text: LauncherText;
   /** The present parent: its row has the tag 현재, wherever it stands. */
   currentId?: string | null;
+  /** In place of the list when there are projects and none can be chosen. */
+  noneLeft?: string;
   onChoose: (project: ParentProject) => void;
 };
 
@@ -27,10 +29,14 @@ export const parentRowId = (id: string, { key }: ParentRow) => `${id}-${key}`;
 const keepFocus = (event: MouseEvent) => event.preventDefault();
 
 /** The projects a new item may go into (SPEC §Launcher, Parent list), under a field that keeps the focus. */
-export function ParentList({ id, list, query, text, currentId = null, onChoose }: ParentListProps) {
+export function ParentList({ id, list, query, text, currentId = null, noneLeft, onChoose }: ParentListProps) {
   const { common, copy } = text;
   const headings = { recent: copy.recent, browse: copy.browseHome, found: common.project };
-  const message = !list.isRead || list.sections.length > 0 ? null : list.hasProjects ? copy.nothingFound : copy.noProjects;
+  const message =
+    !list.isRead || list.sections.length > 0 ? null
+    : !list.hasProjects ? copy.noProjects
+    : list.hasChoices ? copy.nothingFound
+    : (noneLeft ?? copy.nothingFound);
   const isInside = list.canGoBack && toQuery(query) === "";
   return (
     <div onClickCapture={dropSecondClick} onMouseDown={keepFocus}>

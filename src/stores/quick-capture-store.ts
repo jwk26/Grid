@@ -30,12 +30,15 @@ export type CreateDialogRequest = {
 );
 
 /** 수정 of a card: the item as the card showed it, and its cell, which gets the focus once the item has left it. */
-export type EditDialogRequest = { edit: EditedItem; returnTo: PageCell; grid?: undefined; cell?: undefined };
+export type EditDialogRequest = { edit: EditedItem; returnTo: PageCell; railStop?: string; grid?: undefined; cell?: undefined };
 
 interface QuickCaptureState {
   activeOverlay: Overlay;
   setActiveOverlay: (overlay: Overlay) => void;
   closeAll: () => void;
+  /** The `+` menu. `isEntryByKey`: a key opened it, so its first row takes the focus. */
+  isEntryByKey: boolean;
+  toggleEntry: (isByKey: boolean) => void;
   /** Each opening of the launcher is a new one, with nothing kept, and what had the focus before it. */
   launcher: { opening: number; opener: Element | null };
   openLauncher: (opener: Element | null) => void;
@@ -50,7 +53,8 @@ interface QuickCaptureState {
   /** What gets the focus when the window closes, when no cell does. Not in the request: a new one of those is a new window. */
   createOpener: Element | null;
   openCreateDialog: (request: CreateDialogRequest, opener?: Element | null) => void;
-  openEditWindow: (item: EditedItem) => void;
+  /** `railStop`: the entry of the rail it was opened from, by its stop, which gets the focus back in place of the card. */
+  openEditWindow: (item: EditedItem, railStop?: string) => void;
   closeCreateDialog: () => void;
 }
 
@@ -60,6 +64,8 @@ export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
   activeOverlay: null,
   setActiveOverlay: (overlay) => set({ activeOverlay: overlay }),
   closeAll: () => set({ activeOverlay: null }),
+  isEntryByKey: false,
+  toggleEntry: (isEntryByKey) => set(({ activeOverlay }) => ({ activeOverlay: activeOverlay === "entry" ? null : "entry", isEntryByKey })),
   launcher: { opening: 0, opener: null },
   openLauncher: (opener) => set({ activeOverlay: "launcher", launcher: { opening: (opening += 1), opener } }),
   idea: { opening: 0, opener: null },
@@ -67,9 +73,9 @@ export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
   createDialog: null,
   createOpener: null,
   openCreateDialog: (request, opener = null) => set({ createDialog: { ...request, opening: (opening += 1) }, createOpener: opener }),
-  openEditWindow: (item) =>
+  openEditWindow: (item, railStop) =>
     set({
-      createDialog: { edit: item, returnTo: { page: gridPage(item.parentId), x: item.x, y: item.y }, opening: (opening += 1) },
+      createDialog: { edit: item, returnTo: { page: gridPage(item.parentId), x: item.x, y: item.y }, railStop, opening: (opening += 1) },
       createOpener: null,
     }),
   closeCreateDialog: () => set({ createDialog: null }),

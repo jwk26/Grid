@@ -77,6 +77,7 @@ import {
   getTriageRemoveDropId,
   type TriageDropData,
 } from "@/lib/grid-dnd";
+import { ADD_BUTTON } from "@/lib/grid-stop";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import {
   type StageCandidateCommand,
@@ -331,9 +332,9 @@ function ExternalScratchRemovalTransition({
     });
   }, [onFinish]);
 
-  // A window over the page (the idea window, the create window, a question of either) has the focus and hides the
+  // A layer over the page (the idea window, the create window, a question of either, the `+` menu) has the focus and hides the
   // panel: until it is closed the panel takes nothing and its time stands still.
-  const isCovered = useQuickCaptureStore((state) => state.activeOverlay === "scratch" || state.createDialog !== null);
+  const isCovered = useQuickCaptureStore((state) => state.activeOverlay === "scratch" || state.activeOverlay === "entry" || state.createDialog !== null);
 
   // An effect, after the one that ends the window's hold on the focus.
   useEffect(() => {
@@ -1202,7 +1203,7 @@ function archiveHandoffFocusSelector(kind: ArchiveHandoffFocusKind): string {
     ? '[data-testid="selected-scratch-context"]'
     : kind === "search-empty"
       ? '[data-archive-handoff-focus="search-empty"]'
-      : 'button[aria-label="Add item"]';
+      : ADD_BUTTON;
 }
 
 /**

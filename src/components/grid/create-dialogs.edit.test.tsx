@@ -649,4 +649,62 @@ describe("the focus after it", () => {
     await waitFor(() => expect(document.getElementById("stop")).toHaveFocus());
     clear();
   });
+
+  describe("opened from a stop of the rail", () => {
+    const RAIL = `<aside data-part="sidebar"><button data-rail-stop="home" tabindex="-1" id="home"></button><button data-rail-stop="favorite:site" tabindex="0" id="favorite"></button></aside>`;
+    const CARD = `<div data-grid-page="work"><div data-grid-cell="0,0"><div data-grid-stop="site" tabindex="0" id="card"></div></div></div>`;
+    const editFavorite = (more: Partial<Node> = {}) => {
+      world.nodes.site = { ...site, ...more };
+      return settle(() => useQuickCaptureStore.getState().openEditWindow({ kind: "node", ...site, ...more }, "favorite:site"));
+    };
+    const focused = (id: string) => waitFor(() => expect(document.getElementById(id)).toHaveFocus());
+
+    it.each([["with", CARD], ["without", ""]])("goes back to it, saved or left, %s the card on the page", async (_name, card) => {
+      const clear = stage(RAIL + card);
+      await editFavorite();
+      await press("저장");
+      await focused("favorite");
+      document.getElementById("favorite")!.blur();
+      await editFavorite();
+      await escape();
+      await focused("favorite");
+      clear();
+    });
+    it("goes back after a refusal that is then left", async () => {
+      const clear = stage(RAIL + CARD);
+      refuse(new WriteRejectedError("no", { code: "cell_taken" }));
+      await editFavorite();
+      type("새 사이트");
+      await press("저장");
+      expect(dialog()).not.toBeNull();
+      await escape();
+      await answer("버리기");
+      await focused("favorite");
+      clear();
+    });
+    it("goes to what stands in its place once it is gone", async () => {
+      const clear = stage(RAIL + CARD);
+      await editFavorite();
+      document.getElementById("favorite")!.remove();
+      document.getElementById("home")!.tabIndex = 0;
+      await escape();
+      await focused("home");
+      clear();
+    });
+    it("goes to it on the rail of another page too, but after an open task window", async () => {
+      const clear = stage(RAIL);
+      await editFavorite();
+      type("새 사이트");
+      await change(() => (page.path = "/calendar/weekly"));
+      await press("저장");
+      await focused("favorite");
+      document.getElementById("favorite")!.blur();
+      const shut = stage(`<div data-app-role="task-window" tabindex="-1" id="task"></div>`);
+      await editFavorite();
+      await escape();
+      await focused("task");
+      shut();
+      clear();
+    });
+  });
 });

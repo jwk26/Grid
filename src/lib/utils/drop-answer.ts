@@ -28,13 +28,14 @@ export type DropRefusal = "full" | "itself" | "deep" | "tall";
 export type DropAnswer =
   /** Nothing takes it: no target, one that has gone, a task over Home. */
   | { kind: "none" }
-  | { kind: "trash" }
   | { kind: "origin"; cell: Cell }
   | { kind: "move"; cell: Cell }
   /** A task stands there. */
   | { kind: "taken"; cell: Cell; by: { id: string; title: string } }
   /** `cell`: the project's place on the card's own Grid; `null` for a segment of the path. */
   | { kind: "into"; into: DropPlace; cell: Cell | null }
+  /** It becomes a Favorite at this place, and stays in its cell. */
+  | { kind: "favorite"; place: number }
   | { kind: "refused"; reason: DropRefusal; into: DropPlace; cell: Cell | null };
 
 const NONE: DropAnswer = { kind: "none" };
@@ -106,7 +107,9 @@ export function dropAnswer(card: DropCard, target: GridDropData | undefined, fac
   if (!target || !item || !isLive(item) || ("systemRole" in item && item.systemRole !== null)) return NONE;
   const home = item.parentId;
 
-  if (target.kind === "grid-delete-drop") return { kind: "trash" };
+  if (target.kind === "grid-favorite-drop") {
+    return "favoriteOrder" in item && item.favoriteOrder === null ? { kind: "favorite", place: target.place } : NONE;
+  }
   if (target.kind !== "grid-cell") return answerInto(card, home, target.targetNodeId, facts);
 
   if (target.parentId !== home) return NONE;

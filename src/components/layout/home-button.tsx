@@ -2,8 +2,8 @@
 
 import { Home } from "lucide-react";
 import type { RevealHandlers } from "@/hooks/use-breadcrumb-reveal";
-import { HOME_BUTTON_LABEL } from "@/lib/copy/feedback";
-import { SidebarIconButton } from "./sidebar-icon-button";
+import { useSidebarCopy } from "@/lib/copy/sidebar";
+import { SidebarEntry } from "./sidebar-entry";
 
 /**
  * The sidebar Home button (feedback F21): top-most on every route. It navigates
@@ -23,21 +23,25 @@ export function HomeButton({
   revealHandlers?: RevealHandlers;
   landing?: boolean;
 }) {
+  const copy = useSidebarCopy();
+
   return (
-    <SidebarIconButton
-      aria-current={isCurrent ? "page" : undefined}
-      className="home-button active:scale-95"
+    <SidebarEntry
+      // Where it reveals the path, that unfolds in the balloon's place.
+      balloon={revealHandlers ? null : undefined}
+      className="home-button"
       data-app-role="home-button"
       data-landing={landing ? "true" : undefined}
       icon={Home}
-      isActive={isCurrent}
-      label={HOME_BUTTON_LABEL}
+      isCurrent={isCurrent}
+      label={copy.home}
       onBlur={revealHandlers?.onBlur}
       onClick={() => onNavigate("/")}
       onFocus={revealHandlers?.onFocus}
       onPointerEnter={revealHandlers?.onPointerEnter}
       onPointerLeave={revealHandlers?.onPointerLeave}
       onPointerMove={revealHandlers?.onPointerMove}
+      sidebarKey="home"
     />
   );
 }

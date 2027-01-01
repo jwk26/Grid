@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { COLOR_THEME_LABELS } from "@/lib/color-themes";
 import { weekdayLetters } from "@/lib/locale/format-date";
 import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
-import { CREATE_TOAST_COPY, CREATE_TOAST_ROWS, MOVE_TOAST_COPY, MOVE_TOAST_ROWS, PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
+import { CREATE_TOAST_COPY, CREATE_TOAST_ROWS, FAVORITE_TOAST_COPY, FAVORITE_TOAST_ROWS, MOVE_TOAST_COPY, MOVE_TOAST_ROWS, PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
 import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
 import { ICON_NAME_COPY, ICON_NAME_ROWS } from "./icon-names";
 import { ITEM_WINDOW_COPY, ITEM_WINDOW_ROWS } from "./item-window";
@@ -13,6 +14,7 @@ import { MENU_COPY, MENU_ROWS } from "./menu";
 import { MOVE_COPY, MOVE_ROWS } from "./move";
 import { PULL_WINDOW_COPY, PULL_WINDOW_ROWS } from "./pull-window";
 import { countText } from "./resource";
+import { SIDEBAR_COPY, SIDEBAR_ROWS } from "./sidebar";
 import { TASK_WINDOW_COPY, TASK_WINDOW_ROWS } from "./task-window";
 import { TRASH_COPY, TRASH_ROWS } from "./trash";
 
@@ -190,6 +192,11 @@ describe("copy table: Grid 화면", () => {
 });
 
 describe("copy table: 알림(toast)", () => {
+  it.each(Object.entries(FAVORITE_TOAST_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(FAVORITE_TOAST_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
   it.each(Object.entries(TOAST_PART_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
     const row = table.find((candidate) => candidate.id === id);
     expect(TOAST_PART_COPY[key].ko).toBe(row?.settled);
@@ -253,5 +260,23 @@ describe("copy table: the pulling window", () => {
 
   it("names every string in the table", () => {
     expect(new Set(Object.values(PULL_WINDOW_ROWS))).toEqual(new Set(Object.keys(PULL_WINDOW_COPY)));
+  });
+});
+
+describe("copy table: the themes' names", () => {
+  it.each([["테마-5", "griddo"], ["테마-6", "ink"], ["테마-7", "neumorphism"], ["테마-8", "claymorphism"], ["테마-9", "retro-mac"]] as const)("%s is the name of %s in both languages", (id, theme) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect([row?.settled, row?.english]).toEqual([COLOR_THEME_LABELS[theme], COLOR_THEME_LABELS[theme]]);
+  });
+});
+
+describe("copy table: the rail", () => {
+  it.each(Object.entries(SIDEBAR_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(SIDEBAR_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
+  it("names every string in the table", () => {
+    expect(Object.values(SIDEBAR_ROWS).sort()).toEqual(Object.keys(SIDEBAR_COPY).sort());
   });
 });

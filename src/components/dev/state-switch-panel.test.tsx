@@ -17,6 +17,7 @@ import {
   forcedItemKeys,
   useForcedItemStatus,
 } from "@/lib/feedback/forced-item-status";
+import { useRailMarks } from "@/lib/forced-rail-marks";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useTriageStore } from "@/stores/triage-store";
 
@@ -174,6 +175,23 @@ describe("StateSwitchPanel", () => {
 
     unmount();
     expect(result.current).toBeNull();
+  });
+
+  it("forces the rail's marks by its buttons, and lets them go by a second press, by the reset and as it goes away", () => {
+    const { result } = renderHook(() => useRailMarks(3, "near"));
+    const panel = openPanel();
+    const press = (name: string) => fireEvent.click(within(panel).getByRole("button", { name }));
+    press("Ideas 120");
+    press("Calendar none");
+    expect(result.current).toEqual({ ideas: 120, urgency: null });
+    press("Ideas 120");
+    expect(result.current).toEqual({ ideas: 3, urgency: null });
+    press("Reset all");
+    expect(result.current).toEqual({ ideas: 3, urgency: "near" });
+    press("Calendar overdue");
+    expect(result.current.urgency).toBe("overdue");
+    cleanup();
+    expect(renderHook(() => useRailMarks(3, "near")).result.current.urgency).toBe("near");
   });
 
   it("queues, lists and removes a DataStore injection, offering only real outcomes", () => {

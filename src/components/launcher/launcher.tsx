@@ -38,6 +38,7 @@ import { isImeComposing } from "@/lib/locale/composition";
 import { swallowSecondPress } from "@/lib/press";
 import { chipSections, type ChipStep } from "@/lib/utils/launcher-chips";
 import {
+  createRequest,
   firstSelection,
   GROUP_LIMIT,
   isDim,
@@ -343,14 +344,10 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   /** `into`: the project chosen for it, else where the page puts it. */
   function openDialog(kind: "node" | "bit", title?: string, into?: string) {
     if (page === null) return;
-    const { parentId: id, level } = page.targets.node;
-    const grid = { id, level };
-    const parentId = into ?? page.targets.bit.parentId;
+    const request = createRequest(page.targets, kind, { title, into });
     const opener = openerNow();
     leave();
-    useQuickCaptureStore
-      .getState()
-      .openCreateDialog(kind === "node" ? { kind, grid, title } : { kind, grid, parentId, title }, opener);
+    useQuickCaptureStore.getState().openCreateDialog(request, opener);
   }
 
   function openIdeaWindow() {

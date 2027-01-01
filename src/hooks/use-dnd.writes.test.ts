@@ -16,6 +16,7 @@ const store = vi.hoisted(() => ({
   updateNode: vi.fn(),
   updateBit: vi.fn(),
   updateChunk: vi.fn(),
+  setFavorite: vi.fn(),
   getNode: vi.fn(),
   getBit: vi.fn(),
   getChunks: vi.fn(),
@@ -113,19 +114,33 @@ describe("useDnd write failures", () => {
     expect(result.current.pendingMove).toBeNull();
   });
 
+  it("makes a card a Favorite with one request and leaves it in its cell", async () => {
+    const { result } = renderHook(() => useDnd());
+    const drop = () => act(async () => void (await result.current.handleDragEnd(dragEnd(node, { kind: "grid-favorite-drop", place: 2 }))));
+    account({ nodes: [{ ...NODES[0], favoriteOrder: null }] });
+    await drop();
+    expect(store.setFavorite.mock.calls).toEqual([["n1", 2]]);
+    expect(store.updateNode).not.toHaveBeenCalled();
+    // One by now, from another tab.
+    account({ nodes: [{ ...NODES[0], favoriteOrder: 0 }] });
+    await drop();
+    expect(store.setFavorite).toHaveBeenCalledTimes(1);
+  });
+
   it("moves a task to an empty cell", async () => {
     const { result } = renderHook(() => useDnd());
     await act(async () => void (await result.current.handleDragEnd(dragEnd(task, { kind: "grid-cell", parentId: "n1", x: 7, y: 2 }))));
     expect(store.updateBit.mock.calls).toEqual([["b1", { x: 7, y: 2 }]]);
   });
 
-  it.each([node, task])("gives the card dropped on the delete target to its caller, and writes nothing itself: $type", async (card) => {
+  it.each([node, task])("writes nothing and asks nothing for a card let go where nothing takes it: $type", async (card) => {
     const { result } = renderHook(() => useDnd());
-    let dropped: unknown;
-    await act(async () => void (dropped = await result.current.handleDragEnd(dragEnd(card, { kind: "grid-delete-drop" }))));
-    expect(dropped).toEqual({ id: card.id, type: card.type });
+    act(() => result.current.handleDragStart({ active: { data: { current: card } } } as never));
+    await act(async () => void (await result.current.handleDragEnd({ ...dragEnd(card, cellDrop), over: null } as never)));
     expect(store.updateNode).not.toHaveBeenCalled();
     expect(store.updateBit).not.toHaveBeenCalled();
+    expect(result.current.pendingMove).toBeNull();
+    expect(result.current.activeItem).toBeNull();
   });
 
   it("writes nothing on the Calendar for an item that left the page during its drag", async () => {
@@ -524,18 +539,6 @@ describe("a task or a step dropped on a day of the Calendar", () => {
     const result = await drop("chunk");
     expect(result.current.conflictState.open).toBe(false);
     expect(store.updateChunk).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("useDnd drag start", () => {
-  it.each([[true, true], [undefined, false]])("keeps a card's built-in flag (%s)", (builtIn, kept) => {
-    const { result } = renderHook(() => useDnd());
-    act(() =>
-      result.current.handleDragStart({
-        active: { data: { current: { id: "n1", type: "node", title: "Inbox", builtIn } } },
-      } as never),
-    );
-    expect(result.current.activeItem).toMatchObject({ id: "n1", builtIn: kept });
   });
 });
 

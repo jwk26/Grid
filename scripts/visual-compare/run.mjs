@@ -17,6 +17,8 @@
 //   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs screen --map grid [--scene home[,project]] [--width 1920x960] [--main <url>] [--out <name>]
 //   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs part --map grid --part create-title-field [...]
 //   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs outline --map grid --scene home --side board|main [--width ...] [--root <selector>]
+//   node scripts/visual-compare/run.mjs previews [--main <url>]   the theme window's pictures, into public/theme-previews/
+//                    (Task 329; no board). Again after a change of the rail, of Home's cards or of the visible themes.
 //   node scripts/visual-compare/run.mjs serve [--out <name>] [--port 8278]
 // Without --scene every scene of the map runs; without --width every width the scene lists.
 // Output: scripts/visual-compare/out/<name>/ (git-ignored; default name "latest"): report.html,
@@ -33,7 +35,7 @@ import { chromium } from "playwright";
 import { captureInPage, SLOT_VALUES } from "./capture.mjs";
 import { compareScene, formatCounts, STYLE_PROPERTIES } from "./compare.ts";
 import { createHash } from "node:crypto";
-import { buildBoardUrl, expandMainPath, foldChildren, isLocalUrl, isoDayAt, monthsBetween, parseArgs, parseWidth, sceneWidths, stepAction, timezoneForMidnight } from "./plan.ts";
+import { buildBoardUrl, expandMainPath, fillSnapshot, foldChildren, isLocalUrl, isoDayAt, monthsBetween, parseArgs, parseWidth, sceneWidths, stepAction, timezoneForMidnight } from "./plan.ts";
 import { renderReport } from "./report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -147,6 +149,21 @@ async function seedGuest(context, mainUrl, supabase) {
   const seeded = await page.evaluate((options) => window.griddoBoardData.seed(options), supabase);
   await page.close();
   return seeded;
+}
+
+/** Gives the guest a scene's Favorites, by title path; a scene that names none has none (Phase 70 Task 327). */
+function favoritesSetter(context, mainUrl, supabase, ids) {
+  let now = "[]";
+  return async (titles = []) => {
+    const wanted = titles.map((title) => ids[title] ?? fail(`no project "${title}" to make a Favorite`));
+    if (JSON.stringify(wanted) === now) return;
+    const page = await context.newPage();
+    await page.goto(`${mainUrl}/privacy.html`);
+    await page.addScriptTag({ path: path.join(ROOT, "scripts/dev-fixtures/board-data.js") });
+    await page.evaluate((options) => window.griddoBoardData.setFavorites(options), { ...supabase, ids: wanted });
+    await page.close();
+    now = JSON.stringify(wanted);
+  };
 }
 
 async function confirmGuest(page, supabase, userId) {
@@ -272,6 +289,19 @@ const slug = (s) =>
       .slice(0, 32) || "x"
   }-${createHash("sha1").update(s).digest("hex").slice(0, 6)}`;
 
+/**
+ * Shows a Grid with a task in every empty cell, in this page alone: added to the answer of `get_snapshot`, written nowhere,
+ * since a guest's limit leaves too few tasks to fill one (Phase 70 Task 326).
+ */
+async function fillGrid(page, title, ids) {
+  const gridId = title === "home" ? null : ids[title];
+  if (gridId === undefined) fail(`no Grid "${title}" to fill`);
+  await page.route("**/rest/v1/rpc/get_snapshot*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: fillSnapshot(await response.json(), gridId) });
+  });
+}
+
 async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene, width, ids, outDir, label, isPart, timezone }) {
   const env = { timezone };
   const viewport = parseWidth(width);
@@ -303,6 +333,7 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
       // about:blank has no storage.
     }
   });
+  if (scene.full) await fillGrid(mainPage, scene.full, ids);
   await mainPage.goto("about:blank");
   await mainPage.goto(`${mainUrl}${mainPath}`);
   const ready = scene.ready ?? map.main?.ready;
@@ -417,7 +448,7 @@ async function withBrowsers(fn, { seed = true } = {}) {
     await check.waitForTimeout(1500);
     await confirmGuest(check, supabase, seeded.userId);
     await check.close();
-    return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: seeded.ids, timezone: timezone.timezoneId });
+    return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: seeded.ids, timezone: timezone.timezoneId, setFavorites: favoritesSetter(mainContext, mainUrl, supabase, seeded.ids) });
   } finally {
     await browser.close();
     boardServer.stop();
@@ -445,6 +476,7 @@ async function screenOrPart() {
   const results = await withBrowsers(async (env) => {
     const done = [];
     for (const job of jobs) {
+      await env.setFavorites(job.scene.favorites);
       const result = await compareOne({ ...env, map, scene: job.scene, width: job.width, outDir, label: job.label, isPart: command === "part" });
       console.log(`${job.label}${result.boardAt1920 ? " (board at 1920)" : ""}: ${formatCounts(result.report.counts)} · pairs ${result.report.pairs}`);
       done.push(result);
@@ -516,6 +548,89 @@ async function outline() {
   }, { seed: side === "main" });
 }
 
+// What a preview shows: 356x250 of the window at 80 % of the app's size, in a file of twice that.
+const PREVIEW = { width: 356, height: 250, scale: 0.8 };
+const PREVIEW_CELLS = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]];
+// The demo's projects stand further right than a preview reaches, and it has some with a Korean and some with an English title.
+const PREVIEW_PROJECTS = {
+  ko: ["사이트 개편", "집안일", "운동", "캠핑", "팀 워크숍"],
+  en: ["Reading list", "Travel", "Open source", "Cooking", "Photography"],
+};
+
+/** Moves these projects of the run's guest to the first cells of Home, out of the way of none. */
+async function arrangePreview(page, supabase, ids, titles) {
+  await page.evaluate(async ({ supabaseUrl, publishableKey, moves }) => {
+    const key = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+    const { access_token: token } = JSON.parse(localStorage.getItem(key));
+    for (const { id, x, y } of moves) {
+      const response = await fetch(`${supabaseUrl}/rest/v1/rpc/update_node`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: publishableKey, Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ p_id: id, p_changes: { x, y } }),
+      });
+      const answer = await response.json().catch(() => null);
+      if (!response.ok || answer?.outcome === "refused") throw new Error(`update_node: ${response.status} ${JSON.stringify(answer)}`);
+    }
+  }, { ...supabase, moves: titles.map((title, i) => ({ id: ids[title] ?? fail(`no project "${title}"`), x: PREVIEW_CELLS[i][0], y: PREVIEW_CELLS[i][1] })) });
+}
+
+async function previews() {
+  const { VISIBLE_COLOR_THEMES, COLOR_THEME_PERSISTENCE_KEY } = await import("../../src/lib/color-themes.ts");
+  const mainUrl = (args.main ?? "http://localhost:3000").replace(/\/$/, "");
+  assertLocalUrl(mainUrl, "main");
+  await waitForHttp(`${mainUrl}/privacy.html`, 10_000).catch(() => fail(`main does not answer at ${mainUrl}`));
+  const supabase = localSupabase();
+  const map = loadMap("grid");
+  const outDir = path.join(ROOT, "public/theme-previews");
+  mkdirSync(outDir, { recursive: true });
+  const viewport = { width: 1920, height: 960 };
+  const browser = await chromium.launch();
+  try {
+    for (const language of Object.keys(PREVIEW_PROJECTS)) {
+      // A guest for each language: its projects take the same cells.
+      const seedContext = await browser.newContext({ colorScheme: "light" });
+      const seeded = await seedGuest(seedContext, mainUrl, supabase);
+      const mover = await seedContext.newPage();
+      await mover.goto(`${mainUrl}/privacy.html`);
+      await arrangePreview(mover, supabase, seeded.ids, PREVIEW_PROJECTS[language]);
+      const storageState = await seedContext.storageState();
+      await seedContext.close();
+      const { timezoneId } = timezoneForMidnight(seeded.seedTime);
+      const context = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1, reducedMotion: "reduce", viewport, timezoneId, storageState });
+      for (const theme of VISIBLE_COLOR_THEMES) {
+        const page = await context.newPage();
+        await page.addInitScript((values) => values.forEach(([key, value]) => localStorage.setItem(key, value)), [[COLOR_THEME_PERSISTENCE_KEY, theme], ["griddo-language", language]]);
+        await page.goto(`${mainUrl}/`);
+        await page.getByText(PREVIEW_PROJECTS[language][0], { exact: true }).first().waitFor({ timeout: 20_000 });
+        await confirmGuest(page, supabase, seeded.userId);
+        const env = await settle(page, "main", map, viewport, MAIN_SETTLE_MS);
+        if (env.theme !== theme) fail(`the app shows ${env.theme}, not ${theme}`);
+        const cdp = await context.newCDPSession(page);
+        const { data } = await cdp.send("Page.captureScreenshot", {
+          format: "png",
+          clip: { x: 0, y: 0, width: PREVIEW.width / PREVIEW.scale, height: Math.ceil(PREVIEW.height / PREVIEW.scale), scale: PREVIEW.scale * 2 },
+        });
+        // Cut to the exact size: the browser rounds a clip by itself.
+        const webp = await page.evaluate(async ({ png, width, height }) => {
+          const picture = new Image();
+          picture.src = `data:image/png;base64,${png}`;
+          await picture.decode();
+          const canvas = Object.assign(document.createElement("canvas"), { width, height });
+          canvas.getContext("2d").drawImage(picture, 0, 0);
+          return canvas.toDataURL("image/webp", 0.9).split(",")[1];
+        }, { png: data, width: PREVIEW.width * 2, height: PREVIEW.height * 2 });
+        const file = path.join(outDir, `${theme}-${language}.webp`);
+        writeFileSync(file, Buffer.from(webp, "base64"));
+        console.log(path.relative(ROOT, file));
+        await page.close();
+      }
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 function serve() {
   const outDir = path.join(HERE, "out", args.out ?? "latest");
   const port = Number(args.port ?? 8278);
@@ -535,4 +650,5 @@ function serve() {
 if (command === "screen" || command === "part") await screenOrPart();
 else if (command === "outline") await outline();
 else if (command === "serve") serve();
-else fail("command: screen | part | outline | serve (see the header of run.mjs)");
+else if (command === "previews") await previews();
+else fail("command: screen | part | outline | previews | serve (see the header of run.mjs)");

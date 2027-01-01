@@ -29,10 +29,10 @@ function memoryStorage(): Storage {
   };
 }
 
-type TestUser = { id: string; is_anonymous?: boolean; email?: string; user_metadata?: Record<string, unknown> };
+type TestUser = { id: string; is_anonymous?: boolean; email?: string; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> };
 
 function setup(
-  options: { session?: { id: string; anon?: boolean; email?: string; meta?: Record<string, unknown> } | null } = {},
+  options: { session?: { id: string; anon?: boolean; email?: string; meta?: Record<string, unknown>; app?: Record<string, unknown> } | null } = {},
 ) {
   let session: { user: TestUser } | null = options.session
     ? {
@@ -41,6 +41,7 @@ function setup(
           is_anonymous: options.session.anon ?? true,
           email: options.session.email,
           user_metadata: options.session.meta,
+          app_metadata: options.session.app,
         },
       }
     : null;
@@ -739,6 +740,19 @@ describe("the account name (Task 235)", () => {
       await t.controller.start();
       expect(t.controller.getAccountName(), JSON.stringify(options)).toBe(expected);
     }
+  });
+});
+
+describe("the line under the account name (Phase 70)", () => {
+  it.each([
+    ["the email and the provider", { email: "e@x.test", meta: { name: "n" }, app: { providers: ["github"] } }, "e@x.test · GitHub"],
+    ["both providers of one account", { email: "e@x.test", meta: { name: "n" }, app: { providers: ["github", "google"] } }, "e@x.test · GitHub, Google"],
+    ["no email that is the title already", { email: "e@x.test", app: { providers: ["google"] } }, "Google"],
+    ["nothing for a provider it does not know", { email: "e@x.test", app: { providers: ["email"] } }, null],
+  ] as const)("is %s", async (_, user, expected) => {
+    const t = setup({ session: { id: "a", anon: false, ...user, app: { providers: [...user.app.providers] } } });
+    await t.controller.start();
+    expect(t.controller.getAccountDetail()).toBe(expected);
   });
 });
 

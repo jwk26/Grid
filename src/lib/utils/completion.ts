@@ -55,6 +55,10 @@ export function computeNodeCounts(
     const known = result.get(node.id);
     if (known !== undefined) return known;
 
+    // Two moves that are not settled can show two projects each inside the other: met again on its own
+    // way down, a Node counts as empty.
+    result.set(node.id, { done: 0, counted: 0, allDone: false });
+
     let counted = 0;
     let done = 0;
     for (const bit of children.bits.get(node.id) ?? []) {

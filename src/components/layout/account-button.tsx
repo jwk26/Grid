@@ -1,73 +1,76 @@
 "use client";
 
-import { UserRound, UserRoundCheck, WifiOff } from "lucide-react";
+import { CloudAlert, UserRound, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { StatusAnnouncement, useStatusAnnouncement } from "@/components/feedback/status-announcement";
-import { StatusTooltip } from "@/components/feedback/status-tooltip";
 import { getSessionController, type SessionController } from "@/lib/auth/session";
-import { ACCOUNT_BUTTON_LABEL, ACCOUNT_MODAL, CONNECTION_SENTENCE } from "@/lib/copy/feedback";
+import { SidebarEntry } from "@/components/layout/sidebar-entry";
+import { useBackup, useRestore, type UseBackup } from "@/hooks/use-backup";
+import type { RestoreState } from "@/lib/backup/restore-controller";
+import { BACKUP_STALE_MS } from "@/lib/constants";
+import { ACCOUNT_MODAL } from "@/lib/copy/feedback";
+import { fill } from "@/lib/copy/resource";
+import { useSidebarCopy, type SidebarCopy } from "@/lib/copy/sidebar";
 import { useConnectionState } from "@/lib/db/connection";
-import type { ConnectionState } from "@/lib/db/connection-monitor";
 import { AccountModal } from "@/components/layout/account-modal";
-import { cn } from "@/lib/utils";
+import { BackupDialog, backupLineAtRest } from "@/components/layout/backup-dialog";
+import { isFocusFree } from "@/lib/grid-stop";
 
-// The sidebar account icon (SPEC §Account icon and modal; DESIGN_TOKENS SA-1, SA-2): the button
-// that opens the account modal. Its tooltip is the connection sentence while the connection is
-// unstable or offline, and the badge carries the state.
+// The account's entry on the rail (SPEC §Account icon and modal; DESIGN_TOKENS SA-1, SA-2, BK-2): it opens the account
+// window, and from there the backup window. A ring stands around the person, dashed for a guest; one badge at its corner
+// names the matter that needs attention, the more urgent one alone, and the balloon says them all. An unstable
+// connection is no such matter: it would be seen too often (user, 2026-12-31).
 
-const BADGE_TONE: Record<Exclude<ConnectionState, "normal">, string> = {
-  unstable:
-    "bg-[hsl(var(--status-warning-surface))] text-[hsl(var(--status-warning))] shadow-[inset_0_0_0_1px_hsl(var(--status-warning-border))]",
-  offline:
-    "bg-[hsl(var(--status-error-surface))] text-[hsl(var(--status-error))] shadow-[inset_0_0_0_1px_hsl(var(--status-error-border))]",
-};
-
-function ConnectionBadge({ state }: { state: Exclude<ConnectionState, "normal"> }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "absolute -top-1 -right-1 z-10 flex h-4 min-w-4 translate-x-[25%] -translate-y-[25%] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ring-2 ring-background",
-        BADGE_TONE[state],
-      )}
-      data-app-role="account-badge"
-      data-connection-state={state}
-    >
-      {state === "unstable" ? "!" : <WifiOff className="h-[10px] w-[10px]" strokeWidth={3} />}
-    </span>
-  );
-}
-
-// Each change to unstable or offline is announced once; a recovery says `Back online.` to screen
-// readers only. The state the icon mounts with is not announced.
-function useConnectionAnnouncement(state: ConnectionState) {
+/** Offline and what comes back from it are told once each. The state the entry mounts with is not. */
+function useConnectionAnnouncement(isOffline: boolean, isNormal: boolean, copy: SidebarCopy) {
   const { announcement, announce } = useStatusAnnouncement();
-  const previous = useRef(state);
+  const wasOffline = useRef(isOffline);
   useEffect(() => {
-    if (previous.current === state) return;
-    const from = previous.current;
-    previous.current = state;
-    if (state === "normal") announce(CONNECTION_SENTENCE.recovered);
-    else if (from !== state) announce(CONNECTION_SENTENCE[state]);
-  }, [state, announce]);
+    if (isOffline === wasOffline.current || (!isOffline && !isNormal)) return;
+    wasOffline.current = isOffline;
+    announce(isOffline ? copy.offline : copy.recovered);
+  }, [isOffline, isNormal, announce, copy]);
   return announcement;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The end of a restore whose reason a backup window has shown. Outside React, since the Grid, the Calendar and Trash each draw a rail of their own. */
+let told: RestoreState | null = null;
+
+/** This tab restores, or the reason why a restore changed nothing waits to be read. */
+const isRestoreHeld = (state: RestoreState): boolean =>
+  state !== told && (state.notice !== null || (state.view.phase !== "idle" && state.view.role === "self"));
+
 export function AccountButton({
   variant,
+  backup: injectedBackup,
   controller: injected,
 }: {
   variant: "guest" | "account";
+  /** The catalog's and the tests'; the app reads its own. */
+  backup?: UseBackup;
   /** Tests inject a controller; the app uses the shared one. */
   controller?: Pick<SessionController, "hasSignInError" | "takeSignInError" | "subscribeSignInError">;
 }) {
+  const copy = useSidebarCopy();
   const state = useConnectionState();
-  const announcement = useConnectionAnnouncement(state);
-  const [open, setOpen] = useState(false);
+  const isOffline = state === "offline";
+  const announcement = useConnectionAnnouncement(isOffline, state === "normal", copy);
   const controller = injected ?? getSessionController();
+  const restore = useRestore();
   // A sign-in that did not complete reopens the modal once, with its inline error (SPEC §Account
-  // icon and modal). Entry sets the flag before the app mounts; the effect only consumes it.
-  const [modalOpen, setModalOpen] = useState(() => controller.hasSignInError());
+  // icon and modal). Entry sets the flag before the app mounts; the effect only consumes it. And a page with a rail of its own may come while a restore of this tab runs or its reason waits to be read.
+  const [shown, setShown] = useState<"account" | "backup" | null>(() =>
+    controller.hasSignInError() ? "account" : variant === "account" && isRestoreHeld(restore.state) ? "backup" : null,
+  );
+  const { state: restored, clearNotice } = restore;
+  useEffect(() => {
+    if (restored.notice === null) return;
+    if (shown === "backup") told = restored;
+    // Its window went with the rail before this one.
+    else if (restored === told) clearNotice();
+  }, [restored, shown, clearNotice]);
   const [signInError, setSignInError] = useState<string | null>(() =>
     controller.hasSignInError() ? ACCOUNT_MODAL.guest.signInError : null,
   );
@@ -77,50 +80,87 @@ export function AccountButton({
     return controller.subscribeSignInError(() => {
       if (!controller.takeSignInError()) return;
       setSignInError(ACCOUNT_MODAL.guest.signInError);
-      setModalOpen(true);
+      setShown("account");
     });
   }, [controller]);
-  const Icon = variant === "account" ? UserRoundCheck : UserRound;
-  const sentence = state === "normal" ? "" : CONNECTION_SENTENCE[state];
+  const realBackup = useBackup();
+  const backup = injectedBackup ?? realBackup;
+  // Nothing of a guest's is backed up.
+  const backupMark = variant === "account" ? backup.derived.dot : null;
+  const days = BACKUP_STALE_MS / DAY_MS;
+  // The more urgent first: offline nothing can be saved now, a failed backup runs again by itself.
+  const matters = [
+    isOffline ? { state: "offline", Icon: WifiOff, text: copy.offline } : null,
+    backupMark === "failed" ? { state: "fail", Icon: CloudAlert, text: copy.backupFailed } : null,
+    backupMark === "stale" ? { state: "warn", Icon: CloudAlert, text: fill(copy.backupStale, { n: days }) } : null,
+  ].filter((matter) => matter !== null);
+  const name =
+    backupMark === "failed" ? copy.accountBackupFailed
+    : backupMark === "stale" ? fill(copy.accountBackupStale, { n: days })
+    : copy.account;
+  const entryRef = useRef<HTMLButtonElement>(null);
+
+  // Neither window has a trigger that Radix knows. The other window or a new page may have the focus already.
+  function giveFocusBack(event: Event) {
+    event.preventDefault();
+    if (isFocusFree()) entryRef.current?.focus();
+  }
 
   return (
     <>
-      <StatusTooltip
-        sentence={sentence}
-        side="right"
-        // Radix adds the arrow's measured size (10px, the `size-2.5` square) to `sideOffset`, so a
-        // negative offset puts the tooltip body 8px from the icon (SA-2).
-        sideOffset={-2}
-        open={sentence !== "" && open}
-        onOpenChange={setOpen}
+      <SidebarEntry
+        ref={entryRef}
+        aria-haspopup="dialog"
+        balloon={
+          matters.length === 0 ? undefined : (
+            <span className="grid gap-1 text-left">
+              {matters.map(({ state: matter, Icon, text }) => (
+                <span className="flex items-start gap-2" key={matter}>
+                  <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                  {text}
+                </span>
+              ))}
+            </span>
+          )
+        }
+        data-account={variant}
+        data-app-role="account-button"
+        icon={UserRound}
+        isOpen={shown !== null}
+        label={copy.account}
+        markedName={isOffline ? `${name}. ${copy.offline}` : name}
+        onClick={() => setShown("account")}
+        sidebarKey="account"
       >
-        <button
-          aria-haspopup="dialog"
-          aria-label={ACCOUNT_BUTTON_LABEL}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-transparent p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-          data-app-role="account-button"
-          type="button"
-          onClick={() => {
-            setOpen(false);
-            setModalOpen(true);
-          }}
-        >
-          <span className="relative flex h-5 w-5 items-center justify-center">
-            <Icon className="h-5 w-5" />
-            {state === "normal" ? null : <ConnectionBadge state={state} />}
+        {matters.slice(0, 1).map(({ state: matter, Icon }) => (
+          <span aria-hidden="true" data-app-role="account-badge" data-part="signal" data-s={matter} key={matter}>
+            <Icon strokeWidth={2.4} />
           </span>
-        </button>
-      </StatusTooltip>
+        ))}
+      </SidebarEntry>
       <StatusAnnouncement announcement={announcement} />
       <AccountModal
+        backupLine={backupLineAtRest(backup)}
         variant={variant}
-        open={modalOpen}
+        open={shown === "account"}
         signInError={signInError}
+        onBackup={() => setShown("backup")}
+        onCloseAutoFocus={giveFocusBack}
         onOpenChange={(next) => {
-          setModalOpen(next);
+          setShown(next ? "account" : null);
           if (!next) setSignInError(null);
         }}
       />
+      {variant === "account" ? (
+        // It steps aside while the restoring screen covers the app, and returns with the reason.
+        <BackupDialog
+          backup={backup}
+          open={shown === "backup" && restore.state.view.phase === "idle"}
+          restore={restore}
+          onCloseAutoFocus={giveFocusBack}
+          onOpenChange={(next) => setShown(next ? "backup" : null)}
+        />
+      ) : null}
     </>
   );
 }

@@ -1747,8 +1747,18 @@ preparation, and its `/craft-docs`):**
   shown already, the lowest of the five goes to the front of the drawer. It replaces "goes to its
   last visible slot" (mockup DECISION, 2026-11-16); the board's `drag-node-full` draws the
   old rule. Between two Favorites the place is shown by the line that reordering has, and
-  the user sees it at Task 328's stage (user, 2026-12-27). By the menu or the chooser there is no
-  place, so it becomes the last one shown, the fifth when all five are taken.
+  the user sees it at Task 328's stage (user, 2026-12-27; **replaced there on 2027-01-01,** below). By the chooser it fills the next free
+  slot, as the last one shown. **By the menu it comes first, and the others move down one; with all
+  places taken the lowest goes to the front of the drawer** (user, 2027-01-01, at Task 327's stage). It replaces
+  "the last one shown, the fifth when all five are taken", where a second add sent the one just added into the drawer.
+- **Dragging at Task 328's stage** (user, 2027-01-01):
+  - The others make way for what is held, as apps do on a phone, in place of the line.
+  - What is held stays at the pointer. On the sidebar a card goes on as its icon, with a short motion, pale where nothing takes it. Not chosen: a card that stops at the
+    sidebar's edge, since the pointer cannot be stopped and would leave it behind.
+  - A Favorite held outside has a minus at its corner and 놓으면 제거, in place of 즐겨찾기에서 제거.
+  - A card from Home can go into the drawer, which opens when it is held on its button, after 0.1s.
+  - The drawer's button is two white boxes with three dots, in place of "+2" in a circle. Not chosen: a folder of small icons, which crowds small things together in a theme of large, plain
+    icons; a line icon with a count; a star or a colour on it.
 - **The `+` menu reads 아이디어 · 프로젝트 · 할 일,** without 추가 (user, 2026-12-26, as said on
   2026-11-26). The launcher's rows keep "… 추가", since nothing else there says what they do.
 - **Backup until the new account window** (map phase 11): the sidebar's Backup button goes and
@@ -1825,6 +1835,22 @@ preparation, and its `/craft-docs`):**
   the launcher's search and the task window in the Calendar phase, as one part; 위치 of the
   Trash screen in its phase; the search of the Ideas page's map in its phase. Until then the
   launcher keeps its path as text.
+- **The count of 아이디어 is no alarm** (user, 2026-12-31, at the look of Task 325). One quiet grey badge at every number, "99+"
+  from 100; the amber from 8 and the red from 15 go, which came from the time when the page was an inbox to empty (mockup
+  DECISION, "keeps main's tones"). So the only red on the rail is a real warning. Not chosen: ink with lime at every number, no number.
+- **아이디어 has a light bulb** (user, 2026-12-31): the tray looked too like the box of 아카이브. A project can have a light bulb
+  too, in its colour; accepted. The trays inside the Ideas page change in the 아이디어 phase. Not chosen: a sticky note, a notebook with a pen.
+- **The `+` menu, at the look of Task 326** (user, 2026-12-31). Its left edge stands on the first line of the Grid, 14px from the rail, on every page; not
+  chosen: on the rail's line (cramped), 8px from it. Its icons are the light bulb, the 2×2 of a project and the circle of a task, in
+  the launcher, the empty cell's menu, the create window and the idea window too; not chosen: the light bulb alone. At an unavailable
+  address 프로젝트 and 할 일 are only dimmed: the page says "Couldn't open this Grid." beside them. The launcher and the create window keep 상태-40.
+- **The account says one thing at a time** (user, 2026-12-31, at the look of Task 325, after Apple's combined status icon of the iPhone Duo). The
+  person stands in a ring, dashed for a guest; one badge names the matter by its drawing, a crossed Wi-Fi or a cloud, in place of the
+  check, the "!" and the dot. Three matters only: offline, a failed backup, no backup check in 7 days. An unstable connection shows nothing: it would be
+  seen too often. When two meet, offline shows, since nothing can be saved now; the balloon lists both. Not chosen: one ring
+  for all three (its red does not say "backup"), two badges.
+- **Today's account window is put in order** (user, 2026-12-31): name and `×` on top, Backup as a row with its state, the two account actions
+  below. The board's new window stays with the account phase (11).
 - **Left out:** 도움말 (map 12), the new account window and the language switch (11), finished
   ideas left out of the badge (10), the light and dark choice (after the link).
 
@@ -1915,6 +1941,128 @@ user brings it up. The records of the readings that were made stay as they are.
   - Ideas archived between the close of the DB phase and the deploy of the Archive's phase are cleaned up by the first DB phase after that.
 - **Left out:** 완료로 남기기 and the removal of the Scratch Archive functions (map 10), the Archive guide (13), the screens for reading errors (11),
   putting back a cleared deadline that is later than its project's (settled with the Calendar), the four themes and dark mode.
+
+**Visual stage bundle 7: the Calendar screen (user, 2026-12-27 to 2027-01-01: the seven questions of its
+preparation, and its `/craft-docs`):**
+
+Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with the steps 후기 3개 고르기 and 문구 교정하기.
+
+- **An exception to "one bundle at a time"** (user, 2026-12-31). The Calendar is planned before bundle 8 (Phases 72 to
+  74) is built, on three conditions:
+  - Only the plan is made now. "Two screen phases are never open together" (user, 2026-12-27) stays. Whether the
+    Archive (Phase 73) or the Calendar is built first, or both together, the user decides once this plan is there; the
+    plan says nothing of it beforehand.
+  - The Calendar's code starts after Phase 70 has closed and is merged, and the plan is matched with it first.
+  - The plan is right whether Phase 73 comes before or after; what differs is written for both cases.
+- **Two phases** (user, 2027-01-01): first the rules, which have no new look (the month in which a date can change comes
+  first; user, 2026-12-26), then the screens. In between, today's screens ask the new questions.
+- **What is past its deadline** stands in a group of its own at the top of the left list, called 마감지남, in the week and the month
+  (user, 2026-12-27; `#/options/b7-late/b`). The tasks of the left list go by date, no longer by priority.
+- **A task's card names its project with the chip** over its title, in the week, the left list and the group 마감지남 (user,
+  2026-12-27; `#/options/b7-soft/c`). A project's card has none. In the month a task shows the chip's icon alone.
+  - The whole path shows in a balloon, by pointer and by key: on the chip, on a project in a day, in the month, its "+n" list and
+    the Calendar's search, on a task in the month. The launcher's search and the task window's chip take the same balloon in this
+    bundle; the Trash and the Ideas page in theirs (`#/options/b7-chip/…/tip`).
+- **A week without today** has seven days of one width; a press on a day's head widens that day (user, 2026-12-27; `#/options/b7-week/a`, `c`).
+- **A week over two months** is headed "2026년 11월 – 12월", over two years "2026년 12월 – 2027년 1월" (user, 2026-12-27).
+- **Steps can be dragged from the left list and are folded away** (user, 2026-12-31). The mark that unfolds them is the arrow alone at the right
+  end of the title's line, after the badge (user, 2027-01-01; `#/options/b7-step/b`). Not chosen: the number of steps beside
+  the chip (the session's pick), a line of its own at the foot of the card.
+- **A step has to look unlike a task everywhere on the Calendar** (user, 2027-01-01: "할 일과 단계가 너무 구분되지 않아"): in a day, in the month, where the
+  two are drawn the same today, in the "+n" list, the left list and the search. On today's card the task's name has no
+  mark and the step has a task's circle, so the task reads as a sub-project and the step as a task. The step keeps a circle, since it belongs to a
+  task, but a small one at the end of a line that comes down from its task's circle (user, 2027-01-01; `#/options/b7-mark/b`).
+  - On a day and in the "+n" list the card is the task's own: its project's chip, the task's circle and name, both pale, since the circle there is a sign
+    and cannot be pressed, and under them the step with the small circle, which finishes the step alone. In the left list and the search the
+    step's row hangs on the same line under its task's card. In the month's one line the small circle has a short line before it.
+  - Not chosen: the small circle alone, the small circle filled with the project's colour, and the three forms drawn before them (`#/options/b7-unit`: a line
+    without a card, a coloured piece, a band at the left).
+- **A cleared deadline that cannot be put back** because it is later than its parent's is told with its reason; the database does not change
+  (user, 2026-12-31).
+- **A step's date waits with its place** while the small window of its time is open, and both are saved as it closes (user,
+  2026-12-31). Known and accepted: with the browser's tab closed meanwhile the date is not saved.
+- **A step's menu says 날짜 지우기,** since a step has a date and no deadline; a task's and a project's stay 마감 지우기 (user, 2027-01-01).
+  It replaces 캘린더-15 for a step.
+- **The new toasts** (user, 2027-01-01), each one sentence: "'{이름}'의 마감을 지웠어요", for a step "'{이름}'의 날짜를 지웠어요", both with 되돌리기;
+  "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요", for a step "할 일 마감보다 늦어 '{이름}'의 날짜를 되돌리지 못했어요"; for any
+  other reason "'{이름}'의 마감을 되돌리지 못했어요" (a step: 날짜를); a step dropped later than its project's deadline
+  "프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요".
+- **Accepted as proposed** (user, 2026-12-27: "나머지는 제안대로"): a press on the empty part of a day opens the create window with that day, in the month
+  too, where the "+n" opens the day's list; no `×` on a card; ideas are not in the left list, and one that has a deadline shows neither on its
+  day nor in the sidebar's mark; the rest of the preparation's list "말씀이 없으면 이대로 두는 것", promoted into SPEC and SCHEMA.
+- **Settled by the session and told to the user** (2027-01-01):
+  - A date waits with its place whenever a row must not move (also during a drag, a question, a title being typed), so that one rule holds. One
+    that moves no row is saved at once, and closing the task window saves what waits.
+  - The group 마감지남 holds projects and tasks, no steps; what is in it is not listed again under 할 일, and it stays when the list
+    goes into a project.
+- **Answers on the plan** (user, 2027-01-01, all three as recommended):
+  - What has no time and is dropped on a day stands in the day's fixed order (projects, tasks, steps, then as in the left list), not at the end of its
+    group (mockup DECISION, 2026-11-15): an end would not last over a reload.
+  - The launcher's 최근 rows of tasks get the chip too, as its results do.
+  - A task without a time, dropped on the very day its project is due at a time, asks about the project's deadline, since all day ends later; so does a step
+    on the day its task is due at a time. The create window does the same.
+- **Proposals:** `grid-final-board`, branch `proposals/bundle-7`: `27d8668` for the choices of 2026-12-27, `65e8013` for the arrow and the step's circle.
+- **Left out:** the quarterly view (after the link), the Calendar guide and its invitation (map 13), its lines in the shortcuts sheet (map 12), any
+  database work (Phase 71 did it).
+
+**Visual stage bundle 9: the Ideas page, its DB phase and the questions of the whole app (user, 2027-01-01: the seven questions of its
+preparation, the question windows, and its `/craft-docs`):**
+
+Example: the idea 주말 여행 아이디어 has six rows, four of them staged.
+
+- **An exception to "one bundle at a time"** (user, 2027-01-01). The Ideas page is planned before bundles 7 and 8 (Phases 72 to 76) are built, on three
+  conditions:
+  - Only the plan is made now. "Two screen phases are never open together" (user, 2026-12-27) stays.
+  - The code of its screens starts after Phase 73 has closed, since the page's Archive has to leave the same files first, and the plan is matched with the
+    code then, as a step of its own.
+  - The order of 75, 73 and 76 is open and the plan presumes none.
+- **Three phases** (user, 2027-01-01): a DB phase (77), then the upper half of the page, writing and splitting (78, 37 scenes), then the lower half, placing
+  and finishing (79, 28 scenes).
+  - **77 holds only keeping an idea as done, reopening it, and the candidates that stay, and waits for Phase 72 alone** (user). Nothing was found that
+    forbids to deploy it before Phase 73.
+  - **What was put off until after Phase 73** (the second cleaning of what was archived on its own, the old archive functions) is the work of the first DB phase that is
+    opened after Phase 73 is deployed, and not of 77 (user).
+  - The screens wait for Phase 74 too, which builds the frame of the questions (below).
+- **The map's column head says the level and the project,** "1층 집안일" (user). It settles the two older records: the guide's sketch (2026-11-26) wins over the
+  heads without a name (2026-12-04) and over the scenes of `ideas/*`.
+- **The panel of an idea whose rows are all placed** comes each time the idea is opened, as long as nothing was chosen; only right after 다시 열기 it stays away (user).
+  Its 휴지통으로 이동 asks nothing, since it is one of two answers already and can be undone; the trash buttons of the list and of the head ask (user).
+- **A finished idea can be moved to Trash** from its row and beside 다시 열기, as an open one (user; `#/options/b9-done/a`, `b`).
+- **A trashed idea comes back with its candidates,** by 되돌리기 and by a restore from Trash alike (user). It replaces the rule of 2026-11-14 (mockup DECISION, "Archive, R18"), by
+  which they came back as ordinary rows. The three lines "… 사라져요" leave the question before it. An idea trashed before the DB phase is deployed has lost its
+  candidates already.
+- **A row that another tab changed while it is edited here:** the text typed here stays, and one line under the field says "다른 탭에서 '…'(으)로 수정됐어요" with 수정본으로 바꾸기, in the
+  user's words; 저장 once more keeps the own text (user; `#/options/b9-edit/a`). Not chosen: both texts side by side.
+- **Moving by key** comes as the last task of the bundle, so that it can be left out (user; `#/options/b9-keys/a`, `b`). It ends the exclusion of 2026-07-14.
+- **되돌리기 of an idea moved to Trash selects that idea again** (user). Only while a text is being written or edited in another idea by then, the screen stays as it is.
+- **The sentences of the toasts** as the preparation proposed them (user). **보기 never throws away what is being written** (user): the same idea keeps the text of
+  the field; another idea asks 계속 쓸까요? first; a row or a title that is being edited is saved first.
+- **재시도 sends the same request again, by a press only.** Settled on 2026-11-12 (mockup DECISION, "Inbox/Triage status display"); `CLAUDE.md` Rule 6 said that an unknown
+  outcome is never sent again and is worded anew (user, 2027-01-01).
+- **The questions of the whole app have one frame with three uses** (user; `#/options/b9-set`): 440 wide, title 18, text 14.5, buttons 42 high that share the width.
+  - **Text alone** when the answer is only yes or no; **a list** when several things go or change at once; **two ways** when the answers are two roads and no 취소.
+  - **A red button only for what cannot be brought back.** 휴지통으로 이동 of an idea is black, which it was not.
+  - An item's own drawing stands in a list, the default project drawing where projects are counted together; tasks and ideas are counted apart.
+  - **Where:** two tasks of Phase 74 build the frame and move the questions that the app has; the Ideas page and the account screens then use it (user). The
+    account's deletion, the restore of a backup and the two ways (a guest who has an account) stay with the account phase (map 11).
+  - The list of a project that is deleted for good names only what really goes: a project archived on its own stays (SCHEMA Hook 6) and is not in it.
+- **Settled by the session and told to the user** (2027-01-01):
+  - The deadline question and the pulling window take the look of the drawing and keep the app's words of 2026-12-28 (함께 조정), which the drawing does not have.
+  - The two questions about a move and the notice of the deepest level take the frame too.
+  - A finished idea keeps its place among the finished ones and its "2분 전 완료" when it was in Trash meanwhile. (The preparation had it come back at the top after a restore
+    from Trash.)
+  - A task without steps is deleted with "이 할 일을 영구 삭제해요", one with steps with today's sentence.
+  - The launcher finds finished ideas and opens their group; the folded list shows open ideas alone; an idea whose rows were all deleted gets no panel; a placement from a
+    finished idea cannot be undone until it is reopened; a text that was being written when another tab trashed its idea waits without a countdown.
+  - Accepted with the canonical documents: the question about an idea closes with the press and its row stays until the server has answered; a toast of its own, "'{아이디어}'을(를) 휴지통으로 옮기지 못했어요"; after
+    다시 열기 no panel until a row is added, one is placed anew or the page is left; a reload selects an open idea, never a finished one; the map's "1 NEW" also holds back what was moved or restored into a column; the task window shows no circle for an
+    idea.
+  - While something is being placed or is on its way 되돌리기 leaves the screen as it is too, since another idea cannot be selected then.
+  - Found by the flow review: today's Calendar lists ideas, and the circle of the task window could finish one there, which Phase 77 would then lock without a word. The database leaves the status of an idea alone on that way; the circle springs back.
+  - From the deploy of Phase 77 until that of Phase 78 today's question still says that staged items are removed, although they come back.
+- **Proposals:** `grid-final-board@a63d4b3`, branch `proposals/bundle-9`; the choices are at the top of its `PROPOSALS-9.md`.
+- **Left out:** the account screens (map 11), the Ideas guide and its invitation (13), dark mode and the other themes, the removal of the `reconcile_*` functions, which a DB phase
+  after Phase 79 does.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

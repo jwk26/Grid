@@ -15,7 +15,7 @@ import { BitCard } from "./bit-card";
 import { ItemMenuRows } from "./item-menu";
 import { NodeCard } from "./node-card";
 
-const store = vi.hoisted(() => ({ archiveNode: vi.fn(), updateBit: vi.fn(), promoteBitToNode: vi.fn() }));
+const store = vi.hoisted(() => ({ archiveNode: vi.fn(), updateBit: vi.fn(), promoteBitToNode: vi.fn(), setFavorite: vi.fn() }));
 const moveToTrash = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
 vi.mock("@/hooks/use-move-to-trash", () => ({ useMoveToTrash: () => moveToTrash }));
@@ -57,6 +57,7 @@ beforeEach(() => {
   useLocaleStore.setState({ language: "ko" });
   store.updateBit.mockResolvedValue(undefined);
   store.archiveNode.mockResolvedValue(undefined);
+  store.setFavorite.mockResolvedValue(undefined);
 });
 afterEach(() => {
   cleanup();
@@ -70,7 +71,7 @@ describe("opening", () => {
     fireEvent(card, event);
     expect(event.defaultPrevented).toBe(true);
     const byPointer = rows();
-    expect(byPointer).toEqual(["열기", "수정", "아카이브로 이동", "휴지통으로 이동"]);
+    expect(byPointer).toEqual(["열기", "수정", "즐겨찾기에 추가", "아카이브로 이동", "휴지통으로 이동"]);
     // Opened by the pointer, the … shows but is not pressed.
     expect(more()).not.toHaveAttribute("data-pressed");
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
@@ -91,7 +92,20 @@ describe("opening", () => {
     expect(more()).toHaveAccessibleName("Menu for '개발'");
     act(() => useLocaleStore.setState({ language: "en" }));
     pressMore();
-    expect(rows()).toEqual(["Open", "Edit", "Move to Archive", "Move to Trash"]);
+    expect(rows()).toEqual(["Open", "Edit", "Add to favorites", "Move to Archive", "Move to Trash"]);
+  });
+
+  it.each([
+    ["ko", 0, "즐겨찾기에서 제거", null],
+    ["en", 3, "Remove from favorites", null],
+    ["ko", null, "즐겨찾기에 추가", 0],
+  ] as const)("adds a project to the Favorites or takes it out: %s, %s", async (language, favoriteOrder, name, place) => {
+    useLocaleStore.setState({ language });
+    const card = nodeCard({ favoriteOrder });
+    rightClick(card);
+    await press(name);
+    expect(store.setFavorite.mock.calls).toEqual([["n1", place]]);
+    await waitFor(() => expect(card).toHaveFocus());
   });
 
   it.each(["touch", "pen"])("does not open by Radix's own hold of a %s", (pointerType) => {

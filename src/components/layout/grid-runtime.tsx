@@ -3,31 +3,30 @@
 import { DndContext } from "@dnd-kit/core";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CardOverRail } from "@/components/grid/card-over-rail";
 import { MoveQuestions } from "@/components/grid/move-question";
 import { DeepestNotice } from "@/components/grid/deepest-notice";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { GridUnavailable } from "@/components/layout/grid-unavailable";
 import { Sidebar } from "@/components/layout/sidebar";
-import { EntrySurface } from "@/components/quick-capture/entry-surface";
 import { ArchiveView } from "@/components/archive/archive-view";
 import { TriageWorkspace } from "@/components/triage/triage-workspace";
 import { useBreadcrumbReveal, useEscapeOrder } from "@/hooks/use-breadcrumb-reveal";
 import { useDnd } from "@/hooks/use-dnd";
 import { DropAnswerProvider, useDropFacts } from "@/hooks/use-drop-answer";
 import { useDocumentTitle } from "@/hooks/use-document-title";
-import { useGridActions } from "@/hooks/use-grid-actions";
 import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
-import { GRID_UNAVAILABLE } from "@/lib/copy/feedback";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { MOVE_COPY } from "@/lib/copy/move";
 import { pickCopy } from "@/lib/copy/resource";
 import { dragAnnouncements } from "@/lib/drag-announcements";
 import { gridCollisionDetection, isGridDropData } from "@/lib/grid-dnd";
-import { ADD_BUTTON, isFocusFree, returnFocus } from "@/lib/grid-stop";
+import { forgetGridEntry, isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { dropAnswer } from "@/lib/utils/drop-answer";
 import { createTargetFor } from "@/lib/utils/create-target";
 import { gridPage } from "@/stores/grid-focus-store";
+import { leavePage, useLeavingPageStore } from "@/stores/leaving-page-store";
 import { useLanguage } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
@@ -69,8 +68,10 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   const routed = useRoutedNode(nodeId ?? "");
   const node = routed.node;
   // L0 has no routed id: `""` reads as missing there and is never judged.
+  const leavingId = useLeavingPageStore((state) => state.nodeId);
   const unavailable =
     nodeId !== null &&
+    nodeId !== leavingId &&
     (routed.status === "missing" || (routed.status === "found" && !isNodeAvailable(routed.node)));
   const isInboxRoute = node?.systemRole === "inbox";
   const isArchiveRoute = node?.systemRole === "archive_view";
@@ -118,16 +119,12 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     }),
     [language, dropFacts],
   );
-  const { moveToTrash } = useGridActions();
   const openCreateDialog = useQuickCaptureStore((state) => state.openCreateDialog);
   const [breadcrumbHeld, setBreadcrumbHeld] = useState(false);
   const clusterRef = useRef<HTMLDivElement>(null);
   // The card dropped on a Node or a breadcrumb segment, which asks before it moves.
   const moveOpener = useRef<Element | null>(null);
   const activeOverlay = useQuickCaptureStore((state) => state.activeOverlay);
-  const setActiveOverlay = useQuickCaptureStore((state) => state.setActiveOverlay);
-  const closeAll = useQuickCaptureStore((state) => state.closeAll);
-  const openIdeaWindow = useQuickCaptureStore((state) => state.openIdeaWindow);
   const setToastBreadcrumbBottom = useToastAnchorStore(
     (state) => state.setBreadcrumbBottom,
   );
@@ -168,6 +165,20 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     },
   });
 
+  // Another page is drawn: a step back to the one that was left shows what it is.
+  useEffect(() => {
+    if (leavingId !== null && nodeId !== leavingId) leavePage(null);
+  }, [nodeId, leavingId]);
+  // A page that is no Grid came first.
+  useEffect(
+    () => () => {
+      if (useLeavingPageStore.getState().nodeId === null) return;
+      leavePage(null);
+      forgetGridEntry();
+    },
+    [],
+  );
+
   // Leaving the Grid layout (Trash, Calendar) must not keep a Grid page's offset.
   useEffect(() => resetToastAnchor, [resetToastAnchor]);
 
@@ -201,13 +212,9 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     };
   }, [reveal.phase, setToastBreadcrumbBottom, nodeId, showsBreadcrumb]);
 
-  // When the screen appears, the `+` surface and the move confirmation close: no write starts from it
-  // (ST16, ST30, ST38); the create window's host closes its own. Not `closeAll`, which would also close
-  // the idea window; that one writes to the Inbox and stays.
-  useEffect(() => {
-    if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
-  }, [unavailable, activeOverlay, setActiveOverlay]);
-  // The move confirmation closes through its cancel handler so the drag state rolls back.
+  // When the screen appears, the move confirmation closes: no write starts from it (ST16, ST30, ST38). Through its
+  // cancel handler, so the drag state rolls back. The create window's host closes its own, and the `+` menu stays, with
+  // its rows dimmed.
   useEffect(() => {
     if (unavailable && (pendingMove !== null || lateMove !== null)) handleMoveCancel();
   }, [unavailable, pendingMove, lateMove, handleMoveCancel]);
@@ -219,12 +226,12 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   }
 
   // Until the routed Node is read the request names it, and the owner of the create judges it.
-  function openCreate(kind: "node" | "bit", cell?: { x: number; y: number }) {
-    const at = cell && { cell, returnTo: { page: gridPage(nodeId), ...cell } };
+  function openCreate(kind: "node" | "bit", cell: { x: number; y: number }) {
+    const at = { cell, returnTo: { page: gridPage(nodeId), ...cell } };
     const target = createTarget ?? { parentId: nodeId, level: displayLevel, requireParent: false };
     const grid = { id: target.parentId, level: target.level };
     const parentId = target.requireParent ? null : target.parentId;
-    openCreateDialog(kind === "node" ? { kind, grid, ...at } : { kind, grid, parentId, ...at }, cell ? null : document.querySelector(ADD_BUTTON));
+    openCreateDialog(kind === "node" ? { kind, grid, ...at } : { kind, grid, parentId, ...at });
   }
 
   return (
@@ -241,8 +248,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         onDragEnd={async (event) => {
           setToastDragActive(false);
           moveOpener.current = document.activeElement;
-          const dropped = await handleDragEnd(event);
-          if (dropped) await moveToTrash(dropped);
+          await handleDragEnd(event);
         }}
         onDragOver={handleDragOver}
         onDragStart={(event) => {
@@ -253,14 +259,9 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         autoScroll={false}
       >
         <DropAnswerProvider card={activeItem && activeItem.type !== "chunk" ? { id: activeItem.id, type: activeItem.type } : null} facts={dropFacts}>
+        <CardOverRail project={dropFacts?.nodes.find(({ id }) => id === activeItem?.id) ?? null} />
         <div className="flex h-screen overflow-hidden bg-background">
           <Sidebar
-            onAddClick={() =>
-              setActiveOverlay(activeOverlay === "entry" ? null : "entry")
-            }
-            isAddActive={activeOverlay === "entry"}
-            dragActiveItem={activeItem}
-            addDisabledReason={unavailable ? GRID_UNAVAILABLE.addRestricted : undefined}
             homeLanding={reveal.landing}
             homeRevealHandlers={showsBreadcrumb ? reveal.homeHandlers : undefined}
             breadcrumbSlot={
@@ -277,22 +278,8 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
               ) : undefined
             }
           />
-          <EntrySurface
-            open={activeOverlay === "entry" && !unavailable}
-            canCreateNode={!isLeafLevel}
-            onClose={closeAll}
-            onScratch={() => openIdeaWindow(document.querySelector(ADD_BUTTON))}
-            onCreateNode={() => {
-              closeAll();
-              openCreate("node");
-            }}
-            onCreateBit={() => {
-              closeAll();
-              openCreate("bit");
-            }}
-          />
           <main
-            className="relative ml-12 flex-1 overflow-hidden"
+            className="relative ml-sidebar flex-1 overflow-hidden"
             data-level={displayLevel}
             data-testid="display-level"
           >

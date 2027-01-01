@@ -25,10 +25,10 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
   const copy = pickCopy(MOVE_COPY, language);
   const { home } = pickCopy(COMMON_COPY, language);
   const cardOf = (active: Active) => (active.data.current ?? {}) as DraggedCard;
-  const say = (words: keyof MoveCopy, { title }: DraggedCard, { cell, into }: { cell?: Cell | null; into?: DropPlace } = {}) => {
+  const say = (words: keyof MoveCopy, { title }: DraggedCard, { cell, into, place: at }: { cell?: Cell | null; into?: DropPlace; place?: number } = {}) => {
     if (title === undefined) return undefined;
     const place = into && (into.title ?? home);
-    return fill(copy[words], { 이름: title, name: title, r: cell ? cell.y + 1 : undefined, c: cell ? cell.x + 1 : undefined, 곳: place, place });
+    return fill(copy[words], { 이름: title, name: title, r: cell ? cell.y + 1 : undefined, c: cell ? cell.x + 1 : undefined, 곳: place, place, n: at === undefined ? undefined : at + 1 });
   };
   const cellOf = ({ x, y }: DraggedCard): Cell | null => (x === undefined || y === undefined ? null : { x, y });
   return {
@@ -52,8 +52,8 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
           return say("overProject", card, answer);
         case "refused":
           return say("overRefusing", card, answer);
-        case "trash":
-          return say("overTrash", card);
+        case "favorite":
+          return say("overFavorites", card, answer);
         case "none":
           return say("overNothing", card);
       }
@@ -61,9 +61,10 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
     onDragEnd: ({ active, over }) => {
       const card = cardOf(active);
       const answer = card.id === undefined ? null : answerFor(card.id, over);
-      // The question, or the toast with Undo, says what comes of it.
-      if (answer?.kind === "into" || answer?.kind === "trash") return undefined;
+      // The question says what comes of it.
+      if (answer?.kind === "into") return undefined;
       if (answer?.kind === "move") return say("dropped", card, answer);
+      if (answer?.kind === "favorite") return say("droppedFavorite", card, answer);
       return cellOf(card) ? say("back", card, { cell: cellOf(card) }) : undefined;
     },
     onDragCancel: ({ active }) => {
@@ -104,5 +105,33 @@ export function stepAnnouncements(language: Language): Announcements {
       return index === undefined || index === from ? say("stepBack", active, from) : say("stepDropped", active, index);
     },
     onDragCancel: ({ active }) => say("stepBack", active, from),
+  };
+}
+
+/** The same for a Favorite: its title and its place among them, from 1. `over` carries a place, or that it goes out. */
+export function favoriteAnnouncements(language: Language): Announcements {
+  const copy = pickCopy(MOVE_COPY, language);
+  const dragged = (active: Active) => (active.data.current ?? {}) as { title?: string; place?: number };
+  const say = (words: keyof MoveCopy, { title }: { title?: string }, place: number) =>
+    title === undefined ? undefined : fill(copy[words], { 이름: title, name: title, n: place + 1 });
+  const placeOf = (active: Active, over: Over | null): number | "out" => (over?.data.current as { place?: number | "out" } | undefined)?.place ?? dragged(active).place ?? 0;
+  let last: number | "out" = 0;
+  return {
+    onDragStart: ({ active }) => {
+      last = dragged(active).place ?? 0;
+      return say("favoriteLifted", dragged(active), last);
+    },
+    onDragOver: ({ active, over }) => {
+      const place = placeOf(active, over);
+      if (place === last) return undefined;
+      last = place;
+      return place === "out" ? say("favoriteOut", dragged(active), 0) : say("favoriteOver", dragged(active), place);
+    },
+    onDragEnd: ({ active, over }) => {
+      const place = placeOf(active, over);
+      if (place === "out") return say("favoriteRemoved", dragged(active), 0);
+      return say(place === dragged(active).place ? "favoriteBack" : "favoriteDropped", dragged(active), place);
+    },
+    onDragCancel: ({ active }) => say("favoriteBack", dragged(active), dragged(active).place ?? 0),
   };
 }

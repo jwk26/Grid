@@ -4,7 +4,7 @@ import { isPendingOpen, type BackupSlot } from "@/lib/backup/backup-slot";
 // The backup flows that outlive the dialog (SPEC §Account backup): the dialog's single status read,
 // `Back Up Now` with a run id the client generates and never reuses, `already_running`, and the
 // unknown-outcome path with exactly one verdict read per press of `Check again`. Closing the dialog
-// stops none of them; the shared slot keeps the sidebar motion until this tab sees the result.
+// stops none of them; the shared slot keeps the run until this tab sees the result.
 // A request is never resent.
 
 export type Inline =

@@ -1,4 +1,5 @@
 import { comparable } from "@/lib/utils/text-match";
+import { aimOf, favoritesOf, placeOf, takesFavorite, withFavorite } from "@/lib/utils/favorites";
 import { hasLeftOfMove } from "@/lib/utils/trash-move";
 import type { Language } from "@/lib/locale/language";
 import {
@@ -67,6 +68,7 @@ import type {
   Envelope,
   PendingEffect,
   RefetchResult,
+  SendRequest,
   SnapshotStore,
 } from "@/lib/db/snapshot-store";
 import { isAccountRejectionCode } from "@/lib/db/snapshot-store";
@@ -77,7 +79,7 @@ import {
   createBitSchema,
   createChunkSchema,
   createNodeSchema,
-  favoritePositionSchema,
+  favoritePlaceSchema,
   pullInBitSchema,
   pullInNodeSchema,
   updateBitSchema,
@@ -279,6 +281,9 @@ export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> 
 
 // The Change staged type refusals that can follow from rows the client no longer has.
 const STATE_DEPENDENT_CHANGE_TYPE_REFUSALS = new Set(["not_found", "invalid_target"]);
+
+// The send chain of the account's Favorites (SCHEMA §Favorites, "What the client sends").
+const FAVORITES_KEY = "favorites";
 
 const chunkUpdateSchema = chunkSchema.omit({ id: true, parentId: true }).partial();
 
@@ -567,6 +572,8 @@ export function createSupabaseStore(
           return row !== undefined;
         case "remove":
           return row === undefined || row.deletedAt != null || row.archivedAt != null;
+        case "rule":
+          return effect.isKept(current);
         case "patch":
           return (
             row !== undefined &&
@@ -604,12 +611,13 @@ export function createSupabaseStore(
       const { deadline, deadlineAllDay } = current[table].get(id) ?? { deadline: null, deadlineAllDay: false };
       if (deadline === null || !effectsKept(own)(current)) return false;
       const late = (at: number | null, allDay: boolean) => at !== null && isDeadlineAfter(at, allDay, deadline, deadlineAllDay);
-      // Up from a record's parent to the item, over live Nodes only.
-      const insideNode = (parentId: string | null): boolean => {
-        if (parentId === null) return false;
+      // Up from a record's parent to the item, over live Nodes only. It stops at a repeat: two moves that
+      // are not settled can show two projects each inside the other.
+      const insideNode = (parentId: string | null, seen: readonly string[] = []): boolean => {
+        if (parentId === null || seen.includes(parentId)) return false;
         if (parentId === id) return true;
         const parent = current.nodes.get(parentId);
-        return parent !== undefined && isActive(parent) && insideNode(parent.parentId);
+        return parent !== undefined && isActive(parent) && insideNode(parent.parentId, [...seen, parentId]);
       };
       const insideBit = (bitId: string): boolean => {
         if (table === "bits") return bitId === id;
@@ -694,7 +702,7 @@ export function createSupabaseStore(
   // a command without one throws at once.
   const send = async (
     key: string | readonly string[],
-    call: (client: GriddoSupabaseClient) => Promise<Envelope>,
+    call: (client: GriddoSupabaseClient, below: () => AccountView) => Promise<Envelope> | null,
     about: Rejected,
     effects: readonly PendingEffect[] = [],
     failure: WriteFailure | null = null,
@@ -705,7 +713,8 @@ export function createSupabaseStore(
       storeOptions.reportOffline?.(offlineLanguage);
       throw markReported(new WriteOfflineError());
     }
-    const sendRequest = () => call(client());
+    const sendRequest: SendRequest = (below) => call(client(), below);
+    const holds = key.includes(FAVORITES_KEY) ? FAVORITES_KEY : undefined;
     const dropIfLeft = accountGuard();
     // Tells the feedback layer once and marks the error, so a caller can drop it.
     const report = <E extends Error>(error: E, extra?: Partial<WriteFailure>): E => {
@@ -715,8 +724,8 @@ export function createSupabaseStore(
     };
     const outcome =
       effects.length > 0
-        ? await snapshot.write({ key, effects, send: sendRequest })
-        : await snapshot.command({ key: typeof key === "string" ? key : key[0], send: sendRequest });
+        ? await snapshot.write({ key, effects, send: sendRequest, holds })
+        : await snapshot.command({ key, send: sendRequest, holds });
     dropIfLeft();
     switch (outcome.outcome) {
       case "applied":
@@ -813,6 +822,18 @@ export function createSupabaseStore(
     return send([...keys, ...pullKeys(list)], (c) => call(c, pull), about, [...own, ...pullEffects(list)], failure, kept, language);
   };
 
+  const favoriteIds = (rows: AccountView) => favoritesOf(rows.nodes.values()).map(({ id }) => id);
+  // The Nodes of the Favorite writes that are not settled: after an unknown outcome neither the view nor
+  // the base shows one until the read that follows.
+  const openFavorites = new Map<object, string>();
+  // A trash, an archive or the Undo of a restore that takes a Favorite along goes in turn with the Favorite
+  // writes, since the server counts their places without it from then on. That Undo sends the projects above
+  // the item back too, so it names them all.
+  const leavingKeys = (id: string, { own = `nodes:${id}`, leaving = [id] } = {}): string[] => {
+    const joins = [view(), snapshot.getBase()].some((rows) => leaving.some((one) => takesFavorite(one, rows.nodes, openFavorites.values())));
+    return joins ? [own, FAVORITES_KEY] : [own];
+  };
+
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
     createNode: async (data, options) => {
       const parsed = createNodeSchema.parse(data);
@@ -855,7 +876,7 @@ export function createSupabaseStore(
     },
     softDeleteNode: async (id) => {
       await send(
-        `nodes:${id}`,
+        leavingKeys(id),
         (c) => callById(c, "soft_delete_node", id),
         nodeAbout(id),
         removeEffect("nodes", id),
@@ -870,7 +891,7 @@ export function createSupabaseStore(
       const table = undo.nodes.some((entry) => entry.id === id) ? "nodes" : "bits";
       const entry = undo[table].find((one) => one.id === id);
       await send(
-        `${table}:${id}`,
+        leavingKeys(id, { own: `${table}:${id}`, leaving: undo.nodes.map((node) => node.id) }),
         (c) => callUndoRestore(c, undo),
         table === "nodes" ? nodeAbout(id) : bitAbout(id),
         [],
@@ -899,7 +920,7 @@ export function createSupabaseStore(
     },
     archiveNode: async (id) => {
       await send(
-        `nodes:${id}`,
+        leavingKeys(id),
         (c) => callById(c, "archive_node", id),
         nodeAbout(id),
         removeEffect("nodes", id),
@@ -1071,11 +1092,49 @@ export function createSupabaseStore(
         options?.language,
       );
     },
-    setFavorite: async (nodeId, position) => {
-      // No optimistic effect: the database renumbers every Favorite, and the answer's changes
-      // carry each Node whose place moved. The sidebar phase decides whether to show it earlier.
-      const parsedPosition = favoritePositionSchema.parse(position);
-      await send(`nodes:${nodeId}`, (c) => callSetFavorite(c, nodeId, parsedPosition), nodeAbout(nodeId));
+    setFavorite: async (nodeId, place) => {
+      const parsed = favoritePlaceSchema.parse(place);
+      const now = favoriteIds(view());
+      const isMove = parsed !== null && now.includes(nodeId);
+      const aim = aimOf(parsed, now.filter((id) => id !== nodeId));
+      const placeIn = (order: readonly string[]) => placeOf(aim, order.filter((id) => id !== nodeId));
+      // The server would add a Node that is no Favorite: a move whose add failed must not bring it back.
+      const isLost = (order: readonly string[]) => isMove && !order.includes(nodeId);
+      const effect: PendingEffect = {
+        kind: "rule",
+        table: "nodes",
+        id: nodeId,
+        patches: (below) => {
+          const order = favoriteIds(below);
+          if (isLost(order) || !below.nodes.has(nodeId)) return [];
+          const next = withFavorite(order, nodeId, placeIn(order)).map((id, favoriteOrder) => [id, { favoriteOrder }] as const);
+          return aim === null ? [...next, [nodeId, { favoriteOrder: null }]] : next;
+        },
+        // Another tab can have changed the other places: an add or a removal is judged by whether the Node
+        // is a Favorite, a move by whether it stands where the same rule puts it.
+        isKept: (rows) => {
+          const order = favoriteIds(rows);
+          if (isMove) return order.includes(nodeId) && order.indexOf(nodeId) === placeIn(order);
+          return order.includes(nodeId) === (aim !== null);
+        },
+      };
+      const kind = aim === null ? "favorite-remove" : isMove ? "favorite-move" : "favorite-add";
+      const open = {};
+      openFavorites.set(open, nodeId);
+      try {
+        await send(
+          [`nodes:${nodeId}`, FAVORITES_KEY],
+          (c, below) => {
+            const order = favoriteIds(below());
+            return isLost(order) ? null : callSetFavorite(c, nodeId, placeIn(order));
+          },
+          nodeAbout(nodeId),
+          [effect],
+          failureOf(kind, "nodes", nodeId),
+        );
+      } finally {
+        openFavorites.delete(open);
+      }
     },
     promoteBitToNode: async (bitId) => {
       const envelope = await send(

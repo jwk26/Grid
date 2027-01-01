@@ -6,20 +6,20 @@ import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { dropKeyRepeats } from "@/components/ui/menu-part";
+import { useClosesWithPage } from "@/hooks/use-rail-focus";
 import { useRestore, type UseBackup, type UseRestore } from "@/hooks/use-backup";
 import type { BackupEntry } from "@/lib/backup/backup-client";
 import type { RestoreNotice } from "@/lib/backup/restore-controller";
-import { getSessionController, type SessionController } from "@/lib/auth/session";
-import { ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, BACKUP_COPY, formatBackupDate, formatBackupTime } from "@/lib/copy/feedback";
+import { BACKUP_BUTTON_LABEL, BACKUP_COPY, formatBackupDate, formatBackupTime } from "@/lib/copy/feedback";
 import { cn } from "@/lib/utils";
 
-// The guest and account backup dialog (SPEC §Account backup; DESIGN_TOKENS BK-4, BK-5). It wears
+// The backup dialog of an account, opened from the account window (SPEC §Account backup; DESIGN_TOKENS BK-4, BK-5). It wears
 // the account modal's frame (the Scratch Trash dialog card), so every theme restyles it through
 // the shared dialog classes and no theme id branches here.
 
@@ -33,10 +33,24 @@ const LAMP_TONE: Record<Tone, string> = {
   running: "bg-primary backup-lamp--running",
 };
 
-type Line = { tone: Tone; text: string; detail?: string; checkAgain?: boolean };
+export type BackupLine = { tone: Tone; text: string; detail?: string; checkAgain?: boolean };
+
+export function BackupLamp({ tone }: { tone: Tone }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("backup-lamp inline-block h-2 w-2 shrink-0 rounded-full", LAMP_TONE[tone])}
+      data-app-role="backup-lamp"
+    />
+  );
+}
+
+/** What the account window says of the backup, before its dialog has asked anything. */
+export const backupLineAtRest = ({ derived }: Pick<UseBackup, "derived">): BackupLine =>
+  backupLine({ derived, dialog: { read: "idle", inline: { kind: "none" }, busy: false } });
 
 /** What the status line says, by the dialog's state first and then the account's. Pure. */
-export function backupLine(backup: Pick<UseBackup, "derived" | "dialog">, notice: RestoreNotice | null = null): Line {
+export function backupLine(backup: Pick<UseBackup, "derived" | "dialog">, notice: RestoreNotice | null = null): BackupLine {
   const { derived, dialog } = backup;
   if (dialog.read === "checking") return { tone: "running", text: BACKUP_COPY.checking };
   if (dialog.read === "failed") return { tone: "error", text: BACKUP_COPY.readFailed, checkAgain: true };
@@ -77,15 +91,12 @@ export function backupLine(backup: Pick<UseBackup, "derived" | "dialog">, notice
   }
 }
 
-type SignIn = Pick<SessionController, "signInWithOAuth">;
-
 type BackupDialogProps = {
-  variant: "guest" | "account";
   open: boolean;
   onOpenChange: (open: boolean) => void;
   backup: UseBackup;
-  /** Tests inject a controller; the app uses the shared one. */
-  controller?: SignIn;
+  /** Where the focus goes as it closes. */
+  onCloseAutoFocus?: (event: Event) => void;
   /** Tests inject the restore flow; the app uses the shared one. */
   restore?: UseRestore;
 };
@@ -99,49 +110,44 @@ const entryDate = (entry: BackupEntry) => (entry.kind === "pre_restore" ? format
 const entryLabel = (entry: BackupEntry) =>
   entry.kind === "pre_restore" ? BACKUP_COPY.restore.preRestoreEntry(formatBackupTime(entry.at)) : formatBackupDate(entry.name);
 
-export function BackupDialog({ variant, open, onOpenChange, backup, controller: injected, restore: injectedRestore }: BackupDialogProps) {
-  const [startFailed, setStartFailed] = useState(false);
+export function BackupDialog({ open, onOpenChange, onCloseAutoFocus, backup, restore: injectedRestore }: BackupDialogProps) {
   const realRestore = useRestore();
   const restore = injectedRestore ?? realRestore;
   const [view, setView] = useState<View>({ name: "main" });
   const { clearNotice } = restore;
-  const account = variant === "account";
 
-  // The account dialog reads the status once when it opens; closing it stops no run.
+  // The dialog reads the status once when it opens; closing it stops no run.
   const { open: readStatus, close: stopReading } = backup;
   useEffect(() => {
-    if (!open || !account) return;
+    if (!open) return;
     readStatus();
     return stopReading;
-  }, [open, account, readStatus, stopReading]);
+  }, [open, readStatus, stopReading]);
 
-  async function signIn(provider: "github" | "google") {
-    setStartFailed(false);
-    const controller: SignIn = injected ?? getSessionController();
-    if ((await controller.signInWithOAuth(provider)) === "failed") setStartFailed(true);
+  function handleOpenChange(next: boolean) {
+    if (!next) {
+      setView({ name: "main" });
+      clearNotice();
+    }
+    onOpenChange(next);
   }
 
-  const line = account ? backupLine(backup, restore.state.notice) : null;
+  // Set aside by a restore it is not open, so it comes back on the new page with the reason.
+  useClosesWithPage(open, () => handleOpenChange(false));
+
+  const line = backupLine(backup, restore.state.notice);
   const busy = backup.dialog.busy;
 
   return (
-    <AlertDialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          setStartFailed(false);
-          setView({ name: "main" });
-          clearNotice();
-        }
-        onOpenChange(next);
-      }}
-    >
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent
         aria-busy={busy ? "true" : undefined}
-        {...(account ? { "aria-describedby": undefined } : {})}
+        aria-describedby={undefined}
         className="scratch-trash-dialog"
         data-app-role="backup-dialog"
-        data-account-variant={variant}
+        onCloseAutoFocus={onCloseAutoFocus}
+        // A held key would press its opener again, and `Restore` once a backup is chosen.
+        onKeyDown={dropKeyRepeats}
         overlayClassName="scratch-trash-dialog-overlay"
         // The restore confirmation is an alert (board `account` confirm-restore); the rest is the account
         // window (the board draws the backup inside it), as wide as the account dialog.
@@ -151,7 +157,7 @@ export function BackupDialog({ variant, open, onOpenChange, backup, controller: 
           <CloudUpload className="h-5 w-5" />
         </span>
         <div className="scratch-trash-dialog__content grid gap-4">
-          {account && line && view.name === "main" ? (
+          {view.name === "main" ? (
             <>
               <AlertDialogHeader>
                 <AlertDialogTitle>{BACKUP_BUTTON_LABEL}</AlertDialogTitle>
@@ -164,11 +170,7 @@ export function BackupDialog({ variant, open, onOpenChange, backup, controller: 
                   role="status"
                 >
                   <span className="flex items-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      className={cn("backup-lamp inline-block h-2 w-2 shrink-0 rounded-full", LAMP_TONE[line.tone])}
-                      data-app-role="backup-lamp"
-                    />
+                    <BackupLamp tone={line.tone} />
                     <span>{line.text}</span>
                   </span>
                   {line.detail ? <span className="pl-4 font-normal">{line.detail}</span> : null}
@@ -213,7 +215,7 @@ export function BackupDialog({ variant, open, onOpenChange, backup, controller: 
                 <AlertDialogCancel>{BACKUP_COPY.close}</AlertDialogCancel>
               </AlertDialogFooter>
             </>
-          ) : account ? (
+          ) : (
             <RestoreView
               backup={backup}
               view={view}
@@ -223,35 +225,6 @@ export function BackupDialog({ variant, open, onOpenChange, backup, controller: 
                 if (entry.etag !== null) restore.start(entry.name, entry.etag);
               }}
             />
-          ) : (
-            <>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{BACKUP_COPY.guest.title}</AlertDialogTitle>
-                <AlertDialogDescription asChild>
-                  <div className="grid gap-1.5">
-                    <p>{BACKUP_COPY.guest.note}</p>
-                    <p>{ACCOUNT_MODAL.guest.signInNote}</p>
-                  </div>
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <p aria-live="polite" className="scratch-trash-dialog__state min-h-5 text-sm font-medium" role="status">
-                {startFailed ? ACCOUNT_MODAL.guest.signInError : ""}
-              </p>
-              <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-                <Button type="button" variant="normal" onClick={() => void signIn("github")}>
-                  {ACCOUNT_MODAL.guest.signInGithub}
-                </Button>
-                <Button type="button" variant="normal" onClick={() => void signIn("google")}>
-                  {ACCOUNT_MODAL.guest.signInGoogle}
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground" style={{ lineHeight: 1.5 }}>
-                {ACCOUNT_MODAL.privacy}
-              </p>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{BACKUP_COPY.close}</AlertDialogCancel>
-              </AlertDialogFooter>
-            </>
           )}
         </div>
       </AlertDialogContent>

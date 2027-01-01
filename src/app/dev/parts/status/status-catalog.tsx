@@ -12,6 +12,7 @@ import { StatusIcon } from "@/components/feedback/status-icon";
 import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { DateFirstDeadlinePicker } from "@/components/shared/date-first-deadline-picker";
 import { Calendar } from "@/components/ui/calendar";
+import { Count } from "@/components/ui/count";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -86,6 +87,19 @@ export function StatusCatalog() {
           only after the display delay in the app and stands still under reduced motion.
         </p>
         <CatalogNav />
+
+        <Section title="Count">
+          <div className="flex gap-10 rounded-[10px] bg-[hsl(var(--sidebar-bg))] p-6">
+            {[7, 15, 120].map((count) => (
+              <div key={count} data-specimen={`count-${count}`}>
+                <Caption>{count}</Caption>
+                <div className="relative h-[var(--sidebar-button-size)] w-[var(--sidebar-button-size)] rounded-full bg-[hsl(var(--well-bg))]">
+                  <Count value={count} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Section>
 
         <Section title="Loader">
           <div className="flex flex-wrap items-end gap-10 rounded-[10px] bg-white p-6">

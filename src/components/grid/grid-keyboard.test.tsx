@@ -281,7 +281,7 @@ describe("the menu by key", () => {
   ])("opens with %s, the focus on its first row, and gives the focus back", async (key, init) => {
     put(items);
     render(view());
-    for (const [x, id, count] of [[0, "n1", 4], [1, "b1", 5]] as const) {
+    for (const [x, id, count] of [[0, "n1", 5], [1, "b1", 5]] as const) {
       focusCell(x, 0);
       expect(press(key, init)).toBe(false);
       await waitFor(() => expect(rows()).toHaveLength(count));

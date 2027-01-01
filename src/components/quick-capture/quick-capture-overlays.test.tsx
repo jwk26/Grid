@@ -6,7 +6,7 @@ import { useTriageStore } from "@/stores/triage-store";
 import { QuickCaptureOverlays } from "./quick-capture-overlays";
 
 const createScratchBit = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/use-inbox", () => ({ useInbox: () => ({ createScratchBit }) }));
 vi.mock("@/lib/db/connection", () => ({ getConnectionMonitor: () => ({ isOffline: () => false }) }));
 vi.mock("@/components/launcher/launcher", () => ({ Launcher: () => <div data-testid="launcher" /> }));

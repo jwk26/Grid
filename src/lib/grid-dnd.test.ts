@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getGridBreadcrumbDropId,
   getGridCellDropId,
@@ -13,7 +13,8 @@ import {
 const closestCenterMock = vi.hoisted(() => vi.fn());
 const pointerWithinMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@dnd-kit/core", () => ({
+vi.mock("@dnd-kit/core", async (original) => ({
+  ...(await original<object>()),
   closestCenter: closestCenterMock,
   pointerWithin: pointerWithinMock,
 }));
@@ -25,7 +26,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("returns node-drop targets when the pointer is inside one", () => {
-    const args = { collisionRect: null, droppableContainers: [] } as never;
+    const args = { collisionRect: null, droppableContainers: [], pointerCoordinates: { x: 300, y: 300 } } as never;
     const nodeTarget = { id: "grid-node-drop:target-node" };
     const cellTarget = { id: "grid-cell:root:1:1" };
 
@@ -36,7 +37,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("falls back to closestCenter and keeps only grid cells when pointerWithin is empty", () => {
-    const args = { collisionRect: null, droppableContainers: [] } as never;
+    const args = { collisionRect: null, droppableContainers: [], pointerCoordinates: { x: 300, y: 300 } } as never;
     const cellTarget = { id: "grid-cell:root:1:1" };
     const nodeTarget = { id: "grid-node-drop:adjacent-node" };
 
@@ -52,6 +53,7 @@ describe("gridCollisionDetection", () => {
       collisionRect: { left: 100, right: 100 + width, width, top: 0, bottom: 60, height: 60 },
       droppableContainers: [{ id: "grid-node-drop:n" }, { id }],
       droppableRects: new Map([[id, { width: 54 }]]),
+      pointerCoordinates: { x: 300, y: 300 },
     });
     pointerWithinMock.mockReturnValue([]);
     closestCenterMock.mockReturnValue([]);
@@ -63,7 +65,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("ignores pointerWithin grid cells and uses the closestCenter fallback", () => {
-    const args = { collisionRect: null, droppableContainers: [] } as never;
+    const args = { collisionRect: null, droppableContainers: [], pointerCoordinates: { x: 300, y: 300 } } as never;
     const pointerCellTarget = { id: "grid-cell:root:9:9" };
     const fallbackCellTarget = { id: "grid-cell:root:2:2" };
     const fallbackNodeTarget = { id: "grid-node-drop:adjacent-node" };
@@ -75,7 +77,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("keeps cell reposition targets in the adjacent-cell scenario", () => {
-    const args = { collisionRect: null, droppableContainers: [] } as never;
+    const args = { collisionRect: null, droppableContainers: [], pointerCoordinates: { x: 300, y: 300 } } as never;
     const adjacentNodeTarget = { id: "grid-node-drop:neighbor-node" };
     const currentCellTarget = { id: "grid-cell:root:4:3" };
 
@@ -86,7 +88,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("returns breadcrumb targets when the pointer is inside one", () => {
-    const args = { collisionRect: null, droppableContainers: [] } as never;
+    const args = { collisionRect: null, droppableContainers: [], pointerCoordinates: { x: 300, y: 300 } } as never;
     const breadcrumbTarget = { id: "grid-breadcrumb:parent-node" };
     const cellTarget = { id: "grid-cell:root:1:1" };
 
@@ -97,7 +99,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("puts the breadcrumb target first when a Node card sits under the segment", () => {
-    const args = { collisionRect: null, droppableContainers: [] } as never;
+    const args = { collisionRect: null, droppableContainers: [], pointerCoordinates: { x: 300, y: 300 } } as never;
     const nodeTarget = { id: "grid-node-drop:card-under-the-bar" };
     const breadcrumbTarget = { id: "grid-breadcrumb:parent-node" };
 
@@ -107,13 +109,94 @@ describe("gridCollisionDetection", () => {
   });
 
   it("keeps a top-left grid cell as a drop target", () => {
-    const args = { collisionRect: null, droppableContainers: [] } as never;
+    const args = { collisionRect: null, droppableContainers: [], pointerCoordinates: { x: 300, y: 300 } } as never;
     const topLeft = { id: "grid-cell:root:0:0" };
 
     pointerWithinMock.mockReturnValue([]);
     closestCenterMock.mockReturnValue([topLeft]);
 
     expect(gridCollisionDetection(args)).toEqual([topLeft]);
+  });
+});
+
+describe("a card over the Favorites", () => {
+  const at = (x: number, y: number) =>
+    ({ collisionRect: null, droppableContainers: [0, 1, 2, 3, 4].map((place) => ({ id: `grid-favorite:${place}` })), pointerCoordinates: { x, y } }) as never;
+  const place = (element: HTMLElement, left: number, top: number, width: number, height: number) =>
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue({ left, top, width, height, right: left + width, bottom: top + height } as DOMRect);
+  const found = (x: number, y: number) => gridCollisionDetection(at(x, y)).map(({ id }) => id);
+
+  beforeEach(() => {
+    vi.stubGlobal("innerHeight", 960);
+    document.body.innerHTML = `<aside data-part="sidebar"><div data-slot="sidebar-favorites">${"<button data-rail-stop data-sidebar-key='favorite'></button>".repeat(5)}<button data-sidebar-key="favorite"></button></div></aside>`;
+    place(document.querySelector("aside")!, 0, 0, 68, 900);
+    place(document.querySelector("div")!, 12, 350, 44, 250);
+    // The last one is the picture of a Favorite that goes, and no place.
+    document.querySelectorAll("button").forEach((button, i) => {
+      vi.spyOn(button, "offsetTop", "get").mockReturnValue((i % 5) * 50);
+      vi.spyOn(button, "offsetHeight", "get").mockReturnValue(44);
+    });
+  });
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
+  });
+
+  it("finds the place at the pointer's height, over the whole width of the rail", () => {
+    expect([2, 34, 67].map((x) => found(x, 471))).toEqual([["grid-favorite:2"], ["grid-favorite:2"], ["grid-favorite:2"]]);
+    expect([346, 371, 373, 642].map((y) => found(34, y)[0])).toEqual(["grid-favorite:0", "grid-favorite:0", "grid-favorite:0", "grid-favorite:4"]);
+  });
+  it("finds nothing above and below them, nor left of the window", () => {
+    expect([found(34, 344), found(34, 646), found(-3, 471)]).toEqual([[], [], []]);
+  });
+  it("has four places in a low window", () => {
+    vi.stubGlobal("innerHeight", 640);
+    expect(found(34, 604)).toEqual(["grid-favorite:3"]);
+  });
+});
+
+describe("a card over the rail or the path", () => {
+  const cell = { id: "grid-cell:root:0:3" };
+  const at = (x: number | null) =>
+    ({ collisionRect: null, droppableContainers: [], pointerCoordinates: x === null ? null : { x, y: 24 } }) as never;
+  const box = (left: number, right: number) => ({ left, right, top: 0, bottom: 900, width: right - left, height: 900 }) as DOMRect;
+
+  beforeEach(() => {
+    pointerWithinMock.mockReset().mockReturnValue([]);
+    closestCenterMock.mockReset().mockReturnValue([cell]);
+    const rail = document.createElement("aside");
+    rail.dataset.part = "sidebar";
+    vi.spyOn(rail, "getBoundingClientRect").mockReturnValue(box(0, 68));
+    document.body.append(rail);
+  });
+  afterEach(() => document.body.replaceChildren());
+
+  it.each([0, 34, 67])("finds no cell with the pointer over the rail, at x = %i", (x) => {
+    expect(gridCollisionDetection(at(x))).toEqual([]);
+  });
+  it("finds none left of the window either, where a mouse can go with the button held", () => {
+    expect(gridCollisionDetection(at(-20))).toEqual([]);
+  });
+  it("finds the nearest cell beside the rail, and always by key", () => {
+    expect(gridCollisionDetection(at(69))).toEqual([cell]);
+    expect(gridCollisionDetection(at(null))).toEqual([cell]);
+  });
+
+  it("takes a segment of a long path only where it shows, else what lies under it", () => {
+    const path = document.createElement("nav");
+    // jsdom reads no stylesheet.
+    path.style.overflowX = "auto";
+    const button = document.createElement("button");
+    path.append(button);
+    document.body.append(path);
+    vi.spyOn(path, "getBoundingClientRect").mockReturnValue(box(80, 900));
+    const segment = { id: "grid-breadcrumb:n1", data: { droppableContainer: { node: { current: button } } } };
+    const project = { id: "grid-node-drop:n2" };
+    pointerWithinMock.mockReturnValue([segment, project]);
+    expect(gridCollisionDetection(at(850))).toEqual([segment, project]);
+    expect(gridCollisionDetection(at(950))).toEqual([project]);
+    pointerWithinMock.mockReturnValue([segment]);
+    expect(gridCollisionDetection(at(950))).toEqual([cell]);
   });
 });
 
@@ -130,7 +213,7 @@ describe("triage dnd helpers", () => {
   it("keeps the remove-from-staging target in pointer collision results", () => {
     const args = { collisionRect: null, droppableContainers: [] } as never;
     const removeTarget = { id: "triage-remove-drop" };
-    const unrelatedTarget = { id: "grid-delete-drop" };
+    const unrelatedTarget = { id: "unrelated" };
 
     pointerWithinMock.mockReturnValue([unrelatedTarget, removeTarget]);
 

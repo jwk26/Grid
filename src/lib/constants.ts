@@ -23,10 +23,6 @@ export const TRASH_RETENTION_DAYS = 30;
 // What went to Trash this shortly before its project comes back with the project (SCHEMA Hook 5).
 export const RESTORE_WINDOW_MS = 5000;
 
-// Inbox badge thresholds
-export const INBOX_BADGE_WARM_THRESHOLD = 8;
-export const INBOX_BADGE_HIGH_THRESHOLD = 15;
-
 // Display delay (feedback F02): a pending or reconciling presentation shows only
 // after this long. It postpones presentation and never decides success.
 export const DISPLAY_DELAY_MS = 300;

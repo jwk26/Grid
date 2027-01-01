@@ -36,6 +36,7 @@ import {
   getTriageRemoveDropId,
   isGridDropData,
   isTriageDropData,
+  type GridDropData,
   type TriageDropData,
 } from "@/lib/grid-dnd";
 import { getSessionController } from "@/lib/auth/session";
@@ -43,6 +44,7 @@ import { findNearestEmptyCell } from "@/lib/utils/bfs";
 import { isDeadlineAfter } from "@/lib/utils/deadline";
 import { agree, isLaterThanParent, mustAsk } from "@/lib/utils/deadline-question";
 import { dropAnswer, type DropCard, type DropPlace, type DropRefusal } from "@/lib/utils/drop-answer";
+import { useCardLandingStore } from "@/stores/card-landing-store";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit, Node } from "@/types";
 import type { CandidateCommandOutcome } from "@/hooks/use-staged-candidates";
@@ -55,8 +57,6 @@ export type DragActiveItem = {
   type: "node" | "bit" | "chunk";
   parentId?: string;
   title: string;
-  /** A built-in Node (Inbox, Archive): it never goes to Trash, so the sidebar shows no target for it. */
-  builtIn?: boolean;
 } | null;
 
 export type TriageDragKind =
@@ -1035,7 +1035,7 @@ export function useTriageDnd(
 export function useDnd(): {
   sensors: ReturnType<typeof useSensors>;
   handleDragStart: (event: DragStartEvent) => void;
-  handleDragEnd: (event: DragEndEvent) => Promise<{ id: string; type: "node" | "bit" } | undefined>;
+  handleDragEnd: (event: DragEndEvent) => Promise<void>;
   handleDragCancel: () => void;
   handleDragOver: (event: DragOverEvent) => void;
   handleConflictUpdateParent: () => Promise<void>;
@@ -1088,7 +1088,6 @@ export function useDnd(): {
       type: current.type,
       parentId: current.parentId,
       title: current.title ?? "",
-      builtIn: current.builtIn === true,
     });
   };
 
@@ -1096,6 +1095,33 @@ export function useDnd(): {
   function tellRefusal(reason: DropRefusal, title: string, into: DropPlace) {
     const { language } = useLocaleStore.getState();
     showToastIn(language, moveToastRows(language)[reason], title, into.title);
+  }
+
+  /** What the drop of a card does on a Grid, judged as it is let go. */
+  async function dropCard(dragItem: NonNullable<DragActiveItem>, dropData: GridDropData) {
+    const dataStore = await getDataStore();
+    if (dragItem.type === "chunk") return;
+    const card: DropCard = { id: dragItem.id, type: dragItem.type };
+    const answer = dropAnswer(card, dropData, await readDropFacts(dataStore));
+    switch (answer.kind) {
+      case "move":
+        if (card.type === "node") await dataStore.updateNode(card.id, answer.cell);
+        else await dataStore.updateBit(card.id, answer.cell);
+        return;
+      case "into":
+        setPendingMove({ card, title: dragItem.title, into: answer.into });
+        return;
+      case "refused":
+        tellRefusal(answer.reason, dragItem.title, answer.into);
+        return;
+      case "favorite":
+        await dataStore.setFavorite(card.id, answer.place);
+        return;
+      case "origin":
+      case "taken":
+      case "none":
+        return;
+    }
   }
 
   // A refused write was reported by the store; this handler has nothing more to show.
@@ -1115,31 +1141,20 @@ export function useDnd(): {
       return;
     }
 
+    if (isGridDropData(dropData) && dropData.kind === "grid-favorite-drop" && dragItem.type === "node") {
+      const landing = { id: dragItem.id, place: dropData.place };
+      useCardLandingStore.setState({ landing });
+      try {
+        await dropCard(dragItem, dropData);
+      } finally {
+        if (useCardLandingStore.getState().landing === landing) useCardLandingStore.setState({ landing: null });
+      }
+      return;
+    }
+
     const dataStore = await getDataStore();
 
-    if (isGridDropData(dropData)) {
-      if (dragItem.type === "chunk") return;
-      const card: DropCard = { id: dragItem.id, type: dragItem.type };
-      const answer = dropAnswer(card, dropData, await readDropFacts(dataStore));
-      switch (answer.kind) {
-        case "trash":
-          return card;
-        case "move":
-          if (card.type === "node") await dataStore.updateNode(card.id, answer.cell);
-          else await dataStore.updateBit(card.id, answer.cell);
-          return;
-        case "into":
-          setPendingMove({ card, title: dragItem.title, into: answer.into });
-          return;
-        case "refused":
-          tellRefusal(answer.reason, dragItem.title, answer.into);
-          return;
-        case "origin":
-        case "taken":
-        case "none":
-          return;
-      }
-    }
+    if (isGridDropData(dropData)) return dropCard(dragItem, dropData);
 
     if (!isCalendarDropData(dropData)) {
       return;
