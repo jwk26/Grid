@@ -27,16 +27,16 @@ Unattended run (user, 2027-01-01): Task 327, then 335
 |---|---|---|---|
 | 335 | SCHEMA Hook 5: a Bit that an old tab archived alone meanwhile gets its project's time when the Undo sends the project back to the Archive (the part of the proposal that the review asked to name) | Task 335, Work plan, `[proposal]` (2) | leave out the condition in `undo_restore()` and the sentence |
 | 335 | A task sent to Trash meanwhile could be deleted with its project before its own 30 days were over (MI-1) | Task 335, Log, Question to the user | settled by the user on 2027-01-01: (a), the cleanup leaves the project until then |
-| 335 | The fixes of the stage review, without a review of their own yet: a task archived alone in a project that only changes its level is left as it is; more words in SCHEMA Hook 5 and Locks | Task 335, Log, Review (stages 1 and 2) | revert the last `fix(db)` commit |
+| 335 | The fixes of the stage review (the Finish review found them right): a task archived alone in a project that only changes its level is left as it is; more words in SCHEMA Hook 5 and Locks | Task 335, Log, Review (stages 1 and 2) | revert `d2490bb2` |
 
 Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `pnpm test` 5801 passed (297 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1713 passed (59 files; under the hold file, let go after it).
 
 ## Task 335 — The Undo of a restore, with the dates that were
 
 ### Current state
-- Status: In Progress
-- Next: the full gate and the Finish review, then the Checkpoint
-- Open: MI-1 (built, waits for the user)
+- Status: Implemented, awaiting acceptance
+- Next: Task 335 acceptance
+- Open: MI-1 (fixed, waits for the user to close it)
 
 ### Log
 - Work plan:
@@ -69,3 +69,14 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Decision: the `[proposal]` on SCHEMA Hook 5 (`f2d288b2`): a task that an old tab archived alone gets its project's date when the Undo sends the project back to the Archive (user, 2027-01-01).
 - Settled here and told to the user: only a task directly in the project makes it wait. A project above goes by its own date and lets the one that waits out to a row of its own, as the cleanup does for a project whose own days are not over (Hook 6, user, 2026-12-26).
 - MI-1 built. Its cases failed first; six more defects put in are each caught. The made-up trees run in four accounts side by side now, 25 seconds instead of 80; two other seeds agreed. The cleanup of a full account takes as long as before (0.2 seconds).
+- Review (`expert`, Finish): no Fix now; four low notes, all taken: the "Undo" of this night's fixes names its commit; the races of the waiting cleanup (an Undo, a permanent delete and a restore of the task); the case of a project above is made by the real functions alone; one more row in the `days` test data of Task 339, so that Phase 74 shows a project that waits. By its own 92 trees the days left name the day on which the cleanup deletes an item, to the millisecond, and no project stays for ever. These test changes had no review of their own.
+
+### Checkpoint
+- Changed: migration `20261059000000_undo_restore.sql` (`undo_restore()`; `result.undo` of the three restores; the cleanup that waits for a task; `trash_scratch()` with a shared statement); the store (`undoRestore()`, `RestoreResult`), the state switch, the generated types; SCHEMA Hooks 5 and 6, Locks and Key Queries, SPEC Trash screen, the plan's Tasks 335, 339 and 350; two new database suites, the made-up trees.
+- Verified: `git diff --check`, `pnpm test` 5,815, `pnpm test:db` 1,836 after a reset, lint 0 errors (3 warnings, as before), typecheck, build, `check:edge`; after the last test changes the two suites they are in, lint and typecheck again. 77 defects put in one at a time: 74 caught, three that change no result. The deployed calls through REST; the acceptance's three examples on the real store.
+- Please check: nothing on screen. To decide: acceptance, and with it that MI-1 is closed.
+- Decided without asking: only a task directly in a project makes it wait, and a project above lets it out — undo: the condition in `internal.waits_for_task()`; the made-up trees run in four accounts side by side — undo: none needed; the row in `days` of Task 339 — undo: that half sentence.
+- Unresolved, both low and left: "A value from an earlier restore still works after a second one"; "A hand-made value can hide the user's own project". For Phase 74 the reviewer adds: "check that an older toast goes when the item is trashed again".
+- Not checked: times on production ("I have none for production"); one state "stays undecidable: a project without an entry, unarchived and archived again meanwhile, that holds an older archived entry".
+- Lesson: an Undo that gives an old date back broke a rule elsewhere that leaned on "a project is never older in Trash than what is in it" → when a change lets a date go backwards, search for every reader of that date (here the cleanup) before the code. A list helper in `= any (…)` was worked out for every row again (LEARNINGS, Phase 71).
+- Review: 1 a task in Trash deleted before its 30 days (medium, fix now) → fixed (`f12c2d8f`), by the user's decision; 2 a task's date beside a project that only changes its level (low, note) → fixed (`d2490bb2`); 3 an earlier value, 4 a hand-made value (low, note) → open, left; 5 words of SCHEMA, 6 a comment (low, note) → fixed (`d2490bb2`).

@@ -126,6 +126,44 @@ describe("against the lifecycle calls on the same tree", () => {
   }, 60_000);
 });
 
+// MI-1: the cleanup leaves a project until a task in it has had its own 30 days. 이사 is restored, its task sent to Trash.
+describe("the cleanup that waits for a task", () => {
+  const withTask = async (w: World) => {
+    const value = await fromTrash(w);
+    await settled(w.u, run("soft_delete_bit", w.i.quote));
+    return value;
+  };
+
+  it("an Undo that commits while the cleanup waits: 이사 stays for its task, without the 집안일 that goes", async () => {
+    await both("waits-undo", withTask, () => run("cleanup_expired_trash"), "cleanup_expired_trash", async ({ undoFirst, w, value }, e) => {
+      applied([e.undo, e.other]);
+      expect(await w.row("dishes")).toBeUndefined();
+      if (undoFirst) expect(await w.row("home")).toBeUndefined();
+      expect(await w.row("move")).toMatchObject({ deleted_at: at(value), parent_id: undoFirst ? null : w.i.home });
+      expect(Number((await w.row("quote")).deleted_at)).toBeGreaterThan(Number(at(value)));
+    });
+  }, 60_000);
+
+  it.each([true, false])("a permanent delete of that task and the cleanup, the delete first: %s", async (deleteFirst) => {
+    await inWorld(`urr-waits-hard-${deleteFirst}`, {}, async (w) => {
+      await settled(w.u, undo(await withTask(w)));
+      const [del, clean] = [run("hard_delete_bit", w.i.quote), run("cleanup_expired_trash")];
+      applied(deleteFirst ? await race(w.u, del, clean, "cleanup_expired_trash") : await race(w.u, clean, del, "hard_delete_bit"));
+      expect(await w.row("quote")).toBeUndefined();
+      if (deleteFirst) expect(await w.row("move")).toBeUndefined();
+      else expect((await w.row("move")).deleted_at).not.toBeNull();
+    });
+  }, 60_000);
+
+  it("a restore of that task while the cleanup waits for it: both are live", async () => {
+    await inWorld("urr-waits-restore", {}, async (w) => {
+      await settled(w.u, undo(await withTask(w)));
+      applied(await race(w.u, run("restore_bit", w.i.quote), run("cleanup_expired_trash"), "cleanup_expired_trash"));
+      for (const n of ["move", "quote"] as const) expect(await w.row(n), n).toMatchObject({ deleted_at: null });
+    });
+  }, 60_000);
+});
+
 describe("back under the former project, against what happens to that one", () => {
   // 이사 was archived 35 days ago, 집안일 is in Trash or live: its restore took 이사 to Home, or 집안일 was restored since.
   const onHome = (trashed: boolean) => async (w: World) => {

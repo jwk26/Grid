@@ -743,20 +743,20 @@ describe("a task sent to Trash meanwhile keeps its own 30 days", () => {
     await inScene(LEVEL2, async (s) => {
       await s.go("soft_delete_node", "top");
       await s.wait(28 * DAY);
-      await s.go("restore_bit", "dishes");
       const value = await back(s, "restore_bit", "quote");
-      await s.go("soft_delete_bit", "dishes");
-      expect(value.nodes.map((n) => n.id)).toEqual([s.i.move]);
+      const memo = await s.owner(() => addBit(s.db, user.id, { title: "memo", parentId: s.i.home, x: 9, y: 5, mtime: 1 }));
+      expect((await call(s.db, "soft_delete_bit", [memo])).status).toBe("applied");
       await undone(s, value);
-      // 집안일 and 살림 came back with 그릇, whose restore is not undone: they go to Trash by their former time here.
-      await s.owner(() => sql(s.db, "update app.nodes set deleted_at = (select deleted_at from app.nodes where id = $1) where id = any ($2)", [s.i.move, [s.i.top, s.i.home]]));
+      for (const n of ["top", "home", "move", "quote"] as const) expect((await s.row(n)).deleted_at, n).toBe(value.bits[0].deleted_at);
       await s.wait(3 * DAY);
-      const e = await s.go("cleanup_expired_trash");
-      expect(gone(e)).toEqual(ids(s, "top", "move", "quote"));
-      expect(await s.row("home")).toMatchObject({ parent_id: null, level: 0, x: 0, y: 0 });
-      expect((await s.row("home")).deleted_at).not.toBeNull();
-      expect((await s.go("restore_bit", "dishes")).status).toBe("applied");
+      expect(gone(await s.go("cleanup_expired_trash"))).toEqual(ids(s, "top", "move", "quote", "dishes"));
+      expect(await s.row("home")).toMatchObject({ parent_id: null, level: 0, x: 0, y: 0, deleted_at: value.bits[0].deleted_at! - 3 * DAY });
+      await s.db.query("savepoint kept");
+      expect((await call(s.db, "restore_bit", [memo])).status).toBe("applied");
       expect(await s.row("home")).toMatchObject({ ...LIVE, parent_id: null });
+      await s.db.query("rollback to savepoint kept");
+      await s.wait(28 * DAY);
+      expect(gone(await s.go("cleanup_expired_trash"))).toEqual([s.i.home, memo].sort());
     });
   });
 
