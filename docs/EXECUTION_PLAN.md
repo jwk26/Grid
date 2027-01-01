@@ -2420,8 +2420,8 @@ acceptance on today's screens. The `expert` review of the SQL and of what it del
 ### Task 338: [ ] The store knows what became of a restore or a delete whose answer was lost
 
 **Files and actions:**
-- `src/lib/db/supabase-store.ts` and tests: a verdict after an unknown outcome (SPEC Write feel) for `unarchiveNode()` (neither in the Archive nor in Trash), `hardDeleteNode()` and `hardDeleteBit()` (the row is gone) and `emptyTrash()` (nothing is left of what was in Trash at the press; one that left Trash otherwise counts as gone).
-- `emptyTrash()` reads the account again after every answer, before it resolves, so that a tab that emptied an empty Trash drops what it still lists (Phase 69 mi-2). A read that fails changes nothing of the answer.
+- `src/lib/db/supabase-store.ts` and tests: a verdict after an unknown outcome (SPEC Write feel) for `unarchiveNode()` and `unarchiveBit()` (neither in the Archive nor in Trash), `hardDeleteNode()` and `hardDeleteBit()` (the row is gone) and `emptyTrash()` (nothing is left of what was in Trash at the press; one that left Trash otherwise counts as gone).
+- `emptyTrash()` reads the account again after every applied answer, whatever it deleted, before it resolves, so that a tab that emptied an empty Trash drops what it still lists (Phase 69 mi-2). A read that fails changes nothing of the answer.
 - `src/lib/dev/state-switch.ts`: the unknown outcomes, kept and not kept, for these calls.
 - `supabase/tests/supabase-store.db.test.ts` and `supabase-store-commands.db.test.ts`: the calls of `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and its recovery read go through the RPC and no longer through the store's methods, so that Phase 73 can remove those methods without touching `supabase/`.
 - Today's screens stay: they say what they say, only later, once the read has settled. Their right words come with Phases 73 and 74 (Phase 68 MI-5).
@@ -2800,6 +2800,7 @@ change of the clock; the search over kinds and depths, spaces, several matches, 
 - `src/lib/feedback/toast.tsx`, `use-move-to-trash.ts`, `use-restore.ts`, `use-move-to-archive.ts` and tests: a toast with an action knows the items it is about, and closes when they are deleted for good, here or in another tab (Phase 69 mi-1 (b)).
 - `trash-group.tsx`, `trash-list.tsx` and tests: today's screen calls this owner and `use-restore.ts`, so that its words are right until Task 352 replaces it.
 - `src/lib/copy/trash.ts`, `feedback.ts`, `ko-copy.tsv`, `copy-table.test.ts`: 휴지통-14, 57, 58, 123; the older English rows go.
+- `src/lib/db/supabase-store.ts` and tests: `cleanupExpiredTrash()` in a tab that still lists what another tab's cleanup deleted reads the account again, as `emptyTrash()` does (Phase 72 mi-4).
 
 **Dependencies:** this phase's lifecycle gate.
 

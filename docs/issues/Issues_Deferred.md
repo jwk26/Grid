@@ -90,6 +90,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_72.md` | mi-1 | Database tests | The made-up rows of `restores`, `pull-deadlines` and `chunk-place` draw from a row of chance that falls into one cycle of 10,466 values, so more rows or other seeds add little; no known defect is hidden. | When one of these suites next grows: the generator of `archive-stays.db.test.ts` (`chance()`). |
 | `Issues_Phase_72.md` | mi-2 | Archive toast | After the Undo of an archive: a way to Home after a lost answer, and an answer that wrote nothing, are not told by the store. Which name the toast has is settled (SPEC, Archiving a project). | Phase 73 Task 342, whose text has both. |
 | `Issues_Phase_72.md` | mi-3 | Archive cleanup | A task archived by itself within 5 seconds of its project, with the project above archived within 5 seconds after that, stays archived in a live project when the topmost is restored. Needs old data or an old tab. | The close of Phase 72: `bits_near_their_node` of `lone-archives-count.sql` is 0 → closed; more than 0 stops the close and asks. |
+| `Issues_Phase_72.md` | mi-4 | Trash / two tabs | The hourly Trash cleanup in a second tab names no ids for what another tab deleted, so expired items stay listed until the next read (by reading; low, older; as Phase 69 mi-2). | Phase 74 Task 351 (user, 2027-01-01). |
 
 ## Resolved Historical Deferrals
 

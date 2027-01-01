@@ -195,3 +195,30 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Not checked: the restored file of `restore-account` has no idea in Trash and no task under a project in Trash, which `lone-archives` covers on the same function; production, "its rows, its role rights, or how `db push` behaves there"; times of `update_bit()` and of the run over all accounts.
 - Lesson: a rule "X happens only through A or B" was read off the functions that set the time, and a move that keeps it was missed → when rows are deleted by a mark, look for everything that moves a marked row too.
 - Review: 1 a move leaves a task archived on its own (MI-2, medium, fix now) → fixed (`176f398e`); 2 tasks moved before 2026-12-23 are not seen (MI-3, medium, fix now) → fixed (`176f398e`) by the user's decision; 3 a restore deletes without asking (low to medium, note) → accepted limit (user); 4 accounts affected (low, note) → the close asks with two or more backup targets (user); 5 mi-3 (low, note) → deferred; 6 three sentences (low, note) → fixed with this commit.
+
+## Task 338 — The store knows what became of a restore or a delete whose answer was lost
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the store's verdicts with their unit tests
+- Open: none (mi-4 deferred)
+
+### Log
+- Work plan:
+  - **Stage 1, the store** (`User looks at or decides: none`), tests first, seen failing. No database.
+    - `supabase-store.ts`, a verdict through `send()`'s `isKept`, as the other restores have: `unarchiveNode()` and `unarchiveBit()` when the item is neither archived nor in Trash (one helper with `undoArchiveNode()`); `hardDeleteNode()` and `hardDeleteBit()` when the row is gone; `emptyTrash()` when no row that this tab listed in Trash at the press (taken when the method is called) is still there with the same `deletedAt`. `unarchiveBit()` is not in the plan's list, but today's Archive has a Restore on each task of an archived project, and SPEC says "every restore"; it goes with the method in Phase 73.
+    - `emptyTrash()` reads the account again after every `applied` answer, whatever it deleted, before it resolves. A failed read leaves the answer as it is; an account left during the read is told to nobody. No read after a refusal (only an account that is gone or being deleted, whose own screen takes over) or after an error (the list stays as it was). The plan's "after every answer" is corrected to this.
+    - Comments: `datastore.ts`, `write-errors.ts`, "exactly one request" and the list of verdicts in `supabase-store.ts`.
+    - `state-switch.ts` offers both unknown outcomes for these calls already, so no code; a test drives them through the real store.
+  - **Stage 2, the database suites** (`User looks at or decides: none`), under the hold file.
+    - `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and `classify_archive_scratch_recovery()` through `snapshot.command()` and `callWrite()`, arguments written out. Each asserts the envelope's status, since a refusal resolves there, and the archive pair also `archivedAt`.
+    - Empty Trash is two requests now (`empty_trash`, `get_snapshot`). New: another tab empties first, then this one, whose list is empty afterwards.
+    - The typecheck trial of the plan: errors only in `src/` callers, none in `supabase/`. Not committed.
+  - **Verification.** Unit tests of each call: answered, refused, kept, not kept, unsettled (the read failed; it answered while the request was open), offline, the account left before the answer and during the read; one request each. Empty Trash also: something trashed after the press; restored elsewhere, also trashed again; an item left; the read after the answer held back, failed, left. Mutations, each caught: every verdict, each half of the unarchive rule, the ids of the press, the `deletedAt`, the read, its await, its guard. The full gate. In the isolated browser: two tabs on Trash, the second still listing the items at the press (a focused tab reads by itself, so this is recorded), then empty after `empty_trash` and `get_snapshot`; one lost answer, kept, on today's Trash and one on a project in today's Archive.
+  - **Today's screens:** no change of words. "Trash emptied." comes once the read has ended; after a lost answer the failure sentence comes after the read, also when it was done (Phase 68 MI-5, until Phases 73 and 74). Past the time limit the row is busy for up to about 30 seconds, not 15.
+  - **Accepted limits:** an item that another tab trashed and this tab never listed is not asked about; after a gateway error the server may commit after the read (older, every verdict).
+  - **Documents:** SPEC already says this. Phase 69 mi-2 in `Issues_Deferred.md` closes with acceptance.
+  - Learnings: Testing (Vitest).
+- mi-4 [Deferred]: the hourly Trash cleanup in a second tab names no ids for what another tab deleted, so expired items stay listed until the next read (low, older, by reading) — cause: as Phase 69 mi-2 — fix: Phase 74 Task 351 (user, 2027-01-01).
+- Review of the work plan (`expert`): approve with two corrections, both applied: the moved database calls must assert their status, and `unarchiveBit()` gets a verdict too. Six notes: five applied, the sixth is mi-4.
+- Decision: go-ahead on the work plan, with its two corrections of the plan; mi-4 is deferred to Phase 74 (user, 2027-01-01).
