@@ -174,12 +174,13 @@ export const classifyRecoveryCall = (c: PendingOperationRecovery) =>
 const trashArgs = (c: TrashScratchCommand): Args<"trash_scratch"> => ({
   p_scratch_id: c.scratchBitId,
   p_expected_version: c.expectedVersion,
-  p_candidates: c.candidates.map((item) => ({
+  // Null, never left out: the function has no default.
+  p_candidates: c.candidates?.map((item) => ({
     candidate_id: item.candidateId,
     candidate_expected_version: item.candidateExpectedVersion,
     source_breakdown_id: item.sourceBreakdownId,
     source_expected_version: item.sourceExpectedVersion,
-  })),
+  })) ?? null,
 });
 export const trashScratchCall = (c: TrashScratchCommand) => call("trash_scratch", trashArgs(c));
 export const reconcileTrashScratchCall = (c: TrashScratchCommand) => call("reconcile_trash_scratch", trashArgs(c));

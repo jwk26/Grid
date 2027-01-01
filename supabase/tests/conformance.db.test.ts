@@ -174,7 +174,7 @@ describe("conformance: Trash Scratch", () => {
     });
   });
 
-  it("a candidate staged after the confirmation makes Trash conflict and removes nothing", async () => {
+  it("a candidate staged after the confirmation makes a Trash that sends a set conflict, and one without a set takes it along", async () => {
     await withActor(A(), async (db, owner) => {
       const t = await setup(db, owner);
       const cand = randomUUID();
@@ -188,6 +188,8 @@ describe("conformance: Trash Scratch", () => {
       expect(await call(db, "reconcile_trash_scratch", [t.scratch, 5, JSON.stringify(set)])).toMatchObject({ status: "conflict" });
       expect(await snap(db)).toEqual(before);
       expect(await row(db, "staged_candidates", cand)).toBeDefined();
+      expect(await call(db, "trash_scratch", [t.scratch, 5, null])).toMatchObject({ status: "applied" });
+      expect((await db.query("select count(*)::int as n from app.staged_candidates where scratch_bit_id = $1", [t.scratch])).rows).toEqual([{ n: 2 }]);
     });
   });
 });

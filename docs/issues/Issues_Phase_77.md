@@ -89,7 +89,7 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: the tests, then the migration
+- Next: Finish: the full gate and the Finish review
 - Open: none (mi-1 of Task 381 names this task)
 
 ### Log
@@ -118,3 +118,8 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
   - Learnings: Testing (Vitest), Supabase / Postgres.
 - Review (`expert`, work plan): the design holds and nothing is for the user to decide; three Fix now (`reconcile_unstage_candidate()` would say `not_applied` in Trash; `stage-commands` says the opposite; refusals that pass without the check) and eight low notes, all taken into the plan above. An old call that waits during the push meets no `internal.drop_candidates()` and is rolled back, which is better than candidates deleted without a word.
 - Decision: go-ahead on the work plan, by the night order (user, 2027-01-02).
+- Built. 17 of the 19 cases of the new suite failed on the old functions (the two others: an Unstage that ran before the trash, and the text of the one-time step), and 15 in eight older suites failed on the new ones, each for the old rule; those are turned round. 30 defects put into the SQL one at a time and one in the store's read are caught, each command behind `internal.inbox_scratch()` by name; three got away at first (an idea in Trash and archived at once, twice; a done idea in the reconcile of Unstage) and have a test now.
+- On a database of the old schema (`20261063000000`) the old function trashed two ideas, one of them restored, and one was complete: after `supabase migration up` every row is equal but for the complete one, open with one `version` more. The idea emptied by the old function comes back with its rows, which can be staged again.
+- `pnpm typecheck` without the eleven `reconcile*` methods of `DataStore`: errors in `src/` alone.
+- Browser (isolated, a seeded test account, 1920×960): 주말 여행 아이디어 with six rows, four staged, to Trash on today's Ideas page with its set, and back in today's Trash: two projects and two tasks in their wells, in their order, nothing but the idea's version changed. Meanwhile its words stand on no other page (Home, the search, the Calendar; the Trash page shows its title), the number of ideas goes from 9 to 8, and a second window with the idea open empties its wells. No console error.
+- Review (`expert`, the stage): no Fix now, four low notes; on screen too, in its own browser. Fixed: a Change staged type without an answer was `not_applied` under an idea in Trash, which the server would refuse (`change-staged-type-verdict.ts` looks at the idea now; no screen sends the command yet), and a sentence of SCHEMA that said too much. Left, for the Checkpoint: "1 new" on wells that come back while a removal notice is paused; old tabs between the push and the merge.

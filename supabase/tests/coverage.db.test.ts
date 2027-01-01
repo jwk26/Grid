@@ -84,7 +84,7 @@ describe("registered function cases", () => {
       "purge(uuid,uuid[],uuid[],bigint,bigint)", "purge_closure(uuid,uuid[],bigint)", "trash_ids(uuid,uuid)",
       "lock_restore(uuid,uuid,boolean,uuid,boolean)", "restore_rejection(jsonb)", "pick_node_cell(uuid,uuid,jsonb,integer,integer)", "restore_one_bit(uuid,uuid,boolean,jsonb)",
       "restore_tree(uuid,uuid,boolean,jsonb,bigint,uuid,bigint)", "top_in_state(uuid,uuid,boolean,boolean)",
-      "drop_candidates(uuid,uuid)", "lock_undo(uuid,uuid[],uuid,uuid)", "undo_entries(jsonb)", "undo_nodes(uuid,uuid[],uuid[])", "valid_undo(jsonb,bigint)",
+      "lock_undo(uuid,uuid[],uuid,uuid)", "undo_entries(jsonb)", "undo_nodes(uuid,uuid[],uuid[])", "valid_undo(jsonb,bigint)",
       "purge_nodes(uuid,uuid[],uuid[])", "trash_node_roots(uuid,bigint)", "waits_for_task(uuid,uuid,bigint)", "settle_lone_archives(uuid)",
       "inbox_scratch(uuid,app.bits)", "active_inbox_scratch(uuid,app.bits)", "finished_scratches(uuid,uuid)", "settle_scratch(uuid,integer,boolean)",
       "settle_bit(uuid,app.bits,bigint,text,boolean,bigint,boolean)",

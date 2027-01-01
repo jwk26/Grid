@@ -55,7 +55,7 @@ async function setup(db: Client, owner: Owner, u = user, staged = true) {
 }
 
 describe("trash_scratch", () => {
-  it("applies atomically: Scratch trashed, candidates deleted, sources unstaged, Inbox touched", async () => {
+  it("applies atomically: the Scratch trashed with its mtime kept, the Inbox Node touched, no row and no candidate written", async () => {
     await withActor(A(), async (db, owner) => {
       const t = await setup(db, owner);
       const before = await snap(db);
@@ -65,13 +65,11 @@ describe("trash_scratch", () => {
       const scratch = await stored(db, "bits", t.scratch);
       expect(scratch).toMatchObject({ version: 5, archived_at: null });
       expect(Number(scratch.deleted_at)).toBeGreaterThanOrEqual(t0 - 5000);
-      expect(scratch.mtime).toBe(scratch.deleted_at);
+      expect(scratch.mtime).toBe(7);
       const after = await snap(db);
-      expect(after.c).toBeNull();
-      expect(after.s).toEqual([{ ...before.s[0], version: 3 }]);
+      expect([after.s, after.c]).toEqual([before.s, before.c]);
       expect(await stored(db, "nodes", t.inbox)).toMatchObject({ mtime: scratch.deleted_at, version: 3 });
-      expect(envelope.changes.staged_candidates).toEqual({ upserted: [], deleted: [t.cand] });
-      expect(envelope.changes.scratch_breakdowns?.upserted).toHaveLength(1);
+      expect(Object.keys(envelope.changes).sort()).toEqual(["bits", "nodes"]);
       expect(envelope.changes.bits?.upserted).toHaveLength(1);
       expect(envelope.changes.nodes?.upserted).toHaveLength(1);
     });
@@ -197,21 +195,18 @@ describe("trash_scratch", () => {
         await db.query("rollback to savepoint s");
         expect(await reconcile(db, t.scratch, 4, items)).toMatchObject({ status: "conflict" });
       }
-      await db.query("savepoint s");
-      expect(await expectDbError(() => call(db, "trash_scratch", [t.scratch, 4, null]))).toBe("22023");
-      await db.query("rollback to savepoint s");
-      expect(await call(db, "reconcile_trash_scratch", [t.scratch, 4, null])).toMatchObject({ status: "conflict" });
       expect(await stored(db, "bits", t.scratch)).toMatchObject({ version: 4, deleted_at: null });
     });
   });
 
-  it("classifies a null set as conflict for a Scratch with no candidates, active and trashed", async () => {
+  it("does not compare a null set, in the command and the reconcile; a null version is a conflict for the reconcile", async () => {
     await withActor(A(), async (db, owner) => {
-      const t = await setup(db, owner, user, false);
-      expect(await call(db, "reconcile_trash_scratch", [t.scratch, 4, null])).toMatchObject({ status: "conflict" });
+      const t = await setup(db, owner);
+      expect(await call(db, "reconcile_trash_scratch", [t.scratch, 4, null])).toMatchObject({ status: "not_applied" });
       expect(await call(db, "reconcile_trash_scratch", [t.scratch, null, JSON.stringify([])])).toMatchObject({ status: "conflict" });
-      expect(await trash(db, t.scratch, 4, [])).toMatchObject({ status: "applied" });
-      expect(await call(db, "reconcile_trash_scratch", [t.scratch, 4, null])).toMatchObject({ status: "conflict" });
+      expect(await trash(db, t.scratch, 4, [])).toMatchObject({ status: "conflict" });
+      expect(await call(db, "trash_scratch", [t.scratch, 4, null])).toMatchObject({ status: "applied" });
+      expect(await call(db, "reconcile_trash_scratch", [t.scratch, 4, null])).toMatchObject({ status: "already_applied" });
       expect(await reconcile(db, t.scratch, 4, [])).toMatchObject({ status: "already_applied" });
     });
   });
@@ -230,14 +225,14 @@ describe("trash_scratch", () => {
       expect(await call(db, "restore_bit", [t.scratch])).toMatchObject({ status: "applied" });
       const restored = await snap(db);
       expect(await stored(db, "bits", t.scratch)).toMatchObject({ deleted_at: null, version: 6, x: 0, y: 0 });
-      expect(restored.c).toBeNull();
+      expect(restored.c).toHaveLength(1);
       expect(await reconcile(db, t.scratch, 4, t.items)).toMatchObject({ status: "conflict" });
       expect(await trash(db, t.scratch, 4, t.items)).toMatchObject({ status: "conflict" });
       expect(await snap(db)).toEqual(restored);
     });
   });
 
-  it("a Trash restore with another active Scratch returns the 0,0 sentinel with active rows and no candidate", async () => {
+  it("a Trash restore with another active Scratch returns the 0,0 sentinel with its active rows and its candidate", async () => {
     await withActor(A(), async (db, owner) => {
       const t = await setup(db, owner);
       await owner(() => addBit(db, user.id, { parentId: t.inbox, title: "Other", x: 0, y: 0 }));
@@ -245,16 +240,14 @@ describe("trash_scratch", () => {
       await call(db, "restore_bit", [t.scratch]);
       expect(await stored(db, "bits", t.scratch)).toMatchObject({ x: 0, y: 0, deleted_at: null });
       const rows = (await db.query("select consumed_at, version from app.scratch_breakdowns where scratch_bit_id = $1", [t.scratch])).rows;
-      expect(rows).toEqual([{ consumed_at: null, version: 3 }]);
-      expect((await snap(db)).c).toBeNull();
+      expect(rows).toEqual([{ consumed_at: null, version: 2 }]);
+      expect((await snap(db)).c).toMatchObject([{ id: t.cand, version: 2 }]);
     });
   });
 });
 
 describe("atomicity (Trash Scratch)", () => {
   it.each([
-    ["the candidate delete", "after delete", "staged_candidates"],
-    ["the source write", "after update", "scratch_breakdowns"],
     ["the Scratch write", "after update", "bits"],
     ["the Inbox Node touch", "after update", "nodes"],
   ])("rolls everything back when it fails after %s", async (_label, when, table) => {
@@ -302,8 +295,10 @@ describe("cross-account and change set (Trash Scratch)", () => {
       await run(() => trash(db, t.scratch, 5, t.items));
       await run(() => trash(db, t.scratch, 4, []));
       await run(() => trash(db, randomUUID(), 4, []));
+      await run(() => call(db, "reconcile_trash_scratch", [t.scratch, 4, null]));
       await run(() => trash(db, t.scratch, 4, t.items));
       await run(() => trash(db, t.scratch, 4, t.items));
+      await run(() => call(db, "trash_scratch", [t.scratch, 4, null]));
       await run(() => reconcile(db, t.scratch, 4, t.items));
       await run(() => reconcile(db, t.scratch, 9, t.items));
       await run(() => trash(db, empty, 2, []));

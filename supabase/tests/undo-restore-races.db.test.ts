@@ -223,7 +223,7 @@ describe("against the other writes", () => {
     });
   }, 60_000);
 
-  it("a Stage of the idea: refused after the Undo, its candidate taken away by it", async () => {
+  it("a Stage of the idea: refused after the Undo, its candidate taken along by it", async () => {
     const row = new Map<string, string>();
     await both("stage", async (w) => {
       const inbox = randomUUID();
@@ -236,8 +236,8 @@ describe("against the other writes", () => {
       expect(e.undo.status).toBe("applied");
       expect(e.other.status === "applied").toBe(!undoFirst);
       expect(await w.row("quote")).toMatchObject({ deleted_at: 5 });
-      expect((await w.owner.query("select 1 from app.staged_candidates where user_id = $1", [w.u.id])).rowCount).toBe(0);
-      expect((await w.owner.query("select version from app.scratch_breakdowns where user_id = $1", [w.u.id])).rows).toEqual([{ version: undoFirst ? 1 : 3 }]);
+      expect((await w.owner.query("select 1 from app.staged_candidates where user_id = $1", [w.u.id])).rowCount).toBe(undoFirst ? 0 : 1);
+      expect((await w.owner.query("select version from app.scratch_breakdowns where user_id = $1", [w.u.id])).rows).toEqual([{ version: undoFirst ? 1 : 2 }]);
     });
   }, 60_000);
 

@@ -9,13 +9,14 @@ import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { createSupabaseStore } from "@/lib/db/supabase-store";
 import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { insertRow } from "./helpers/db";
-import { addBit, committed } from "./helpers/lifecycle";
+import { addBit, committed, type Envelope } from "./helpers/lifecycle";
 import { signedInClient } from "./helpers/users";
 
 // The Inbox/Triage commands of the Supabase store against the real functions (Task 227 Stage 3):
-// each command and each reconcile is one request, results are built from the envelope's changes
-// and the snapshot, an unknown outcome throws and is never resent, and the reconcile after a
-// forced timeout answers `already_applied`.
+// each command is one request, results are built from the envelope's changes and the snapshot, an unknown
+// outcome throws and is never resent, and the reconcile function after a forced timeout answers
+// `already_applied`. The reconcile functions stay in the database for older code, while the store's methods go
+// (Phase 78), so they are called by RPC.
 
 type World = Awaited<ReturnType<typeof world>>;
 
@@ -24,10 +25,12 @@ async function world(requestTimeoutMs = 15_000) {
   const inbox = await t.node({ systemRole: "inbox", x: 8, y: 8 });
   const target = await t.node({ title: "Target", x: 1, y: 0 });
   const calls: string[] = [];
+  const sent = new Map<string, object | undefined>();
   const raw = await signedInClient(t.u);
   const original = raw.rpc.bind(raw);
   (raw as unknown as { rpc: unknown }).rpc = (name: string, args?: object) => {
     calls.push(name);
+    sent.set(name, args);
     return original(name as never, args as never);
   };
   const client = raw as unknown as GriddoSupabaseClient;
@@ -44,7 +47,7 @@ async function world(requestTimeoutMs = 15_000) {
     );
     return id;
   };
-  return { t, inbox, target, calls, client, snapshot, store, scratch, source, owner: t.owner as Client };
+  return { t, inbox, target, calls, sent, client, snapshot, store, scratch, source, owner: t.owner as Client };
 }
 
 const view = (w: World) => w.snapshot.getState().view;
@@ -60,6 +63,15 @@ async function oneCall<T>(w: World, name: string | string[], action: () => Promi
   return result;
 }
 
+/** What the reconcile function of a command says to the very arguments with which the store sent it last. */
+async function reconciled(w: World, command: string): Promise<Envelope> {
+  const args = w.sent.get(command);
+  expect(args, command).toBeDefined();
+  const { data, error } = await w.client.rpc(`reconcile_${command}` as never, args as never);
+  expect(error, command).toBeNull();
+  return data as unknown as Envelope;
+}
+
 let w: World;
 beforeAll(async () => {
   w = await world();
@@ -67,7 +79,7 @@ beforeAll(async () => {
 });
 
 describe("Breakdown and Scratch title commands", () => {
-  it("Add, Save title, Save and Delete are one request each and reconcile to already_applied", async () => {
+  it("Add, Save title, Save and Delete are one request each, and their reconcile functions say already_applied", async () => {
     const scratchId = await w.scratch();
     await w.snapshot.refetch();
     const operationId = randomUUID();
@@ -75,27 +87,22 @@ describe("Breakdown and Scratch title commands", () => {
     const add = { operationId, breakdownId, scratchBitId: scratchId, scratchExpectedVersion: 5, content: "First" };
     const added = await oneCall(w, "add_breakdown", () => w.store.addBreakdown(add));
     expect(added).toMatchObject({ operationId, status: "applied", breakdown: { id: breakdownId, content: "First", version: 1 }, scratch: { id: scratchId, version: 6 } });
-    const again = await oneCall(w, "reconcile_add_breakdown", () => w.store.reconcileAddBreakdown(add));
-    expect(again.status).toBe("already_applied");
+    expect((await reconciled(w, "add_breakdown")).status).toBe("already_applied");
 
     const title = { operationId: randomUUID(), scratchBitId: scratchId, expectedVersion: 6, baseTitle: "Scratch", title: "Renamed" };
     const titled = await oneCall(w, "save_scratch_title", () => w.store.saveScratchTitle(title));
     expect(titled).toMatchObject({ status: "applied", scratch: { title: "Renamed", version: 7 } });
-    expect((await oneCall(w, "reconcile_save_scratch_title", () => w.store.reconcileSaveScratchTitle(title))).status).toBe("already_applied");
+    expect((await reconciled(w, "save_scratch_title")).status).toBe("already_applied");
 
     const save = { operationId: randomUUID(), breakdownId, expectedVersion: 1, baseContent: "First", baseOrder: 0, content: "Second", order: 0 };
     const saved = await oneCall(w, "save_breakdown", () => w.store.saveBreakdown(save));
     expect(saved).toMatchObject({ status: "applied", breakdown: { content: "Second", version: 2 }, candidate: null });
-    expect((await oneCall(w, "reconcile_save_breakdown", () => w.store.reconcileSaveBreakdown(save))).status).toBe("already_applied");
+    expect((await reconciled(w, "save_breakdown")).status).toBe("already_applied");
 
     const del = { operationId: randomUUID(), breakdownId, expectedVersion: 2, scratchBitId: scratchId, scratchExpectedVersion: 7 };
     const deleted = await oneCall(w, "delete_breakdown", () => w.store.deleteBreakdown(del));
     expect(deleted).toMatchObject({ status: "applied", breakdown: null, candidate: null, scratch: { version: 8 } });
-    // An already_applied Delete carries no deleted id: the store refetches before it answers.
-    w.calls.length = 0;
-    const replay = await w.store.reconcileDeleteBreakdown(del);
-    expect(replay).toMatchObject({ status: "already_applied", breakdown: null });
-    expect(w.calls).toEqual(["reconcile_delete_breakdown", "get_snapshot"]);
+    expect((await reconciled(w, "delete_breakdown")).status).toBe("already_applied");
   });
 
   it("a stale version is a conflict result, not a throw, and brings the current rows", async () => {
@@ -118,14 +125,12 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
     const stage = { operationId: randomUUID(), candidateId, scratchBitId: scratchId, sourceBreakdownId: sourceId, sourceExpectedVersion: 1, resultType: "bit" as const };
     const staged = await oneCall(w, "stage_candidate", () => w.store.stageCandidate(stage));
     expect(staged).toMatchObject({ status: "applied", candidate: { id: candidateId, version: 1 }, source: { id: sourceId }, scratch: { id: scratchId } });
-    expect((await oneCall(w, "reconcile_stage_candidate", () => w.store.reconcileStageCandidate(stage))).status).toBe("already_applied");
+    expect((await reconciled(w, "stage_candidate")).status).toBe("already_applied");
 
     const unstage = { operationId: randomUUID(), candidateId, candidateExpectedVersion: 1, sourceBreakdownId: sourceId, sourceExpectedVersion: version(w, "scratchBreakdowns", sourceId) };
     const unstaged = await oneCall(w, "unstage_candidate", () => w.store.unstageCandidate(unstage));
     expect(unstaged).toMatchObject({ status: "applied", candidate: null, source: { id: sourceId } });
-    w.calls.length = 0;
-    expect((await w.store.reconcileUnstageCandidate(unstage)).status).toBe("already_applied");
-    expect(w.calls).toEqual(["reconcile_unstage_candidate", "get_snapshot"]);
+    expect((await reconciled(w, "unstage_candidate")).status).toBe("already_applied");
 
     const restage = { ...stage, operationId: randomUUID(), candidateId: randomUUID(), sourceExpectedVersion: version(w, "scratchBreakdowns", sourceId) };
     await w.store.stageCandidate(restage);
@@ -147,7 +152,7 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
     };
     const placed = await oneCall(w, "place_staged_candidate", () => w.store.placeStagedCandidate(placeCommand));
     expect(placed).toMatchObject({ status: "applied", result: { id: placeCommand.resultId, parentId: w.target }, source: { consumedAt: expect.any(Number) }, candidate: null });
-    expect((await oneCall(w, ["reconcile_place_staged_candidate", "get_snapshot"], () => w.store.reconcileStagedPlacement(placeCommand))).status).toBe("already_applied");
+    expect((await reconciled(w, "place_staged_candidate")).status).toBe("already_applied");
 
     // The Undo input is the candidate as it was before the placement removed it.
     const candidateBefore = beforePlacement;
@@ -161,7 +166,7 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
     expect(undone.status).toBe("applied");
     expect(view(w).bits.has(placeCommand.resultId)).toBe(false);
     expect(view(w).stagedCandidates.get(restage.candidateId)).toMatchObject({ lifecycle: "staged" });
-    expect((await oneCall(w, ["reconcile_undo_staged_placement", "get_snapshot"], () => w.store.reconcileStagedPlacementUndo(undoStaged))).status).toBe("already_applied");
+    expect((await reconciled(w, "undo_staged_placement")).status).toBe("already_applied");
 
     // The same for a direct row: place it, then Undo with the row as placed.
     const directSource = await w.source(scratchId, "Direct", 1);
@@ -183,7 +188,7 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
     expect(directPlaced.status).toBe("applied");
     const undoDirect = { operationId: randomUUID(), resultSnapshot: directPlaced.result!, sourceSnapshot: directPlaced.source! };
     expect((await oneCall(w, "undo_direct_placement", () => w.store.undoDirectPlacement(undoDirect))).status).toBe("applied");
-    expect((await oneCall(w, ["reconcile_undo_direct_placement", "get_snapshot"], () => w.store.reconcileDirectPlacementUndo(undoDirect))).status).toBe("already_applied");
+    expect((await reconciled(w, "undo_direct_placement")).status).toBe("already_applied");
   });
 
   it("Archive and its recovery classification", async () => {
@@ -205,7 +210,7 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
     };
     const placed = await oneCall(w, "place_direct_breakdown", () => w.store.placeDirectBreakdown(placeDirect));
     expect(placed).toMatchObject({ status: "applied", candidate: null });
-    expect((await oneCall(w, ["reconcile_place_direct_breakdown", "get_snapshot"], () => w.store.reconcileDirectPlacement(placeDirect))).status).toBe("already_applied");
+    expect((await reconciled(w, "place_direct_breakdown")).status).toBe("already_applied");
 
     // Both stay in the database for older code, while the store's methods go (Phase 73), so they are called as the
     // store would. A refusal resolves too: the envelope's own status tells.
@@ -223,7 +228,7 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
     ).toMatchObject({ status: "applied" });
   });
 
-  it("Trash removes the confirmed candidates and reconciles to already_applied", async () => {
+  it.each([["the set that was shown", true], ["no set", false]] as const)("Trash with %s keeps the candidates, which a restore brings back, and its reconcile function says already_applied", async (_label, shown) => {
     const scratchId = await w.scratch("Trashable");
     const sourceId = await w.source(scratchId, "Staged");
     await w.snapshot.refetch();
@@ -233,15 +238,17 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
       operationId: randomUUID(),
       scratchBitId: scratchId,
       expectedVersion: 5,
-      candidates: [{ candidateId, candidateExpectedVersion: 1, sourceBreakdownId: sourceId, sourceExpectedVersion: version(w, "scratchBreakdowns", sourceId) }],
+      ...(shown && { candidates: [{ candidateId, candidateExpectedVersion: 1, sourceBreakdownId: sourceId, sourceExpectedVersion: version(w, "scratchBreakdowns", sourceId) }] }),
     };
     const trashed = await oneCall(w, "trash_scratch", () => w.store.trashScratch(trash));
-    expect(trashed).toMatchObject({ status: "applied", scratch: { deletedAt: expect.any(Number), version: 6 }, candidates: [] });
-    expect(view(w).stagedCandidates.has(candidateId)).toBe(false);
-    w.calls.length = 0;
-    const again = await w.store.reconcileTrashScratch(trash);
-    expect(again).toMatchObject({ status: "already_applied", candidates: [] });
-    expect(w.calls).toEqual(["reconcile_trash_scratch", "get_snapshot"]);
+    expect(trashed).toMatchObject({ status: "applied", scratch: { deletedAt: expect.any(Number), version: 6 }, candidates: [{ id: candidateId, version: 1 }] });
+    expect((await reconciled(w, "trash_scratch")).status).toBe("already_applied");
+    // No screen reads them meanwhile.
+    expect(await w.store.getStagedCandidates(scratchId)).toEqual([]);
+    await w.store.restoreBit(scratchId);
+    expect(await w.store.getStagedCandidates(scratchId)).toMatchObject([{ id: candidateId, version: 1, resultType: "node" }]);
+    await w.snapshot.refetch();
+    expect(await w.store.getStagedCandidates(scratchId)).toMatchObject([{ id: candidateId, version: 1 }]);
   });
 });
 
@@ -322,7 +329,8 @@ describe("an unknown outcome", () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     expect(fast.calls.filter((name) => name === "add_breakdown")).toHaveLength(1);
-    const reconciled = await fast.store.reconcileAddBreakdown(add);
-    expect(reconciled).toMatchObject({ status: "already_applied", breakdown: { id: add.breakdownId } });
+    expect(await reconciled(fast, "add_breakdown")).toMatchObject({
+      status: "already_applied", changes: { scratch_breakdowns: { upserted: [{ id: add.breakdownId }] } },
+    });
   });
 });

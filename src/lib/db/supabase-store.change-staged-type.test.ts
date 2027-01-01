@@ -46,10 +46,10 @@ const command = {
   resultType: "bit" as const,
 };
 
-type Rows = { candidate: StagedCandidate | null; source: ScratchBreakdown | null };
-const snapshotValue = ({ candidate, source }: Rows) => ({
+type Rows = { candidate: StagedCandidate | null; source: ScratchBreakdown | null; trashed?: true };
+const snapshotValue = ({ candidate, source, trashed }: Rows) => ({
   nodes: [],
-  bits: [bitToRow(scratch as never, USER)],
+  bits: [bitToRow({ ...scratch, ...(trashed && { deletedAt: 9, version: 6 }) } as never, USER)],
   chunks: [],
   scratch_breakdowns: source ? [scratchBreakdownToRow(source, USER)] : [],
   staged_candidates: candidate ? [stagedCandidateToRow(candidate, USER)] : [],
@@ -304,6 +304,8 @@ describe("changeStagedType: an unknown outcome", () => {
   it.each([
     ["applied", AFTER, { candidate: candidateAfter, source: sourceAfter }],
     ["not_applied", BEFORE, { candidate: candidateBefore, source: sourceBefore }],
+    // The idea went to Trash in another tab, where it keeps its candidates.
+    ["conflict", { ...BEFORE, trashed: true }, { candidate: candidateBefore, source: sourceBefore }],
     ["conflict", { candidate: null, source: { ...sourceBefore, version: 5 } }, { candidate: null, source: { ...sourceBefore, version: 5 } }],
   ] as const)(
     "a lost answer is classified %s from the settled refetch, with the rows it read",

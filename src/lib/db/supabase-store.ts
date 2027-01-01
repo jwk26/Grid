@@ -476,10 +476,13 @@ export function createSupabaseStore(
         .filter((row: ScratchBreakdown) => row.scratchBitId === scratchBitId)
         .sort((left, right) => left.order - right.order),
     getAllScratchBreakdowns: async () => [...byId(view().scratchBreakdowns)],
+    // An idea in Trash keeps its candidates (Hook 4), and no screen shows them: none for a page that has it open still.
     getStagedCandidates: async (scratchBitId) =>
-      byId(view().stagedCandidates).filter(
-        (candidate: StagedCandidate) => candidate.scratchBitId === scratchBitId,
-      ),
+      (view().bits.get(scratchBitId)?.deletedAt ?? null) !== null
+        ? []
+        : byId(view().stagedCandidates).filter(
+            (candidate: StagedCandidate) => candidate.scratchBitId === scratchBitId,
+          ),
     getAllStagedCandidates: async () => [...byId(view().stagedCandidates)],
     getChunks: async (bitId) => stepsOf(view(), bitId),
     getActiveGridContents: async (parentId) => {
@@ -1298,7 +1301,7 @@ export function createSupabaseStore(
         const source = base.scratchBreakdowns.get(parsed.sourceBreakdownId);
         return {
           operationId: parsed.operationId,
-          status: changeStagedTypeVerdict(parsed, { candidate, source }),
+          status: changeStagedTypeVerdict(parsed, { scratch: source && base.bits.get(source.scratchBitId), candidate, source }),
           candidate: candidate ?? null,
           source: source ?? null,
         };

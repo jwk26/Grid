@@ -267,7 +267,8 @@ export type TrashScratchCandidate = Readonly<{
 export type TrashScratchCommand = RepositoryOperationCommand<{
   scratchBitId: string;
   expectedVersion: number;
-  candidates: readonly TrashScratchCandidate[];
+  /** The candidates that a question showed, compared by the server; left out, nothing is compared (Hook 4). They stay. */
+  candidates?: readonly TrashScratchCandidate[];
 }>;
 
 export type TrashScratchResult = RepositoryOperationResult<{

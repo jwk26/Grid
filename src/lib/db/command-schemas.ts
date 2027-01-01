@@ -159,7 +159,7 @@ export const trashScratchCommandSchema = z.object({
       new Set(items.map((item) => item.candidateId)).size === items.length &&
       new Set(items.map((item) => item.sourceBreakdownId)).size === items.length,
     "Trash Scratch candidates must be a set",
-  ),
+  ).optional(),
 }).strict();
 
 export const trashScratchResultSchema = z.object({
