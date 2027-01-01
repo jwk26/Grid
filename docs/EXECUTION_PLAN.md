@@ -1884,9 +1884,8 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
   takes `main`, runs `pnpm install` and runs its full gate again.
 - **What 72 changes under 70 in the shared database:** tasks and ideas archived on their own are gone, which today's Archive listed. No scene of 70
   shows them. 70's code runs on either schema.
-- **One local Supabase, one hold file** (`/tmp/griddo-local-supabase.hold`), by the rules of bundle 5 ("Lanes and phase waits" there), with 70 in the place of 67 and
-  72 in the place of 66: both hold it for every use of the local database, 70 seeds each time it takes it, and 72 resets again after 70's close has run
-  `pnpm test:db` on a schema without 72's migrations.
+- **Two local databases, a hold file for each** (user, 2027-01-01; CLAUDE.md, Local Supabase): 72 uses the first, 73 and 74 the second. Every use of a database takes its file, by the rules of bundle 5
+  ("Lanes and phase waits" there). Phase 70 shared the first with 72 until its close.
 - **What each task needs of the user** stands in the task: a look, words, or nothing. Every task still waits for the user's acceptance.
 - **Unattended runs** (`/run-task`, `unattended.md`), once the phase is open. Tasks of 70 and of 72 never run at the same time without the user.
   - **Phase 72: all six,** one after the other; 336 after 335, 339 after 337, 340 last.
@@ -1910,7 +1909,7 @@ visual judgment. 340 can be left out without touching the others, if the time is
 
 ### Shared rules for every Phase 72 task
 
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on every task, under the hold file.
+- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on every task, on the first local database, under its hold file.
 - **SQL:** the SQL function checklist (PLANNING_STANDARD §6), cross-account, concurrency and change-set tests, refusal tests that send the refused request, and an
   `expert` review before acceptance. Each changed body is taken from `pg_get_functiondef()` after a reset, not from migration text, which later migrations may have redefined.
 - **Expand:** the code on `main`, open tabs and a rollback call these functions as today and read the same keys; an added key in `result` changes nothing for them. Each changed
@@ -2113,7 +2112,7 @@ A step of `/run-phase 73`, before the first task; what it changes in this plan i
 
 ### Shared rules for every Phase 73 task
 
-- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on every task; the close runs both once, after merging `main`, holding the hold file when a DB-lane phase is open.
+- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on every task; the close runs both once, after merging `main`, on the second local database, under its hold file.
 - **Database:** no task edits `supabase/`. A task that finds it needs SQL stops and reports to the user.
 - **Look, copy:** as Phase 67's shared rules ([archive](execution-plan/archive/phase-67.md)); a row that a task moves gets its 영문 확정 in the same commit, by the English copy rule (SPEC). The words for assistive technology that the table has empty are proposed by the task and settled at its stage.
 - **The one rule of what belongs to an archived project** is `archive-contents.ts` (Task 341); no screen or toast judges it again.
@@ -2650,8 +2649,9 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 
 - **Phase 73 and these two:** two screen phases are never open together (user, 2026-12-27). Which comes first, and whether any two run side by side, the user decides with [the tables below](#what-phase-73-and-these-phases-share); nothing here presumes an answer.
 - **Beside Phase 72 (db):** 75 may run beside it. Shared files are `docs/`, `src/lib/db/supabase-store.ts`, `datastore.ts` and `state-switch.ts` with their tests, at other methods: 72 the restores, the deletes and their verdicts, 75 `updateChunk()` alone. What 72 changes in the
-  shared database shows on no screen of these phases. The phase that merges second takes `main`, runs `pnpm install` and its full gate again.
-- **One local Supabase, one hold file** (`/tmp/griddo-local-supabase.hold`), by the rules of bundle 5 ("Lanes and phase waits" there): every use of the local database holds it, and 75 or 76 seeds each time it takes it.
+  database shows on no screen of these phases. The phase that merges second takes `main`, runs `pnpm install` and its full gate again.
+- **Two local databases, a hold file for each** (user, 2027-01-01; CLAUDE.md, Local Supabase): 75 and 76 use the second, 75 from the point that CLAUDE.md names. Every use of a database takes its file, by the rules of bundle 5 ("Lanes and phase waits" there), and a phase that finds
+  the second reset by another seeds again.
 - **Unattended runs** (`/run-task`, `unattended.md`), once the phase is open. Tasks of an app phase and of 72 never run at the same time without the user.
   - **Phase 75: all seven.** None has a new look or a question; their words are settled. Each work plan gets the user's go-ahead before the night, so two nights: 360, 361, 362 and 377 in one, 363, 364 and 365 in the next, once the first four are accepted. Where one leans on the task before it in the same night (377 on 362; 364 and 365 on 363), its session compares its plan with that code before it begins, and stops if a requirement would change. Each still waits for the user's acceptance.
   - **Phase 76: 378 alone** needs no look; it can run in the night after the user has accepted 376. Each of the others sets one: one of them at most, as a night's last task, and only when the user has seen the one before it.
@@ -2674,7 +2674,7 @@ Read on 2027-01-01 from the plans of both and the code of `phase-70/sidebar`. "B
 | An archived project in the Calendar | 342: an archive can be undone; 359: its address is a reading view | 361: what is archived is not in the list; it follows the live data | No: 75 reads `archivedAt` as today |
 | The suggestion to archive | 344 hears of every completion from the store | 75 writes no status | No |
 | The task window | 346 puts the balloon on its chip (`parent-line.tsx`) if it comes first | 377: its steps (`chunk-pool.tsx`) | No; other parts of one window |
-| The local database | The guest with the board's items (Task 339) | A plain guest | Only the hold file |
+| The second local database | The guest with the board's items (Task 339) | A plain guest | Only its hold file |
 
 Nothing that one of them changes has to be there for the other. What they have in common is text: three files of words, two store files and the state switch.
 
@@ -2737,7 +2737,7 @@ The create window with a day is no task here: it takes one since Phase 65 (`Crea
 
 ### Shared rules for every Phase 75 task
 
-- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on every task; the close runs both once, after merging `main`, holding the hold file when a DB-lane phase is open.
+- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on every task; the close runs both once, after merging `main`, on the second local database, under its hold file.
 - **Database:** no task edits `supabase/`. A task that finds it needs SQL stops and reports to the user.
 - **Today's look stays:** what a rule needs on screen is an existing part (the deadline question, the pulling window, the toast). Today's English words on the Calendar stay until Phase 76; windows and toasts speak the device's language.
 - **Needs of the user:** nothing in any task; all words are settled (user, 2027-01-01). The user sees the result at acceptance.
@@ -3185,7 +3185,7 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 | 79 | app | Phases 77 and 78, closed and merged |
 
 - **Phases 75 and 76 (the Calendar)** are waited for by neither. Two screen phases are never open together (user, 2026-12-27); the order of 73, 75 and 76 is the user's and nothing here presumes it. What is shared with them stands below.
-- **One local Supabase, one hold file** (`/tmp/griddo-local-supabase.hold`), by the rules of bundle 5 ("Lanes and phase waits" there).
+- **Two local databases, a hold file for each** (user, 2027-01-01; CLAUDE.md, Local Supabase): 77 uses the first, 78 and 79 the second, each under its file, by the rules of bundle 5 ("Lanes and phase waits" there).
 - **What waits for the deploy of Phase 73 in the database** (the second cleaning, the contract of the old archive functions) is no task here: it is the first DB-lane phase **opened after** that deploy, without a number yet ([Next Numbers](#next-numbers); PROMOTION_MAP §3.10b; user, 2027-01-01).
 - **Unattended runs** (`/run-task`, `unattended.md`), once the phase is open. An app-lane and a DB-lane task never run at the same time without the user.
   - **Phase 77: both,** 381 then 382.
@@ -3264,7 +3264,7 @@ In the examples 주말 여행 아이디어 is an idea with six rows, four of the
 
 ### Shared rules for every Phase 77 task
 
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on every task, under the hold file.
+- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on every task, on the first local database, under its hold file.
 - **SQL:** as Phase 72's shared rules: the SQL function checklist (PLANNING_STANDARD §6), bodies from `pg_get_functiondef()` after a reset, cross-account, concurrency, change-set and refusal tests that send the refused request, a migration for each task, an `expert` review before acceptance.
 - **Expand:** the code on `main`, open tabs and a rollback call these functions as today and read the same keys. Each changed public function is called once through the REST endpoint with the arguments that the deployed code sends. Nothing is removed from `public`.
 - **A new client function** is named in the three places of the suites: `helpers/function-cases.ts`, `coverage.db.test.ts`, `delete-my-account.db.test.ts`, and in `conformance.db.test.ts` among the commands without a reconcile function.
@@ -3346,7 +3346,7 @@ Five user visual judgments planned (392: 2, the other three: 1 each), 38 compari
 
 ### Shared rules for every Phase 78 task
 
-- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on every task; the close runs both once, after merging `main`, holding the hold file when a DB-lane phase is open.
+- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on every task; the close runs both once, after merging `main`, on the second local database, under its hold file.
 - **Database:** no task edits `supabase/`. A task that finds it needs SQL stops and reports to the user.
 - **Look, copy:** as Phase 67's shared rules ([archive](execution-plan/archive/phase-67.md)); a row that a task moves gets its 영문 확정 in the same commit. The words for assistive technology that the table has empty are proposed by Task 387 and settled there.
 - **A press writes once.** The whole page after every task: no request without a press, none twice, counted in the browser's network log.

@@ -615,18 +615,22 @@ it("closes the drawer that opened for a drop a second after it", async () => {
   expect(drawn()).toBe("acdef");
 });
 
-it("leaves that drawer open once it is used: for a menu, and for a row that is lifted", async () => {
+it("leaves that drawer open once a menu is opened in it", async () => {
   await dropInDrawer();
   await key("F10", { shiftKey: true });
   expect(screen.getByRole("menu")).toBeInTheDocument();
   await wait(1100);
   expect(screen.getByRole("menu")).toBeInTheDocument();
-  cleanup();
+});
+
+it("leaves that drawer open once a row in it is pressed", async () => {
   await dropInDrawer();
   fireEvent.pointerDown(rows()[1], { button: 0 });
   await wait(1100);
   expect(drawn()).toBe("acdef:bgh");
-  cleanup();
+});
+
+it("leaves that drawer open once a row in it is lifted", async () => {
   await dropInDrawer();
   await key("Space");
   await wait(1100);
