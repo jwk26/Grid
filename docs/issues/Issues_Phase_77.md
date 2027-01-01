@@ -22,4 +22,41 @@ Matched with the code (2027-01-01, `origin/main` `dcd07781`, by reading): the fu
 Start check (#32, part 4): no worktree or branch of a closed phase is left. Of no phase, and not touched: the worktree `/Users/jwk/Documents/grid-local-db` and its branch `chore/second-local-db`, local and remote, merged and without a change.
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, and the `SUPABASE_*` names of the second database, which a DB-lane worktree does not have.
 
+Unattended run (user, 2027-01-02): Tasks 381, 382, by the night order `/Users/jwk/Documents/docs/plans/2027-01-02-night-order.md`. Neither is accepted in it. The user is awake until about 02:00 and answers the work plan of 381; with no answer by 01:30 the order is the go-ahead, if nothing in it is for the user to decide.
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `pnpm test` 6382 passed (312 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 2053 passed (64 files; on the first database, under the hold file, let go after it).
+
+## Task 381 — An idea can be kept as done and reopened
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the functions: the two suites first, then the migration
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, the functions** (`User looks at or decides: none`). Migration `20261063000000_done_scratch.sql`, bodies from `pg_get_functiondef()`.
+    - `internal.inbox_scratch()` is the old body of `internal.active_inbox_scratch()`, which now asks it and `status = 'active'`; its nine callers stay. `internal.finished_scratches(user, scratch or null)` is the rule of Hook 15, once for Keep as done and the restore.
+    - `keep_scratch_done()`, `reopen_scratch()`: SCHEMA's checks in order, the lock of `archive_scratch()`, the rule read after it. Already in the wanted status at the very version sent is a `conflict` (matrix). Applied and `already_applied` carry the Scratch and the Inbox Node (`mtime` alone), a refusal the Scratch with its rows and candidates.
+    - `unstage_candidate()`: a done Scratch is `invalid_target` right after its lock; one in Trash answers as today until 382. `archive_scratch()`: before the version.
+    - `internal.settle_bit()` and `update_bit()` leave the status of a Bit whose Node is the Inbox. `update_bit()` with nothing else to write answers `applied` with the row, for an idea alone.
+    - `restore_account()`: one statement after the candidates opens each complete idea that is not finished, without a `version` or `mtime` of its own. SCHEMA's "For such a file alone" is corrected.
+    - Once, under the table lock of the earlier repairs: `complete` ideas become `active`, `version + 1`, `mtime` kept. The close's count is a file beside the suites.
+  - **Stage 2, the store** (`User looks at or decides: none`). `keepScratchDone()`, `reopenScratch()` (`operationId`, `scratchBitId`, `expectedVersion`) through one function in the shape of `changeStagedType`: a lost answer is judged once from the refetch by `scratch-done-verdict.ts` (in Trash or archived: `conflict`), never sent again; any refusal or conflict reads the account again; after an account left nothing is answered (`accountGuard()`); offline is `unknown`. State switch, types.
+  - **Tests first, seen failing,** by the plan's Verification line by line: the two new suites, the named places, the acceptance on the real store in `supabase-store-commands.db.test.ts` with a second client as the older tab, the rest in `pnpm test`.
+    - The gate is tested on a done idea that the owner made with an open, a staged and a placed row, at current versions: otherwise five commands are refused by the placed row alone.
+    - A candidate on a placed row, made by the owner, tests the rule's third condition.
+    - Beyond the plan: Keep as done against the placement of the last open row, `restore_account()`, a second Keep, `create_chunk()`, `update_bit()`; the one-time block read from the migration and run on old rows; a complete idea archived and in Trash in a file.
+  - **Mutations,** each caught: the gate's line for each command by name, every condition of the rule, `settle_bit()`, `update_bit()`, the restore, a second or missing `version`, a row left out.
+  - **Old state:** reset to `20261062000000`, ideas completed by the old functions, one in Trash, one archived; `supabase migration up`; the count 0, all else equal.
+  - **Browser** (isolated): an idea from today's Calendar and by its address, its circle pressed, a row added after it; the Ideas page with a done idea; console.
+  - **Times** on the limit-sized account, old and new: `restore_account()`, a Chunk write.
+  - Verify: the hold file, let go after each use; `expert` (`high`) per stage and at Finish; the full gate.
+  - **Known, by Hook 15:** a backup of before the deploy can hold a complete idea with every row placed. Restored, it stays done, and no screen reopens it until Phase 79; it can go to Trash.
+  - Not in it: candidates in Trash (382), `getPlacementUndoTruth` (399), any screen.
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+- Review (`expert`, work plan): no fault in the functions; four Fix now, all in the tests and the store (the gate's test passed without the gate; the candidate condition could not fail; an account left; no test of the acceptance), and six low notes, all taken into the plan above. Of its note 7 this is left for the close: `pnpm check:restore` reports `bits.status` as different when the production file read holds a complete idea that is not finished, until the first backup after the deploy.
+- Decision: go-ahead on the work plan (user, 2027-01-02).
