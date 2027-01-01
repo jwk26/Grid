@@ -51,8 +51,8 @@ describe("a built-in entry's menu", () => {
     fireEvent(entry(name), event);
     expect(event.defaultPrevented).toBe(true);
     expect(rows()).toEqual(["열기↵"]);
-    // At the pointer, not beside the entry.
-    expect(screen.getByRole("menu")).toHaveAttribute("data-slot", "context-menu-content");
+    // Beside the entry, whose icon it would cover at the pointer.
+    expect(screen.getByRole("menu")).toHaveAttribute("data-slot", "dropdown-menu-content");
   });
 
   it("goes to the page once, after the menu has closed and the entry has the focus back", async () => {
@@ -134,7 +134,7 @@ describe("a built-in entry's menu", () => {
     fireEvent.pointerDown(entry(), { pointerType: "touch", button: 0, clientX: 20, clientY: 200 });
     act(() => void vi.advanceTimersByTime(500));
     expect(rows()).toEqual(["열기↵"]);
-    expect(screen.getByRole("menu")).toHaveAttribute("data-slot", "context-menu-content");
+    expect(screen.getByRole("menu")).toHaveAttribute("data-slot", "dropdown-menu-content");
     const release = createEvent.touchEnd(entry(), { cancelable: true });
     fireEvent(entry(), release);
     expect(release.defaultPrevented).toBe(true);

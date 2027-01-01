@@ -505,7 +505,8 @@ writes them as rows of the token table below; nothing is guessed ahead of the me
   first line of the Grid as the rail's menus, its row in view lime without an edge as the current place. Several entries share the keys `favorite` and `slot`, so each
   stop of the rail has an id of its own beside its key, `data-rail-stop` (Task 327). The
   chooser is the launcher's field and list in a small window, `data-slot="sidebar-chooser"`, under a line of words, without
-  a box around the list and without the strip of keys (proposal `options/b6-slot`, B; Task 333).
+  a box around the list and without the strip of keys (proposal `options/b6-slot`, B; Task 333). An entry whose own menu is open
+  keeps the pointer's grey circle (`data-hot`), and a Favorite comes and goes with a motion of 0.2s (`use-favorite-motion.ts`; user, 2027-01-01).
 - **Dragging:** what takes nothing is dimmed as today; the Favorites lit with their label (probes
   `sidebar/drag-bit`, `drag-node`), the slot as the target (`drag-node-over`), the line with its two ends
   and the empty origin (`drag-fav-reorder`), the words beside the pointer (`drag-fav-out`), the strip of

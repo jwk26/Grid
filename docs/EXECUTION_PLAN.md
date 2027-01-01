@@ -2145,6 +2145,8 @@ mode; reduced motion; Korean and English; the launcher's and the Parent field's 
   sensors of the Grid, the line, the empty origin, the drawer's button and the rows of an open drawer as places, 즐겨찾기에서 제거 beside the pointer
   outside the rail. On the rail outside the Favorites it goes back to its place. The built-in entries and zones A and C dim. `isDragActive()` and the balloon's rule
   know it; it does not reveal the path.
+- **The motion** of `use-favorite-motion.ts` (Task 333) is reused for a new order, but it measures without a drag's transform: a Favorite
+  that is dropped starts from where it was let go, not from its old place.
 - **By key:** `Space`, `↑`, `↓`, `Esc`, the strip of keys (Grid-31, Grid-32, 공통-27), on into the drawer and back, `GridKeyboardSensor`'s ways to end; the
   focus stays on the Favorite that moved. The sensor ends a move when the focus leaves the lifted element, so the drawer that opens for a move takes no focus and the
   lifted one keeps its element until the drop.

@@ -98,6 +98,7 @@ empty cell in this page alone: it is added to the answer of `get_snapshot` and w
 `"favorites": ["<title path>", …]` gives the guest these Favorites by `set_favorite()` before the scene; a scene that names none has none (Phase 70
 Task 327). The board's Favorites are other projects, so their drawings and names differ. By decision: the drawer stands on the first line of the Grid, not 8px
 from the rail, the open drawer's button and the row of the page in view are lime without an ink edge (user, 2026-12-29 and 2026-12-31), and 아이디어, 캘린더 and 아카이브 all stand in `fav-*`, where the board has 아이디어 alone in some.
+In `sidebar-sys-menu` the menu stands beside the entry, which keeps a grey circle (user, 2027-01-01; Phase 70 Task 333); the board has it at the pointer and the entry at rest.
 
 One guest serves a whole run, so a scene whose steps write (`trash-confirm-delete` moves a Node to
 Trash) has one width and stands after every scene that needs what it changes.

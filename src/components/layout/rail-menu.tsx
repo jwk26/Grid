@@ -41,6 +41,8 @@ type RailMenuProps = {
   /** Not until what the entry leads to is known. */
   isReady?: boolean;
   hasTrashKey?: boolean;
+  /** By right-click at the pointer, on a row that it leaves in sight; else beside the entry, since it would cover the icon. */
+  isAtPointer?: boolean;
   /** Runs once the menu has closed and the entry has the focus back: it may take the entry, and this menu, away. */
   onRun: (action: MenuAction) => void;
   children: (entry: RailMenuEntry) => ReactNode;
@@ -48,15 +50,16 @@ type RailMenuProps = {
 
 /**
  * The menu of an entry of the rail or a row of its drawer, which opens as a card's does (SPEC §Item menus and Grid
- * keyboard): by right-click or a long press at the press, by key beside the entry.
+ * keyboard): by right-click, a long press or by key, beside the entry.
  */
-export function RailMenu({ subject, label, isReady = true, hasTrashKey, onRun, children }: RailMenuProps) {
+export function RailMenu({ subject, label, isReady = true, hasTrashKey, isAtPointer = false, onRun, children }: RailMenuProps) {
   const entryRef = useRef<HTMLButtonElement>(null);
   const page = useRailPage();
   // Each menu by the page it was opened on, which may change under it: by a link, a toast's action or a step back.
-  const [keyMenuPage, setKeyMenuPage] = useState<string | null>(null);
+  const [besidePage, setBesidePage] = useState<string | null>(null);
+  const [isByKey, setIsByKey] = useState(false);
   const [pointMenuPage, setPointMenuPage] = useState<string | null>(null);
-  const openedOn = keyMenuPage ?? pointMenuPage;
+  const openedOn = besidePage ?? pointMenuPage;
   const chosen = useRef<MenuAction | null>(null);
   /** Where it was opened, for when the entry goes under the open menu. */
   const opened = useRef<{ list: Element | null; path: string } | null>(null);
@@ -69,18 +72,19 @@ export function RailMenu({ subject, label, isReady = true, hasTrashKey, onRun, c
     // The list then knows whose place is taken when it goes; not every press gives it the focus.
     if (document.activeElement !== entry) entry.focus({ preventScroll: true });
   }
-  const openByKey = () => {
+  function openBeside(byKey: boolean) {
     // The open drawer is a layer too, but not one that lies over its own rows.
-    if (!isReady || isDialogLayerOpen(entryRef.current)) return;
+    if (!isReady || (byKey && isDialogLayerOpen(entryRef.current))) return;
     begin();
-    setKeyMenuPage(page);
-  };
+    setIsByKey(byKey);
+    setBesidePage(page);
+  }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (!isMenuKey(event)) return;
     event.preventDefault();
     refuseBrowserMenu();
-    if (!event.repeat) openByKey();
+    if (!event.repeat) openBeside(true);
   }
 
   useEffect(() => {
@@ -113,10 +117,10 @@ export function RailMenu({ subject, label, isReady = true, hasTrashKey, onRun, c
       <div className="relative flex">
         <ContextMenuTrigger
           onContextMenu={(event) => {
-            if (byPointer.current && isReady) return begin();
-            // The system kept the menu key and sent only this.
+            if (isAtPointer && byPointer.current && isReady) return begin();
             event.preventDefault();
-            if (!byPointer.current) openByKey();
+            // Without a press the system kept the menu key and sent only this.
+            openBeside(!byPointer.current);
           }}
         >
           {children({
@@ -128,12 +132,12 @@ export function RailMenu({ subject, label, isReady = true, hasTrashKey, onRun, c
             },
           })}
         </ContextMenuTrigger>
-        <DropdownMenu open={keyMenuPage !== null} onOpenChange={(isOpen) => setKeyMenuPage(isOpen ? page : null)}>
+        <DropdownMenu open={besidePage !== null} onOpenChange={(isOpen) => setBesidePage(isOpen ? page : null)}>
           <DropdownMenuTrigger asChild>
             {/* From the entry to the rail's edge, so the menu hangs beside the rail and not from the icon. */}
             <span ref={reachRailEdge} aria-hidden="true" aria-label={label} className="pointer-events-none absolute inset-0" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent {...content} align="start" openedByKey side="right" sideOffset={RAIL_MENU_GAP}>
+          <DropdownMenuContent {...content} align="start" openedByKey={isByKey} side="right" sideOffset={RAIL_MENU_GAP}>
             <RedrawnScreen>
               <ItemMenuRows {...rows} Item={DropdownMenuItem} Separator={DropdownMenuSeparator} />
             </RedrawnScreen>

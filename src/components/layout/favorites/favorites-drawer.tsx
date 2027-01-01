@@ -73,6 +73,7 @@ function Rows({ favorites, idsAbove, onChoose, onEdit, onSend, pathname }: RowsP
               key={favorite.id}
               favorite={favorite}
               isOnScreen={isCurrent || isInside}
+              isRow
               onEdit={() => onEdit(favorite)}
               onOpen={() => onChoose(favoriteHref(favorite.id))}
               onSend={onSend}

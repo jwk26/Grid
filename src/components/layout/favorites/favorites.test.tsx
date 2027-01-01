@@ -741,3 +741,80 @@ describe("the chooser of a dotted slot", () => {
     expect(useQuickCaptureStore.getState().launcher.opener).toBe(entries("slot")[0]);
   });
 });
+
+describe("the mark of an open menu", () => {
+  it.each([["right-click", rightClick], ["key", byKey]])("stays on the entry, beside which it opens: %s", async (_name, open) => {
+    render(<Rail favorites={some(2)} />);
+    open(entries("favorite")[0]);
+    expect(menu()).toHaveAttribute("data-slot", "dropdown-menu-content");
+    expect(entries("favorite").map((entry) => entry.hasAttribute("data-hot"))).toEqual([true, false]);
+    fireEvent.keyDown(menu()!, { key: "Escape" });
+    await tick();
+    expect(entries("favorite")[0]).not.toHaveAttribute("data-hot");
+  });
+});
+
+describe("the motion", () => {
+  const moves = vi.fn();
+  const matchMedia = vi.fn();
+  beforeEach(() => {
+    matchMedia.mockReturnValue({ matches: false });
+    vi.stubGlobal("matchMedia", matchMedia);
+    // 46px apart, in the order of the part.
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+      return this.parentElement?.matches('[data-slot="sidebar-favorites"]') ? [...this.parentElement.children].indexOf(this) * 46 : 0;
+    });
+    Element.prototype.animate = function (this: Element, frames: Keyframe[]) {
+      const name = this.querySelector("[data-sidebar-key]")?.getAttribute("aria-label") ?? "picture";
+      const isSlot = this.querySelector('[data-sidebar-key="slot"]') !== null;
+      const kind = frames[0].opacity === 0 ? "grows" : frames[1].opacity === 0 ? "shrinks" : String(frames[0].transform);
+      const motion = { onfinish: null, oncancel: null } as unknown as Animation;
+      if (!isSlot) moves(name, kind, motion);
+      return motion;
+    } as never;
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(Element.prototype, "animate");
+    vi.stubGlobal("matchMedia", undefined);
+  });
+  const seen = () => moves.mock.calls.map(([name, kind]) => `${name} ${kind}`);
+
+  it("lets a new one grow and the others make room, and back again", () => {
+    const { rerender } = render(<Rail favorites={some(2)} />);
+    expect(seen()).toEqual([]);
+    rerender(<Rail favorites={[node("new", { favoriteOrder: 0 }), ...some(2)]} />);
+    expect(seen()).toEqual(["P new grows", "P f0 translateY(-46px)", "P f1 translateY(-46px)"]);
+    moves.mockClear();
+    rerender(<Rail favorites={some(2)} />);
+    expect(seen()).toEqual(["picture shrinks", "P f0 translateY(46px)", "P f1 translateY(46px)"]);
+    const picture = document.querySelector('[data-slot="sidebar-favorites"] > [aria-hidden="true"]')!;
+    expect(picture.querySelector("[data-rail-stop], [aria-label]")).toBeNull();
+    act(() => moves.mock.calls[0][2].onfinish());
+    expect(picture.isConnected).toBe(false);
+  });
+
+  it("slides the ones that change places", () => {
+    const [first, second] = some(2);
+    const { rerender } = render(<Rail favorites={[first, second]} />);
+    rerender(<Rail favorites={[second, first]} />);
+    expect(seen()).toEqual(["P f1 translateY(46px)", "P f0 translateY(-46px)"]);
+  });
+
+  it("does not move for the first read, a change of name, another page or a lower window", () => {
+    const { rerender } = render(<Rail favorites={null} />);
+    rerender(<Rail favorites={some(5)} />);
+    rerender(<Rail favorites={some(5).map((one) => ({ ...one, title: "x" }))} />);
+    rerender(<Rail favorites={some(4)} pathname="/trash" />);
+    rerender(<Rail favorites={some(5)} pathname="/" />);
+    setHeight(640);
+    expect(seen()).toEqual([]);
+  });
+
+  it("does not move under reduced motion", () => {
+    matchMedia.mockReturnValue({ matches: true });
+    const { rerender } = render(<Rail favorites={some(2)} />);
+    rerender(<Rail favorites={some(1)} />);
+    expect(seen()).toEqual([]);
+  });
+});

@@ -6,6 +6,7 @@ import { FavoriteMenu, type SendProject } from "@/components/layout/favorites/fa
 import { SidebarEntry } from "@/components/layout/sidebar-entry";
 import { Popover, PopoverAnchor } from "@/components/ui/popover";
 import { addFavorite } from "@/hooks/use-favorites";
+import { useFavoriteMotion } from "@/hooks/use-favorite-motion";
 import { useClosesWithPage, useRailPage } from "@/hooks/use-rail-focus";
 import { useSidebarCopy } from "@/lib/copy/sidebar";
 import { isFocusFree, isGridEntryWanted } from "@/lib/grid-stop";
@@ -64,13 +65,15 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
     void addFavorite(projectId, { lastOf: places });
   }
 
+  useFavoriteMotion(partRef, favorites?.slice(0, shown).map(({ id }) => id) ?? null, page, places);
+
   // The open drawer goes with its last row, and Radix leaves the focus on nothing.
   const before = useRef({ isDrawerOpen, page });
   useLayoutEffect(() => {
     const { isDrawerOpen: wasOpen, page: wasOn } = before.current;
     before.current = { isDrawerOpen, page };
     if (!wasOpen || more > 0 || wasOn !== page || !isFocusFree() || isGridEntryWanted()) return;
-    [...(partRef.current?.querySelectorAll<HTMLElement>('[data-sidebar-key="favorite"]') ?? [])].at(-1)?.focus();
+    [...(partRef.current?.querySelectorAll<HTMLElement>('[data-rail-stop][data-sidebar-key="favorite"]') ?? [])].at(-1)?.focus();
   }, [isDrawerOpen, more, page]);
 
   return (

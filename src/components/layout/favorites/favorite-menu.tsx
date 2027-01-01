@@ -13,6 +13,8 @@ type FavoriteMenuProps = {
   favorite: Node;
   /** Its page is in view, or one under it. */
   isOnScreen: boolean;
+  /** In the drawer, whose rows show their title beside the menu. */
+  isRow?: boolean;
   /** The same as a click. */
   onOpen: () => void;
   onEdit: () => void;
@@ -21,7 +23,7 @@ type FavoriteMenuProps = {
 };
 
 /** A Favorite with its project's menu, on the rail and in the drawer (SPEC §Favorites, A Favorite's own menu). */
-export function FavoriteMenu({ favorite, isOnScreen, onOpen, onEdit, onSend, children }: FavoriteMenuProps) {
+export function FavoriteMenu({ favorite, isOnScreen, isRow, onOpen, onEdit, onSend, children }: FavoriteMenuProps) {
   function run(action: MenuAction) {
     switch (action) {
       case "open":
@@ -40,6 +42,7 @@ export function FavoriteMenu({ favorite, isOnScreen, onOpen, onEdit, onSend, chi
   return (
     <RailMenu
       hasTrashKey={false}
+      isAtPointer={isRow}
       label={favorite.title}
       onRun={run}
       subject={{ kind: "node", builtIn: false, isFavorite: favorite.favoriteOrder !== null }}

@@ -41,7 +41,7 @@ export type SidebarEntryProps = Omit<ComponentPropsWithRef<"button">, "title"> &
   isCurrent?: boolean;
   /** Its own list or window is open. */
   isOpen?: boolean;
-  /** Its menu is open, which shows on the menu alone. */
+  /** Its menu is open: it keeps the look of the pointer, so that the menu's owner shows. */
   isMenuOpen?: boolean;
 };
 
@@ -109,6 +109,7 @@ export function SidebarEntry({
             aria-describedby={undefined}
             aria-label={markedName ?? label}
             data-dim={isDragging ? "" : undefined}
+            data-hot={isMenuOpen ? "" : undefined}
             data-pressed={isOpen ? "" : undefined}
             data-rail-stop={railStop}
             data-sidebar-key={sidebarKey}

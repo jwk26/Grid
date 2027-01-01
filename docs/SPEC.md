@@ -576,8 +576,8 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
 
 **Opening** (P2-4; R9).
 - A click opens the item, as today.
-- **Right-click** on a Node or Bit card, an empty cell or a sidebar built-in
-  entry (from Phase 70 the Calendar's and a Favorite too) opens its menu with its top-left corner at the pointer; the browser's
+- **Right-click** on a Node or Bit card, an empty cell or a row of the Favorites' drawer
+  opens its menu with its top-left corner at the pointer, on an entry of the sidebar beside it, since there the menu would cover the icon (user, 2027-01-01); the browser's
   own menu does not show there, nor on the frame around the cells, where no
   menu opens (user, 2026-12-24). A text field, the quick-add field included,
   keeps the browser's menu.
@@ -599,11 +599,12 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   takes the focus along, as `Enter` on the card does.
 - **A built-in entry of the sidebar** (from Phase 70 a Favorite too, whose touch hold lifts it as a card's does) opens its menu by the same keys and by a
   `contextmenu` event that no pointer made, beside the entry (tops aligned, on the first line of the Grid as the `+` menu,
-  so it covers no other entry; user, 2026-12-23 and 2026-12-31), and by a press held
+  so it covers no other entry; user, 2026-12-23 and 2026-12-31), by right-click, and by a press held
   half a second (the empty cell's hold); the release does not open the page
   (user, 2026-12-23). A click and `Enter` go to the page, once for a held key.
   Open runs once the menu has closed, as a click on the entry does, so the
-  Ideas screen's leave question comes first.
+  Ideas screen's leave question comes first. While its menu is open the entry keeps the grey circle of the pointer and a row of the
+  drawer its grey (user, 2027-01-01); the current place stays lime.
 - **Touch** at 1024px or wider: on a card, pressing and holding lifts it as
   today's touch drag does (250 ms); lifting the finger without having moved
   opens the menu at the press, and moving drags. "Without having moved" means
@@ -1154,6 +1155,9 @@ five: none). A new account and the demo have none.
 - **Writing** is an ordinary write ([Write feel](#write-feel) group 1): the new order shows at once, a
   failure takes it back with its toast (알림-25 to 알림-27), a success says nothing, and there is no Undo.
   One action is one call of `set_favorite()`, which carries a place, so the calls of one account go in turn.
+- **Motion** (user, 2027-01-01): an added Favorite grows into its place while the others slide to make room, and a removed
+  one shrinks away while they close up, in 0.2s; a refusal the same way back. None at the first drawing, with another page,
+  as the window's height changes, and under reduced motion.
 - **Trash and Archive** take a project out of the Favorites, with those inside it, in the same save; a refusal brings
   them back, an Undo or a restore does not (user, 2026-12-26).
 
@@ -3799,6 +3803,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-step-dates.ts`, `src/lib/step-queue.ts`, `src/lib/utils/step-place.ts`, `src/hooks/use-deadline-question.ts` *(Phase 68)* | The dates of a task's steps: what is typed, asked, sent and focused; the new order after a date, one queue for each task that outlives the window; the pure rule of a dated step's place; the task window's two questions about a later deadline (Task 316) |
 | `src/components/layout/favorites/` *(Phase 70)* | The Favorites on the rail: those that have a place, the dotted slots, the drawer with its button, how many places the window's height has (Task 327); the chooser of a dotted slot, and the project's menu on a Favorite and a row of the drawer (Task 333) |
 | `src/components/layout/rail-menu.tsx`, `src/lib/rail-stop.ts` *(Phase 70)* | The menu of an entry of the rail or a row of its drawer, and the focus once it has closed; the focus given back to a stop of the rail, or to what stands in its place (Task 333) |
+| `src/hooks/use-favorite-motion.ts` *(Phase 70)* | The motion of the Favorites on the rail as one comes, goes or moves (Task 333; the order from Task 328) |
 | `src/hooks/use-send-project.ts`, `src/stores/leaving-page-store.ts` *(Phase 70)* | Archive and Move to Trash of a project from beside its page, which gives way to the level above; the page that is being left so, which does not say that it is unavailable (Task 333) |
 | `src/hooks/use-arrival.ts` *(Phase 70)* | Whether the disc of the page in view comes with its motion, once for each arrival (Tasks 332 and 327) |
 | `src/hooks/use-favorites.ts`, `src/lib/utils/favorites.ts` *(Phase 70)* | The Favorites, live, and the one add, move and remove; the pure rules of which show, in what order, and where one goes (Task 323) |

@@ -3999,6 +3999,8 @@
   }
 
   [data-slot="sidebar-favorites"] {
+    /* For the picture of a Favorite that goes. */
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
