@@ -315,3 +315,27 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Not checked: "On screen: a lost answer, a promotion, Trash"; the pulling window in the task window and the edit window, and "the date beside the path" (none of their parts is changed); "whether an account read that never returns has a time limit"; a side-by-side run with the old code.
 - Lesson: a date that waits outside the queue can be neither shown, replaced nor cleared → register a choice at its first moment and let what it waits for be a check of it; press the `×`, drop again and open the window in every gap.
 - Review: the plan's 10 (1 high, 5 medium, 4 low; fix now) → in the plan | the code's 2 (medium, fix now) → fixed (1ed21e79) | Finish: 3 (medium, fix now) → fixed (4c52585e) | the fixes: 1 (medium, fix now) → fixed (4c52585e) | the last: none.
+
+## Task 365 — A cleared date can be put back
+
+### Current state
+- Status: In Progress
+- Next: build, then the review of the built code
+- Open: none
+
+### Log
+- Work plan: one stage. User looks at or decides: none (the result at acceptance). Tests first.
+  - **The owner, `use-calendar-actions.ts`:** plain functions behind the hook, with the actions of a step's queue as plain functions too, so that 되돌리기 works from any page.
+    - **Clear,** for a card's `×` and bin and for a drop on the left list. What it can bring back is the day and the time that the clear takes from the account, a date on its way included, one that was never sent not. An item without one sends nothing and says nothing (the left list has a bin on undated rows too); a date that only waits is dropped. Sent with `report: false`: a refusal is told as today, but not once a newer date was chosen.
+    - **The toast** once the server has confirmed it, a lost answer that the read shows as kept included; not when the item has gone, was trashed or has a date again by then.
+    - **되돌리기:** registers itself at the press as the newest choice, a task's in `waitingDues` and a step's in its queue, so that the item stands on its day and a promotion waits; a date that waits already ends it. "되돌리는 중…", the account read again, then sent only when it is still the newest choice and the item is there (`calendarRows()`, as for a drop) without a date; else the toast just goes. One call with the day and its all-day flag: no pull, no extension, no place. Its end: saved, not known, the account left, or a newer date chosen since: the toast goes. Later than the parent: 알림-38 or 39, without a button. Offline: the same toast again for 6 seconds. Any other, a failed read too: 알림-40 or 41 with 재시도, which does all of it again, unless a newer date or clear was chosen since. An item gone by then, `not_found` too: no words. The toast keeps the name it began with; a second clear of an item takes its older toast away.
+    - **A step** goes through `stepQueue()` both ways; its 되돌리기 is a date with a `check`: the read, a date of its task that is on its way, then whether the step still has none.
+  - **`give-step-date.ts`:** `clearStepDate()` tells its caller of the confirmed clear. A date that the queue drops unsent has no `onEnd`, so 되돌리기 follows what the step shows, or its toast would stay for good.
+  - **`use-calendar-drop.ts`** calls the owner; its own `clear()` goes.
+  - **Words:** 알림-36 to 41 in `feedback.ts`, `copy-table.test.ts`, the copy table. English [proposal]: "Cleared the due date of '{name}'", "Cleared the date of '{name}'", "Couldn't bring back the due date of '{name}', as it's past the project's due date", "Couldn't bring back the date of '{name}', as it's past the task's due date", "Couldn't bring back the due date of '{name}'", "Couldn't bring back the date of '{name}'".
+  - **SPEC:** the rows of the six toasts in the feedback table; "Clearing a date" where it is silent: [proposal] the 되돌리기 of a project's deadline is not held to the project above, as its drop is not (SCHEMA Hook 2, the argument left out; its list names this too).
+  - **Leans on Task 364, not accepted yet:** `clearStepDate()` and `giveStepDate()`, `getShownTasks()`, `takeNewDue()` and `newestDues`, a step's `×` through the queue, the answer `back` of a drop. If 364 changes, these are looked at again.
+  - **Verification.** On the real store, queue and toast helper over the made-up server, which first learns to refuse a step later than its task: the plan's list for each kind, timed and all day, each guard taken out once. Browser, second database under its hold file, seeded anew: the two cases of the acceptance, `×`, bin and drop, by mouse, touch and key, injected outcomes, from another page, both languages; the toasts of a trash, a create and a Favorite before and after. An `expert` on the built code and at Finish; the app lane's full gate.
+  - Learnings: Testing, dnd-kit.
+- Review (work plan): 1 a date that was never sent would be brought back in place of the stored one, 2 the bin of an undated row would say it was cleared, 3 a clear during the 되돌리기 would be written over, 4 a second look through `read` drops another step's date (medium, fix now) → all in the plan. Notes, low: the made-up server, what "there" means, SCHEMA's list, the English as a proposal, offline first, cases without an expected result → taken in; "the focus after `×` or 되돌리기 by key … probably ends on `body`" (older) → left, no `×` from Phase 76 on.
+- Decision: go-ahead on the work plan by the night order: nothing to decide, every finding taken in (user, 2027-01-02).
