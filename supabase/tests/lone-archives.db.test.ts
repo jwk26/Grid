@@ -402,4 +402,3 @@ describe("the run of the migration against a call of an open tab", () => {
     }
   }, 30_000);
 });
-

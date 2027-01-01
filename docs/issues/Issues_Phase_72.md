@@ -138,7 +138,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: stage 2: the run on a database of the old schema, and the browser check
+- Next: the Finish review
 - Open: MI-2, MI-3
 
 ### Log
@@ -172,3 +172,6 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Question to the user (MI-3): add that number? Recommended. With it, two sentences: the count is run directly before the push, and the run after Phase 73 has the same numbers and the same question.
 - Decision: MI-3, the third number, with both sentences (user, 2027-01-01). Reflected with this entry in SCHEMA Hook 10, the plan, PLANNING_STANDARD and DECISION.
 - Stage 1 built. All new or changed tests failed on the old functions first. Of 21 defects put in one at a time 20 are caught, two of them (one of the two table locks missing) only after a check of the locks was added; the last, a wider correction, changes nothing, since those rows are deleted in the same call. The made-up trees are 700 now: every third never archives a task by itself and holds "no Bit archived on its own" after every step; the last hundred begin with such tasks and the cleanup.
+- Stage 2: on a database of the old schema (`20261060000000`) the old functions made a task with a step and an idea with rows archived by themselves, one such task in Trash, 이사 archived with its tasks, and one of these moved out of it, which the old `update_bit()` allowed (MI-2 seen). The count before: 2 tasks, 1 idea, 1 step, 3 rows, 1 to correct, and 2, 1 and 1 for the three numbers that stop the close. After `supabase migration up` every number is 0 and all other rows are equal. Today's Archive went from 8 items to 5, 이사 with its tasks; the task in Trash came back into its project on screen; no console error.
+- Not done on screen: the restore of the old backup into that account. A safety check of the session refused the command, which replaces the account's rows, while nobody was there to approve it, so it was not sent again. `restore-account` and `restore-function` hold the case.
+- `restore_account()` at account size (500 projects, 2,500 tasks; old and new in turn, four times each): about 0.74 seconds before and after without such items, 0.75 before and 0.78 after with a quarter of the tasks archived on their own.
