@@ -2763,7 +2763,7 @@ The create window with a day is no task here: it takes one since Phase 65 (`Crea
 
 **Commit message:** `fix(calendar): what a day of the month draws stays inside it, and each card is dragged as its own`.
 
-### Task 361: [ ] What the Calendar holds, and in which order
+### Task 361: [x] What the Calendar holds, and in which order
 
 **Files and actions:**
 - `src/lib/utils/calendar-items.ts` (new, pure, with tests): the items of a day in SPEC's order; the whole weeks of a month and of a week from Sunday; the month or months a week lies in; which week or month is looked at after a change of the view.
@@ -2998,7 +2998,7 @@ list open; forced-colours mode; touch; Korean and English; the user's stage judg
 **Files and actions:**
 - `src/components/calendar/left-list/` (new) in place of `node-pool.tsx` and `items-pool.tsx`: the search field (its results with Task 371), the pills, 마감지남, 프로젝트 opened in place, 할 일 with 완료 보기, each group scrolling by itself, closed and opened; its place when a project it is in goes away; its focus. A double click on a project goes into it alone, and the way back follows where a project is now, not the way it was opened by (found in Task 361).
 - `calendar-store.ts`: where the list is; the two device preferences, one that cannot be read or written lasts as long as the page. The pills and heads speak to assistive technology. Rows drag as today until Task 374.
-- `copy/calendar.ts`, `ko-copy.tsv`: 캘린더-1, 25, 27, 28, 38, 65, 73, 78; `parts.css`; `maps/grid.json`: the 7 scenes. `Issues_Deferred.md`: Phase 64 mi-4.
+- `copy/calendar.ts`, `ko-copy.tsv`: 캘린더-1, 25, 27, 28, 38, 65, 73, 78; `parts.css`; `maps/grid.json`: the 7 scenes.
 
 **Stages:** two: `closed`, `done-shown`, `list-in` with 마감지남; then the four of the focus.
 

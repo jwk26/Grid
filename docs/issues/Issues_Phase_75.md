@@ -82,8 +82,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 361 — What the Calendar holds, and in which order
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 361 acceptance, with the SPEC sentence on month and week (uncommitted in `docs/SPEC.md`, a commit of its own after the user's word). Window: http://localhost:3075/calendar/weekly, a new guest with the demo data, viewport 1920×960, no forced state; the second database's hold file is kept for it
+- Status: Accepted
+- Next: Task 362
 - Open: none
 
 ### Log
@@ -114,6 +114,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Browser (2027-01-01, second database): both views from Sunday; the Items pool begins with the overdue task, holds no idea (177 rows before, 169 now) and ends with the finished; no built-in Node (7 icons before, 5 now); a task and a project dragged from their pools to Sunday 27 December each wrote that day once. With an overdue idea as the only date, no day had it and the sidebar had no mark; with an overdue task it had.
 - Review (stage 2): 1 after midnight the month kept yesterday as today, since equal rows redraw nothing any more (medium, fix now) → fixed, both views follow `useNow()`, and the week, which never moved its mark, too. Notes: 2 no test held the provider in the layout, 3 nor the first week after a load (low to medium) → a test of the whole page over the real store; 4 "Back follows the old path after a project is moved" (low, older), 5 "A list that changes order during a drag moves the lifted card away from the pointer" (low; the day is right), 6 "Day keys do not follow a change of the computer's time zone" (low) → open; 7 the SPEC sentence on month and week apart → staged apart.
 - Review (Finish): nothing to fix now; in the browser an idea's steps, a drag of a step, touch, a refused trash of the open project, sign-out and midnight held. Notes: 1 to 3 → Unresolved; 4 the open notes of stage 2 missing from the Checkpoint → there.
+- Decision: Task 361 accepted; the SPEC sentence on month and week approved; Phase 64 mi-4 closes for what the pool holds (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: `calendar-list.ts`, `calendar-items.ts` (new), `use-calendar-data.ts` with its provider in `calendar/layout.tsx`, `use-global-urgency.ts`, `calendar-store.ts`, both pools, the week, the month, the day's column and list, `getCalendarItems()`, their tests; SPEC (both routes), Tasks 367 and 370 in the plan.
