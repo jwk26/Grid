@@ -1910,6 +1910,57 @@ user brings it up. The records of the readings that were made stay as they are.
 - **Left out:** 완료로 남기기 and the removal of the Scratch Archive functions (map 10), the Archive guide (13), the screens for reading errors (11),
   putting back a cleared deadline that is later than its project's (settled with the Calendar), the four themes and dark mode.
 
+**Visual stage bundle 7: the Calendar screen (user, 2026-12-27 to 2027-01-01: the seven questions of its
+preparation, and its `/craft-docs`):**
+
+Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with the steps 후기 3개 고르기 and 문구 교정하기.
+
+- **An exception to "one bundle at a time"** (user, 2026-12-31). The Calendar is planned before bundle 8 (Phases 72 to
+  74) is built, on three conditions:
+  - Only the plan is made now. "Two screen phases are never open together" (user, 2026-12-27) stays. Whether the
+    Archive (Phase 73) or the Calendar is built first, or both together, the user decides once this plan is there; the
+    plan says nothing of it beforehand.
+  - The Calendar's code starts after Phase 70 has closed and is merged, and the plan is matched with it first.
+  - The plan is right whether Phase 73 comes before or after; what differs is written for both cases.
+- **Two phases** (user, 2027-01-01): first the rules, which have no new look (the month in which a date can change comes
+  first; user, 2026-12-26), then the screens. In between, today's screens ask the new questions.
+- **What is past its deadline** stands in a group of its own at the top of the left list, called 마감지남, in the week and the month
+  (user, 2026-12-27; `#/options/b7-late/b`). The tasks of the left list go by date, no longer by priority.
+- **A task's card names its project with the chip** over its title, in the week, the left list and the group 마감지남 (user,
+  2026-12-27; `#/options/b7-soft/c`). A project's card has none. In the month a task shows the chip's icon alone.
+  - The whole path shows in a balloon, by pointer and by key: on the chip, on a project in a day, in the month, its "+n" list and
+    the Calendar's search, on a task in the month. The launcher's search and the task window's chip take the same balloon in this
+    bundle; the Trash and the Ideas page in theirs (`#/options/b7-chip/…/tip`).
+- **A week without today** has seven days of one width; a press on a day's head widens that day (user, 2026-12-27; `#/options/b7-week/a`, `c`).
+- **A week over two months** is headed "2026년 11월 – 12월", over two years "2026년 12월 – 2027년 1월" (user, 2026-12-27).
+- **Steps can be dragged from the left list and are folded away** (user, 2026-12-31). The mark that unfolds them is the arrow alone at the right
+  end of the title's line, after the badge (user, 2027-01-01; `#/options/b7-step/b`). Not chosen: the number of steps beside
+  the chip (the session's pick), a line of its own at the foot of the card.
+- **A step has to look unlike a task everywhere on the Calendar** (user, 2027-01-01: "할 일과 단계가 너무 구분되지 않아"): in a day, in the month, where the
+  two are drawn the same today, in the "+n" list, the left list and the search. It replaces the step's card of 2026-11-15 and the chip on it
+  (2026-12-27). **Open:** which form (`#/options/b7-unit/a`, `b`, `c`).
+- **A cleared deadline that cannot be put back** because it is later than its parent's is told with its reason; the database does not change
+  (user, 2026-12-31).
+- **A step's date waits with its place** while the small window of its time is open, and both are saved as it closes (user,
+  2026-12-31). Known and accepted: with the browser's tab closed meanwhile the date is not saved.
+- **A step's menu says 날짜 지우기,** since a step has a date and no deadline; a task's and a project's stay 마감 지우기 (user, 2027-01-01).
+  It replaces 캘린더-15 for a step.
+- **The new toasts** (user, 2027-01-01), each one sentence: "'{이름}'의 마감을 지웠어요", for a step "'{이름}'의 날짜를 지웠어요", both with 되돌리기;
+  "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요", for a step "할 일 마감보다 늦어 '{이름}'의 날짜를 되돌리지 못했어요"; for any
+  other reason "'{이름}'의 마감을 되돌리지 못했어요" (a step: 날짜를); a step dropped later than its project's deadline
+  "프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요".
+- **Accepted as proposed** (user, 2026-12-27: "나머지는 제안대로"): a press on the empty part of a day opens the create window with that day, in the month
+  too, where the "+n" opens the day's list; no `×` on a card; ideas are not in the left list, and one that has a deadline shows neither on its
+  day nor in the sidebar's mark; the rest of the preparation's list "말씀이 없으면 이대로 두는 것", promoted into SPEC and SCHEMA.
+- **Settled by the session and told to the user** (2027-01-01):
+  - A date waits with its place whenever a row must not move (also during a drag, a question, a title being typed), so that one rule holds. One
+    that moves no row is saved at once, and closing the task window saves what waits.
+  - The group 마감지남 holds projects and tasks, no steps; what is in it is not listed again under 할 일, and it stays when the list
+    goes into a project.
+- **Proposals:** `grid-final-board`, branch `proposals/bundle-7`: `27d8668` for the choices of 2026-12-27, `af650f2` for the arrow.
+- **Left out:** the quarterly view (after the link), the Calendar guide and its invitation (map 13), its lines in the shortcuts sheet (map 12), any
+  database work (Phase 71 did it).
+
 ## Gaps closed after the audit (user, 2026-11-11)
 
 An audit of this discussion against this entry found three points that were
