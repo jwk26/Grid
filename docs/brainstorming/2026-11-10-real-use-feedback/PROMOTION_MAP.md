@@ -555,7 +555,7 @@ The first DB-lane phase that is **opened after Phase 73 is deployed**, whatever 
 1. the cleaning of SCHEMA Hook 10, "No Bit archived on its own", once more for every account;
 2. the contract of `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and `classify_archive_scratch_recovery()`, whose last callers go with Phase 73.
 
-When it is opened after Phase 79 is deployed it takes the next row of §4 too (`reconcile_*`, and `update_bit()` that refuses a Scratch's status); otherwise a later DB phase does.
+When it is opened after Phase 79 is deployed it takes the `reconcile_*` functions of §4 too; otherwise a later DB phase does.
 
 ### 3.11 State screens, account, narrow window and breadcrumb
 
@@ -643,7 +643,7 @@ Which repository and documents stay public is discussed with the user then
 | The locks of the three placement functions (Phase 71 mi-2) | now: no signature changes | **Phase 72** (bundle 8), its last task | none (user, 2026-12-28) | no |
 | Retire Bit-only archive: `archive_bit()`, `unarchive_bit()` (contract) | after Phase 73: no caller is left (until then today's Archive screen) | with the next row (§3.10b) | none (N13 closed, user 2026-12-29) | no |
 | Retire Scratch Archive, Archive eligibility, recovery classify (contract) | after Phase 73, which removes the last caller | the DB phase of §3.10b, before the link | none | no |
-| Retire `reconcile_*` (contract), and `update_bit()` refuses the status of a Scratch | after Phase 79 is deployed | before the link | none (N12 closed, 2027-01-01) | no |
+| Retire `reconcile_*` (contract) | after Phase 79 is deployed | before the link | none (N12 closed, 2027-01-01) | no |
 | Guest items into the account on the first sign-up | now for SQL; the app links the identity | before the link (11) | N15, N16 | no (open decisions) |
 | Demo Archive cover | now, with the seed | **Phase 66** (bundle 5) for guests; before guides (12–13) for the other accounts | none for guests (user, 2026-12-02 and 2026-12-25) | no |
 | An archived project inside a trashed one (`soft_delete_node()` and the permanent deletes) | now | **Phase 69** | none: it stays (user, 2026-12-26) | no |
@@ -673,7 +673,7 @@ Rows are assigned by screen; a screen split across phases lists its exceptions.
 | `guide/*` (57) | 12: `welcome/*` (31), `shortcuts` (1) · 13: `ideas/*`, `calendar/*`, `archive/*`, `launcher/*` (25) |
 
 Per phase: 2 = 43, 3 = 39, 4 = 17, 5 = 19, 6 = 53, 7 = 30, 8 = 20, 9 = 53,
-10 = 65, 11 = 79, 12 = 36, 13 = 29; after the link 2; board only 1; total 486.
+10 = 65 (78: 37, 79: 28; §3.10 lists them), 11 = 79, 12 = 36, 13 = 29; after the link 2; board only 1; total 486.
 
 Rows only the skin boards have: retro-mac's menu bar (`grid/menu-grid`,
 `menu-file`, `menu-file-deep`, `menu-go`, `menu-special`) → 15; the narrow
@@ -859,7 +859,7 @@ Bundle 9 (2027-01-01): the rows of phase 10, by the phase that takes each. Phase
 | 7 | decided (user, 2026-12-26 to 2027-01-01): DECISION "Visual stage bundle 7". N7: no Calendar Node; N3: 완료 보기 is remembered by the device; a cleared deadline that the server refuses to put back is told with its reason, without database work; a step's date waits with its place. Open, set at their stage in Phase 76: a step at 1024 and while it is dragged, the names for assistive technology and the spoken words of a move |
 | 8 | decided (user, 2026-12-28 to 2026-12-31): DECISION "Visual stage bundle 8". N6: the project's own address; N13: deleted. Open, set at their stage in Phase 73: the chip in the list and on the reading view's cover, the first page in a narrow window, the names for assistive technology |
 | 9 | decided (the same entry). Open, set at their stage in Phase 74: the names for assistive technology |
-| 10 | decided (user, 2027-01-01): DECISION "Visual stage bundle 9". N1: 재시도 sends the same command again, by a press only; N8: two commands that check the version (Phase 77); N12: `reconcile_*` goes after Phase 79. Open, set at their stage in Phases 78 and 79: the 29 names for assistive technology and the spoken words of a move, the view of a text whose row is gone, the open list over the page at 1024 |
+| 10 | decided (user, 2027-01-01): DECISION "Visual stage bundle 9". N1: 재시도 sends the same command again, by a press only; N8: two commands that check the version (Phase 77); N12: `reconcile_*` goes after Phase 79. Open, set at their stage in Phases 78 and 79: the 29 names for assistive technology and the spoken words of a move, the open list over the page at 1024 |
 | 11 | N15 the "untouched" test and its function; N16 guest seed changes; the privacy policy form; where the language switch is drawn, if not in 1 |
 | 12–13 | N2 guide "seen" storage; N14 for an account without the seed: made when the Archive guide is first watched, once per account; check that a reader who cannot read Korean finds the English switch (Grid is a portfolio; Korean first with no browser detection stays, KF 12-03) (user, 2026-12-14) |
 | 14–17 | each theme's token questions (dialog title sizes, retro-mac Korean face and 520 vs 480 confirm width, neumorphism toast cap, Ink Archive greys, claymorphism field colours) |
@@ -1003,3 +1003,4 @@ Bundle 9 (2027-01-01): the rows of phase 10, by the phase that takes each. Phase
 - 2027-01-01 — bundle 9 `/craft-docs` (Phase 77, db, then Phases 78 and 79, app; user's answers in the real-use DECISION "Visual stage bundle 9"), before bundles 7 and 8 are built, the
   fifth exception to "one bundle at a time". Phase 10 becomes two phases, 37 and 28 scenes, counted against `table.ts`; none moved. Phase 74 gets the frame of the app's questions. What waits for
   the deploy of Phase 73 in the database has a place of its own (§3.10b), since Phase 77 does not wait for it (user).
+- 2027-01-01 — bundle 9 plan: Phase 77, Tasks 381 and 382, Phase 78, Tasks 383–394, 403 and 404, Phase 79, Tasks 395–402 and 405, and Tasks 379 and 380 in Phase 74. Flow review two passes, Gap 0 (`docs/reviews/phase-77-79-flow-review.md`). Approved 2027-01-01 (user), with the 17 new sentences. What they share with Phases 73 to 76, files and behaviour, stands in the execution plan ("What these phases share with Phases 73 to 76").

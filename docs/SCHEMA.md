@@ -1357,7 +1357,7 @@ Undo is two, one per provenance:
   missing candidate or another version of either row is `conflict`; and only
   with both versions matching is the candidate's own type `invalid_input`.
 - **A done Scratch takes no other change** (Phase 77). `internal.active_inbox_scratch()`, which Add, Save, Delete, Stage, Change staged
-  type, both placements and both Undos ask, requires `status = 'active'` too; `unstage_candidate()` and `archive_scratch()` ask for it
+  type, both placements and both Undos ask, requires `status = 'active'` too (the two Undo reconciles keep their own check: nothing calls them for a done Scratch); `unstage_candidate()` and `archive_scratch()` ask for it
   themselves. Each answers `invalid_target` and writes nothing. `unstage_candidate()` also refuses a Scratch in Trash or in the Archive, which
   it did not need to while such a one had no candidates. Trash and restore take a done Scratch as any other, and it stays done.
   `keep_scratch_done(p_scratch_id, p_expected_version)` and `reopen_scratch(p_scratch_id, p_expected_version)` check in this
@@ -2775,10 +2775,14 @@ From Phase 73 no screen archives a Scratch (user, 2026-11-14 and 2026-12-31); th
 §3.10b). The rule itself stays: from Phase 77 it is when a Scratch can be **kept as done** (user, 2026-11-14 and 2027-01-01).
 
 **Done** (from Phase 77). A Scratch kept as done has `status: "complete"`; it is no new data. It takes no other change until it is
-reopened. Its `mtime` is the time at which it was finished, since nothing changes it meanwhile; the done ones are sorted by it, the
-newest first. At the deploy of Phase 77 every Scratch that is `"complete"` becomes `"active"` once, with `version + 1`, since no screen can reopen one
-yet; an ordinary Bit is not touched. `update_bit()` still accepts the `status` of a Scratch, which today's task window can send when
-it is opened on one by its address; the contract after Phase 79 refuses it.
+reopened. Its `mtime` is the time at which it was finished, since nothing on the Ideas page changes it meanwhile (a date given to it on a
+Calendar of before Phase 75, or a step, would); the done ones are sorted by it, the newest first. At the deploy of Phase 77 every Scratch that is `"complete"` becomes `"active"` once, with `version + 1`, since no screen can reopen one
+yet; an ordinary Bit is not touched.
+
+**No other way to it** (Phase 77). Today's Calendar lists ideas among the tasks and opens the task window on them, whose circle sends a `status`. `update_bit()`
+leaves the `status` of a Scratch as it is: its other fields are written, and with the status alone the answer is `applied` with the row and no write, so that the deployed code sees no
+error. Otherwise an idea could be locked there with no screen that says why. `restore_account()` judges a Scratch of the file that is `"complete"` by its rows and candidates alone, in Trash or not: without a placed row, with an
+open one or with a candidate it becomes `"active"`, otherwise it stays done.
 
 Durable eligibility for a selected Scratch is:
 

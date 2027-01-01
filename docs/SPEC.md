@@ -2038,7 +2038,7 @@ of one width side by side.
 - **휴지통 비우기** counts projects, tasks and ideas apart, steps not at all; what is zero is left out. Its text is 이 작업은 되돌릴 수 없어요. While a search is active the sentence of 휴지통-55 follows it.
 - **A task without steps:** 이 할 일을 영구 삭제해요 (휴지통-128); with steps, today's sentence.
 - **The deadline question** shows the project with its date, an arrow and the new one, and under it the item with its date. It keeps its own words, 함께 조정 among them, and every rule it has; so does the pulling window, its checks and its `×` too.
-- The notice of the deepest level takes the frame with its one button. Questions that come after one another, the focus, a held key and a second press stay as each has them.
+- The notice of the deepest level takes the frame with its one button. The steps of the account and backup windows that ask (the account's deletion, a backup's restore) stand in the same part today and keep today's width and buttons until the account phase. Questions that come after one another, the focus, a held key and a second press stay as each has them.
 
 ### System Node Routing (Inbox / Archive View)
 
@@ -2954,17 +2954,27 @@ spoken once), and every `Check again`, `?`, `!`, "not applied", "conflict" and "
   | It turns out | What shows |
   |---|---|
   | done | as if it had been answered |
-  | not done, or refused | a toast that names the row or the idea and what did not happen, with 재시도 (below). What was typed stays in its field |
+  | not done | a toast that names the row or the idea and what did not happen, with 재시도 (below). What was typed stays in its field |
   | changed meanwhile | "'{이름}'이(가) 다른 탭에서 바뀌었어요" (알림-52) with 보기, in the calm colour, without a line timer |
   | not known, since the read failed too | "'{이름}'이(가) 저장됐는지 확인하지 못했어요." (알림-16) with 재시도 |
 
-- The lock ends with each of the four, so nothing on the page waits for a check any more, also when what the command was about has left the page.
-- **재시도 sends the same command once more, with the same ids and versions, by a press only.** It cannot take effect twice: what had been done answers `already_applied` and counts as done. After a refusal
-  for a taken cell it places into the nearest free cell of the same project. When the rows have moved on, the answer is "changed meanwhile". Offline nothing is sent, and the offline toast shows.
-- **The limit of rows:** 줄이 가득 찼어요. 안 쓰는 아이디어를 지우고 휴지통을 비워 주세요 (알림-53), without a number and without 재시도.
+- **Refused:** the answer's code says what shows. 재시도 stands only where another press can help.
+
+  | Code | What shows |
+  |---|---|
+  | `cell_taken` | the toast of what was not done, with 재시도, which places into the nearest free cell of the same project |
+  | `invalid_target`, `not_found`, and `conflict` | changed meanwhile, as above: the idea is done or in Trash, the row was placed or staged, the project is gone |
+  | `account_limit` | by its table: rows 알림-53, tasks 만들기-92, projects 만들기-93; without a number and without 재시도 |
+  | no free cell in the project | 빈 칸이 없어 '{줄}'을(를) 배치하지 못했어요 (알림-55), without 재시도 |
+  | another | the toast of what was not done, with 재시도 |
+
+- The lock ends with each of these, so nothing on the page waits for a check any more, also when what the command was about has left the page.
+- **재시도 sends the same command once more, with the same ids and versions, by a press only.** It cannot take effect twice: what had been done answers `already_applied` and counts as done. When the rows have moved on, the answer is "changed meanwhile". Offline nothing is sent, and the offline toast shows. While
+  another command of the page is on its way a press does nothing and the toast begins its 6 seconds anew.
 - **A title or a row that is being edited** has no toast when it is not saved: 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) stands under its field, and 저장 sends it again. Only "not known" is a toast.
 - **보기** goes to the idea and the row, brings it into view and marks it. It never throws away what is being written: in the same idea the text of the field stays; for another idea the question 계속 쓸까요? comes first; a
-  row or a title that is being edited is saved first ([Leaving an open editor](#breakdown-and-selected-scratch-context)).
+  row or a title that is being edited is saved first ([Leaving an open editor](#breakdown-and-selected-scratch-context)). Without a place to go, since the row is placed or gone, it goes to the idea; when the idea is gone too, the toast has no 보기.
+- Words of today that say a state go with it. What else closes by itself since another tab changed it (a drag, a card of placing, the map's path, a result of its search that is gone when it is chosen) says 알림-52 too, without 보기 when nothing is left to go to. The search of the map has no words while it reads; when it cannot, 검색하지 못했어요 (아이디어-158) with 재시도.
 - The toasts, each one sentence:
 
   | Not done | Row of the copy table |
@@ -2978,8 +2988,9 @@ spoken once), and every `Check again`, `?`, `!`, "not applied", "conflict" and "
 
 #### The list
 
+- Ages and dates are those of `format-date.ts` in the page's language, here and in the head; the fixed English forms of [Scratch Pool and Context creation-date metadata](#scratch-pool-and-context-creation-date-metadata) end with Phase 78, its `createdAt` stays.
 - The head has the title 아이디어 and the number of open ideas, "2 / 7" while searching. The status band goes, with Review new, Dismiss and the line about a hidden selection. The search field has an `×` while it holds text.
-- An idea that came from elsewhere has NEW in its row, and in the folded list a dot on its button, until it is selected or the page is left.
+- An idea that came from elsewhere, not one written or brought back by 되돌리기 in this tab, has NEW in its row, and in the folded list a dot on its button, until it is selected or the page is left.
 - The trash button stands on the selected row and on the one under the pointer or the focus.
 - **Folded at first** when the window is narrower than 1440px. Opened there it pushes the rest aside; at 1024 it may lie over the page, which the user sees at the stage. It still folds by itself when a row is begun.
 - The folded list holds open ideas alone.
@@ -2998,7 +3009,7 @@ spoken once), and every `Check again`, `?`, `!`, "not applied", "conflict" and "
 - A candidate's row is dashed and has the tag 프로젝트 or 할 일. The row added last has NEW until the next one or until the page is left.
 - **Changed in another tab while it is edited here:** after 저장 one line stands under the field: 다른 탭에서 '{줄}'(으)로 수정됐어요 (아이디어-155) with 수정본으로 바꾸기 (아이디어-156), which takes that text. 저장 once more keeps the own text, held to the version that the
   line shows; when it has changed again by then, the line says the newer text. The title has the same. It replaces the view with both texts.
-- **The row is gone, placed or a candidate by then:** the typed text stays in a view with 쓰던 글 모두 복사 (아이디어-86), as today; its words are set at the stage.
+- **The row is gone, placed or a candidate by then:** the typed text stays in a view with 저장하지 못한 글 (아이디어-168), 이 줄은 더 이상 고칠 수 없어요 (아이디어-169), for a title 이 아이디어는 더 이상 고칠 수 없어요 (아이디어-170), 쓰던 글 모두 복사 (아이디어-86) and 닫기, as today.
 - The cue 아래에 더 있어요 shows that there are more rows; the map's columns and the search results have it too.
 - **Deleting a row** asks by the [question window](#question-windows-from-phase-74), text alone, red. A held `Enter` neither answers nor closes a question, nor the one about leaving.
 - **Leaving with a text begun** asks 계속 쓸까요? with 삭제 후 이동 and 이어서 작성, as it does.
@@ -3018,16 +3029,16 @@ spoken once), and every `Check again`, `?`, `!`, "not applied", "conflict" and "
 - The row shows the loader until the answer; then the idea goes, the next one is selected (the [rules](#scratch-pool) above), and the toast of [Move to Trash](#move-to-trash-and-undo-from-phase-60) shows with 되돌리기.
 - **되돌리기** is `restore_bit()`: the idea is back with its rows and candidates (SCHEMA Hook 4), a done one among the done ones, whose group opens. It is selected again (user, 2027-01-01). One exception: while a text is begun or a title or a row is being edited in another idea, or something is being placed or on its way,
   what is on screen stays. Pressed on another page, it leads nowhere. A restore in Trash brings the same back.
-- The trash button is unavailable, with its reason, while a command is on its way and while something is being placed (배치를 먼저 끝내거나 취소해 주세요).
+- The trash button is unavailable, with its reason, while a command is on its way (저장이 끝난 뒤 다시 눌러 주세요, 아이디어-159) and while something is being placed (배치를 먼저 끝내거나 취소해 주세요).
 - **Trashed in another tab:** the window 다른 탭에서 휴지통으로 옮겼어요 in the look of the board, for an idea that was archived or deleted for good too. It counts down five seconds with the line timer; with a text begun it waits, without a countdown, and offers the text
-  to copy. It holds the focus alone; a window over it keeps its own.
+  to copy. Its words by where it leads and whether it stands still: 아이디어-23, 160 to 163. It holds the focus alone; a window over it keeps its own.
 
 #### The map
 
 Phase 79.
 - **Heads:** 홈, and for the others the level with the project whose content the column shows: "1층 집안일"; without one, "1층". A long name is cut and shown whole in the tooltip.
 - **From elsewhere:** an item that another tab or device adds to an open column is held behind "1 NEW", so that the list does not move. A press shows it at once, otherwise it comes after 5 seconds, which nothing draws
-  and which stand still while something is dragged or the pointer is over that column. It stands after the projects, first among the tasks, with NEW. An item that only moved there or came back from Trash counts as such too. Own placements are never held.
+  and which stand still while something is dragged or the pointer is over that column. It stands after the projects, first among the tasks, with NEW. An item that only moved there or came back from Trash counts as such too. What this tab made itself is never held and comes at once: a placement, its Undo, a project or a task made by `+`, the launcher or the create window, a move, and what 되돌리기 brings back.
 - **Search:** the results lie over the columns in two groups, 프로젝트 and 할 일, each in the order of today, in the rows of the launcher: the found letters marked, a project's path as text, a task's as its project's chip with the
   [balloon](#the-balloon-of-a-chip), a finished task dim. Equal titles in one place have "1 / 2". A choice shows it in its column.
 - A column that refuses what is dragged turns red only under the pointer. The card under it says 여기에 배치.
@@ -3037,13 +3048,15 @@ Phase 79.
 Phase 79. The steps, their rules and the 100 characters stay ([Pointer placement](#pointer-placement-and-commit-reliability)).
 - The card (배치 확인, 무엇으로 배치할까요?, 프로젝트 이름 정하기) stands at the top of its column. One that is taller than the column lies at the lower right of the map, and its column is painted as the place. The path takes up to two lines.
 - When it was not placed, the card closes, the candidate or row stays, and the toast tells.
-- **Undo** of a placement: 배치한 뒤에 바뀌었어요 when it was changed or something put into it; from a done idea 완료한 아이디어예요. 다시 연 뒤 되돌려 주세요 (아이디어-157).
+- **Undo** of a placement, when it cannot be: 배치한 뒤에 바뀌었어요 (아이디어-74) when it was changed or something put into it, and when its idea was archived by an older tab; what was placed inside it first, 안에 배치한 것을 먼저 되돌려 주세요 (아이디어-164); from a done idea 완료한 아이디어예요. 다시 연 뒤 되돌려 주세요
+  (아이디어-157); from one in Trash 아이디어가 휴지통에 있어요. 복원한 뒤 되돌려 주세요 (아이디어-165); while a text is being edited 고치던 글을 먼저 저장하거나 취소해 주세요 (아이디어-166); on its way 아이디어-159; while placing 아이디어-72.
+- A row of more than 200 characters, dropped on the map: 200자를 넘어 바로 배치할 수 없어요. 먼저 후보로 옮겨 주세요 (아이디어-167).
 
 #### All rows placed, done and reopened
 
 Phase 79.
 - **The panel** 모든 줄을 배치했어요 stands in the place of the rows, without a veil and without 취소, when the idea has at least one placed row, no other one and no candidate: at the moment the last one is placed, and each time such an idea is opened. It goes while the field holds a text and comes
-  back when that is empty. It is not there after 다시 열기, until a row is added or the page is left.
+  back when that is empty. It is not there after 다시 열기, until a row is added, one is placed anew or the page is left.
 - **완료로 남기기** is server-confirmed with the loader in its button, tells nothing, moves the idea into the group 완료 and selects the next open one. **휴지통으로 이동** asks nothing and is the move above.
 - **A done idea:** ✓ 완료, its title, "2분 전 완료 · 2일 전 추가", 다시 열기 and the trash button; 모든 항목을 정리했어요 in the place of the rows; the field is locked with 줄을 더하려면 다시 여세요. Nothing of it is dragged or edited. The time of finishing is its `mtime`.
 - **다시 열기** brings it back among the open ones, selected. Done or reopened in another tab, the page follows without a window; a text begun for an idea that was finished elsewhere stays and can be copied.
@@ -3534,7 +3547,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   (user, 2026-10-26; Task 227).
 - An Inbox command that would pass an account limit (Breakdown Add, a
   placement result) returns `rejected` with `account_limit`. The Inbox shows it
-  as that command's existing rejected state, never as a toast (F11; from Phase 78 as the toast 알림-53), with the
+  as that command's existing rejected state, never as a toast (F11; from Phase 78 as a toast, by the table of [What became of a command](#what-became-of-a-command)), with the
   reason `This account has reached its limit of {limit} {items}.` owned by
   `src/lib/copy/inbox-triage.ts`.
 - The Inbox/Triage status redesign, with its F02 delay, is Phase 50, which

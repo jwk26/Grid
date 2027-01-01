@@ -555,8 +555,8 @@ token table below; nothing is guessed ahead of the measurement. Phase 75 has no 
 proposals (2027-01-01): `grid-final-board@a63d4b3`, branch `proposals/bundle-9`, `#/options/b9-set`, compared by eye. The task that builds the part
 measures the values there and writes them as rows of the token table below.
 - **The frame** is the alert part, `data-surface="alert"`, for every use: 440px wide, the title 18px, the text 14.5px, two buttons 42px high that
-  share the width. `--confirm-width` becomes 440px, and `--grid-confirm-width` with `data-width="grid"` goes. The deletion of an account and the restore of a backup keep
-  the account window's 560px (the account phase).
+  share the width. `--confirm-width` becomes 440px, and `--grid-confirm-width` with `data-width="grid"` goes. The deletion of an account and the restore of a backup, which
+  read `--confirm-width` today, get a width of their own of today's 480px, and the account window's 560px in the account phase.
 - **The button that answers** is black (`primary`); it is red (`danger`) only for what cannot be brought back. `data-tone` follows it: `stop` with red, otherwise `caution`.
 - **The list** `data-slot="question-list"`: one box with a thin edge; a row with the project's drawing on its colour, a task's circle or an idea's bulb, its name, and at the right
   a number or a date; what is inside a project hangs on a line under it; "외 {n}개" pale. A date that changes: the old one pale, an arrow, the new one bold.

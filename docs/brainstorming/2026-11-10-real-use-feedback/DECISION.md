@@ -2023,9 +2023,10 @@ Example: the idea 주말 여행 아이디어 has six rows, four of them staged.
   - The launcher finds finished ideas and opens their group; the folded list shows open ideas alone; an idea whose rows were all deleted gets no panel; a placement from a
     finished idea cannot be undone until it is reopened; a text that was being written when another tab trashed its idea waits without a countdown.
   - Accepted with the canonical documents: the question about an idea closes with the press and its row stays until the server has answered; a toast of its own, "'{아이디어}'을(를) 휴지통으로 옮기지 못했어요"; after
-    다시 열기 no panel until a row is added or the page is left; a reload selects an open idea, never a finished one; the map's "1 NEW" also holds back what was moved or restored into a column; the task window shows no circle for an
+    다시 열기 no panel until a row is added, one is placed anew or the page is left; a reload selects an open idea, never a finished one; the map's "1 NEW" also holds back what was moved or restored into a column; the task window shows no circle for an
     idea.
   - While something is being placed or is on its way 되돌리기 leaves the screen as it is too, since another idea cannot be selected then.
+  - Found by the flow review: today's Calendar lists ideas, and the circle of the task window could finish one there, which Phase 77 would then lock without a word. The database leaves the status of an idea alone on that way; the circle springs back.
   - From the deploy of Phase 77 until that of Phase 78 today's question still says that staged items are removed, although they come back.
 - **Proposals:** `grid-final-board@a63d4b3`, branch `proposals/bundle-9`; the choices are at the top of its `PROPOSALS-9.md`.
 - **Left out:** the account screens (map 11), the Ideas guide and its invitation (13), dark mode and the other themes, the removal of the `reconcile_*` functions, which a DB phase
