@@ -3,9 +3,10 @@
 import type { DragEndEvent, DragOverEvent } from "@dnd-kit/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { PullRequest } from "@/components/shared/pull-window";
-import { clearStepDate, giveStepDate, isAgreedDue, isSilent } from "@/hooks/give-step-date";
+import { giveStepDate, isAgreedDue, isSilent } from "@/hooks/give-step-date";
 import { readAccountAgain, whyOffline } from "@/hooks/read-account-again";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
+import { clearDate, isPastParent, itemOf, readRows } from "@/hooks/use-calendar-actions";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { useCardSensors } from "@/hooks/use-card-sensors";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
@@ -16,8 +17,6 @@ import { addDueByStep, afterWaitingDue, dropAnsweredByStep, dropWaitingDue, getS
 import { isCalendarDropData, isDraggedFromDay } from "@/lib/calendar-dnd";
 import { focusCalendarItem, type CalendarPlace } from "@/lib/calendar-focus";
 import { stepPastProjectRow, toastCopy } from "@/lib/copy/feedback";
-import { getDataStore } from "@/lib/db/datastore";
-import { DeadlineConflictError, WriteRejectedError } from "@/lib/db/write-errors";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { isDialogLayerOpen, isDragActive, isQuestionOpen } from "@/lib/dialog-layer";
 import { tellDeadlineFailure } from "@/lib/feedback/deadline-failure";
@@ -26,7 +25,7 @@ import { isFocusFree } from "@/lib/grid-stop";
 import { swallowSecondPress } from "@/lib/press";
 import { getShownSteps, stepQueue, type StepChoice } from "@/lib/step-queue";
 import { calendarDrop, type CalendarDropItem } from "@/lib/utils/calendar-drop";
-import { calendarRows, type CalendarRows } from "@/lib/utils/calendar-list";
+import type { CalendarRows } from "@/lib/utils/calendar-list";
 import { isLaterThanParent, judgeStep, type Due } from "@/lib/utils/deadline-question";
 import { listPull, pullOf, type PullRow } from "@/lib/utils/pull-deadlines";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -39,10 +38,8 @@ type Choice = CalendarDropItem & { title: string; due: SetDue; place: CalendarPl
 type Agreed = Due & { id: string };
 type PullAsked = { choice: Choice; agreed: Agreed | null; request: PullRequest };
 
-const readRows = async (): Promise<CalendarRows> => calendarRows(await (await getDataStore()).getCalendarItems());
 const languageNow = () => useLocaleStore.getState().language;
 
-const itemOf = ({ id, type }: CalendarDropItem, rows: CalendarRows) => (type === "node" ? rows.nodes : type === "bit" ? rows.bits : rows.chunks).find((row) => row.id === id);
 /** What holds the item's date; a project is not held to its parent's by a drop. */
 function parentOf(choice: Choice, rows: CalendarRows): Node | Bit | null {
   const parentId = itemOf(choice, rows)?.parentId;
@@ -58,9 +55,6 @@ function judge(choice: Choice, rows: CalendarRows): Judgement {
   return judgeStep(choice.due, { task: parent, project: rows.nodes.find(({ id }) => id === parent.parentId) ?? null });
 }
 const isAgreed = (agreed: Agreed | null, parent: Agreed): boolean => agreed !== null && agreed.id === parent.id && isAgreedDue(parent.id, agreed, parent);
-
-const isPastParent = (error: unknown) =>
-  error instanceof DeadlineConflictError || (error instanceof WriteRejectedError && error.rejection.code === "deadline_exceeds_parent");
 
 function sayPastProject(title: string) {
   const language = languageNow();
@@ -302,15 +296,6 @@ export function useCalendarDrop() {
     });
   }
 
-  async function clear({ id, type }: CalendarDropItem, title: string, taskId: string | null) {
-    const none = { deadline: null, deadlineAllDay: false };
-    if (type !== "chunk") {
-      takeNewDue(id, none);
-      return type === "node" ? updateNode(id, none) : updateBit(id, none);
-    }
-    if (taskId !== null) clearStepDate({ id, parentId: taskId, title }, { language: languageNow(), actions: { updateChunk, readChunks, readParents } });
-  }
-
   const handleDragOver = ({ over }: DragOverEvent) => setOverTargetId(over?.id ? String(over.id) : null);
   const handleDragCancel = () => setOverTargetId(null);
 
@@ -344,6 +329,7 @@ export function useCalendarDrop() {
       const choice = choiceOf(answer.due);
       return saveStep(choice, choice.step!, null, true);
     }
+    const clear = () => clearDate(type !== "chunk" ? { id, type } : { id, type, taskId: taskId! });
     switch (answer.kind) {
       case "none":
       case "own-day":
@@ -354,9 +340,9 @@ export function useCalendarDrop() {
         if (taskId === null) return dropWaitingDue(id);
         if (!stepQueue(taskId).isOnItsWay(id)) return stepQueue(taskId).takeBack(id);
         // The other date was sent already, and may hold: nothing is left to take back.
-        return answer.due === null ? clear(dropped, title, taskId) : save(choiceOf(answer.due), null);
+        return answer.due === null ? clear() : save(choiceOf(answer.due), null);
       case "clear":
-        return clear(dropped, title, taskId);
+        return clear();
       case "day": {
         const choice = choiceOf(answer.due);
         const isAsked = answer.earlierParent !== null || answer.pull.length > 0;

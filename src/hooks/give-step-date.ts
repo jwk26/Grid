@@ -3,14 +3,20 @@ import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-erro
 import { isReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
 import type { useChunkActions } from "@/hooks/use-chunk-actions";
+import { whileClearing } from "@/hooks/read-account-again";
 import { addDueByStep, duesByStep } from "@/hooks/waiting-due";
 import type { Language } from "@/lib/locale/language";
 import { stepQueue, type StepChoice, type StepDate } from "@/lib/step-queue";
 import { sameDue, type Due } from "@/lib/utils/deadline-question";
 
+/** No answer came, but the account shows that it was saved. */
+export const isKept = (error: unknown): boolean => error instanceof WriteOutcomeUnknownError && error.kept === true;
+
 /** Told already, or kept, or not known: a caller adds nothing. */
 export const isSilent = (error: unknown): boolean =>
   error instanceof WriteOfflineError || isReportedFailure(error) || (error instanceof WriteOutcomeUnknownError && error.kept !== false);
+
+const NO_DUE: Due = { deadline: null, deadlineAllDay: false };
 
 type Actions = Pick<ReturnType<typeof useChunkActions>, "updateChunk" | "readChunks" | "readParents">;
 
@@ -47,18 +53,37 @@ export function giveStepDate(
   });
 }
 
-/** Clears a step's date: what waits for the step is taken back with it, and a later answer to what was sent says nothing. */
-export function clearStepDate({ id, parentId, title }: { id: string; parentId: string; title: string }, rest: { language: Language; actions: Actions }): void {
-  const queue = stepQueue(parentId);
-  const mark = queue.choose(id);
+/**
+ * Clears a step's date: what waits for the step is taken back with it, and a later answer to what was sent says nothing.
+ * `onCleared`: the server has confirmed it, with what it took from the step. Without a date nothing is sent or said.
+ */
+export function clearStepDate(
+  mark: StepChoice,
+  { onCleared, actions, ...rest }: { bitId: string; language: Language; actions: Actions; onCleared: (before: { title: string; due: Due }) => void },
+): void {
+  let title = "";
+  let before: Due | null = null;
   giveStepDate(mark, {
     ...rest,
-    bitId: parentId,
-    due: { deadline: null, deadlineAllDay: false },
+    actions: {
+      ...actions,
+      readChunks: async (bitId) => {
+        const steps = await actions.readChunks(bitId);
+        title = steps.find(({ id }) => id === mark.stepId)?.title ?? title;
+        return steps;
+      },
+      updateChunk: async (...args) => {
+        const { error, taken } = await whileClearing("chunks", mark.stepId, () => actions.updateChunk(...args));
+        before = taken;
+        if (error !== null) throw error;
+      },
+    },
+    due: { ...NO_DUE },
     takesPlace: false,
     agreed: null,
     onEnd: (error) => {
-      if (error !== null && !isSilent(error) && queue.isNewest(mark)) showToast(toastCopy.rolledBackDeadline, title);
+      if (error === null || isKept(error)) return before === null ? undefined : onCleared({ title, due: before });
+      if (!isSilent(error) && stepQueue(rest.bitId).isNewest(mark)) showToast(toastCopy.rolledBackDeadline, title);
     },
   });
 }

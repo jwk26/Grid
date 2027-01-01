@@ -469,8 +469,15 @@ export function moveToastRows(language: Language) {
 }
 
 // A step dropped on a day of the Calendar past its project's deadline too (Phase 75, Task 363): it goes back.
+// A cleared date and its Undo (Task 365): a project and a task have a deadline, a step has a date.
 interface CalendarToastCopy {
   stepPastProject: string;
+  cleared: string;
+  stepCleared: string;
+  late: string;
+  stepLate: string;
+  notBack: string;
+  stepNotBack: string;
 }
 
 export const CALENDAR_TOAST_COPY = defineCopy<CalendarToastCopy>({
@@ -478,14 +485,44 @@ export const CALENDAR_TOAST_COPY = defineCopy<CalendarToastCopy>({
     ko: "프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요",
     en: "Couldn't move the date of '{name}' past the project's due date",
   },
+  cleared: { ko: "'{이름}'의 마감을 지웠어요", en: "Cleared the due date of '{name}'" },
+  stepCleared: { ko: "'{이름}'의 날짜를 지웠어요", en: "Cleared the date of '{name}'" },
+  late: {
+    ko: "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요",
+    en: "Couldn't bring back the due date of '{name}', as it's past the project's due date",
+  },
+  stepLate: {
+    ko: "할 일 마감보다 늦어 '{이름}'의 날짜를 되돌리지 못했어요",
+    en: "Couldn't bring back the date of '{name}', as it's past the task's due date",
+  },
+  notBack: { ko: "'{이름}'의 마감을 되돌리지 못했어요", en: "Couldn't bring back the due date of '{name}'" },
+  stepNotBack: { ko: "'{이름}'의 날짜를 되돌리지 못했어요", en: "Couldn't bring back the date of '{name}'" },
 });
 
 /** The copy table's row of each key (`copy-table.test.ts`). */
-export const CALENDAR_TOAST_ROWS: Readonly<Record<string, keyof CalendarToastCopy>> = { "알림-42": "stepPastProject" };
+export const CALENDAR_TOAST_ROWS: Readonly<Record<string, keyof CalendarToastCopy>> = {
+  "알림-36": "cleared",
+  "알림-37": "stepCleared",
+  "알림-38": "late",
+  "알림-39": "stepLate",
+  "알림-40": "notBack",
+  "알림-41": "stepNotBack",
+  "알림-42": "stepPastProject",
+};
 
 export function stepPastProjectRow(language: Language) {
   const { stepPastProject } = pickCopy(CALENDAR_TOAST_COPY, language);
   return { key: "step-past-project", tone: "failure", single: (title: string) => fillName(stepPastProject, title) } satisfies ToastRow<[string]>;
+}
+
+/** The toasts of a cleared date and of its Undo; each names its item and never merges. */
+export function clearedDateRows(language: Language) {
+  const copy = pickCopy(CALENDAR_TOAST_COPY, language);
+  const row = (key: string, tone: ToastTone, text: string) => ({ key, tone, single: (title: string) => fillName(text, title) }) satisfies ToastRow<[string]>;
+  return {
+    item: { cleared: row("date-cleared", "success", copy.cleared), late: row("undo-date-late", "failure", copy.late), failed: row("undo-date-failed", "failure", copy.notBack) },
+    step: { cleared: row("step-date-cleared", "success", copy.stepCleared), late: row("undo-step-date-late", "failure", copy.stepLate), failed: row("undo-step-date-failed", "failure", copy.stepNotBack) },
+  };
 }
 
 // A Favorite whose write failed (Phase 70, Task 323), in the device language.

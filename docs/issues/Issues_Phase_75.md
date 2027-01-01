@@ -30,6 +30,10 @@ Unattended run (user, 2027-01-02): Tasks 363 → 364 → 365, by the night order
 | 364 | Back or forward with a question open takes it away, and nothing is written | the same, then the browser's Back | the `popstate` listener there |
 | 364 | A late refusal asks again only when nothing else is open or dragged; else today's toast | only with a refused save | `canAskLate()` there |
 | 364 | When the question before was about a deadline that changed since, it comes again with the new one, also when it would only be moved less far | a second device | `isAgreed()` there |
+| 365 | The English of the six new toasts, such as "Cleared the due date of '{name}'" | a date cleared with the device in English | 알림-36 to 41 in `feedback.ts` and the copy table |
+| 365 | The 되돌리기 of a project's deadline is not held to the project above it, as its drop is not | a project in a project, cleared, the outer one's deadline moved earlier, then 되돌리기 | `writeDue()` in `use-calendar-actions.ts`, with `parentDeadline: "refuse"` |
+| 365 | A task or a step stands on its day again from the press on 되돌리기, while the account is still read | 되돌리기 on a slow connection | `showTask()` in `use-calendar-actions.ts` |
+| 365 | A second clear of the same item takes its older toast away | a task cleared, dated and cleared again within 6 seconds | `lastToasts` there |
 
 Order (user, 2027-01-01): Phase 75 is the next app phase after 70. The order of 73 and 76 is open; written so in the plan, SPEC, PROMOTION_MAP and DECISION.
 
@@ -320,7 +324,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: In Progress
-- Next: build, then the review of the built code
+- Next: the full gate and the Finish review
 - Open: none
 
 ### Log
@@ -339,3 +343,6 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
   - Learnings: Testing, dnd-kit.
 - Review (work plan): 1 a date that was never sent would be brought back in place of the stored one, 2 the bin of an undated row would say it was cleared, 3 a clear during the 되돌리기 would be written over, 4 a second look through `read` drops another step's date (medium, fix now) → all in the plan. Notes, low: the made-up server, what "there" means, SCHEMA's list, the English as a proposal, offline first, cases without an expected result → taken in; "the focus after `×` or 되돌리기 by key … probably ends on `body`" (older) → left, no `×` from Phase 76 on.
 - Decision: go-ahead on the work plan by the night order: nothing to decide, every finding taken in (user, 2027-01-02).
+- Each guard was taken out once in copies of the code, and a test failed each time. Found by the tests: a second press on the same clear took its toast away.
+- Browser (second database, a new guest with the board's data; week and month, 1920×960 and 1024×640, Korean and English): both cases of the acceptance; `×` and 되돌리기 by mouse, touch and key, a drop on the left list by mouse; a step put back from Home, its place unchanged; refused, a lost answer kept and not kept, 재시도, offline and back; the bin of an undated row sends nothing; the toasts of a trash, its Undo, a create and a refused Favorite as before (the toast helper and their rows are unchanged, so no run on the old code).
+- Review (the built code): 1 되돌리기 pressed while a newer day is on its way hid that day's refusal, 2 the older toast of an item wrote over a newer clear on its way, 3 a clear over a day on its way brought that one back although it was refused (medium, fix now) → fixed: it looks at the item first, and brings back what the account had. Notes, low: 4 the card jumped to the old day for a moment, 8 no `catch`, 9 Write feel, 10 tests → done; 5 to 7 → Unresolved.

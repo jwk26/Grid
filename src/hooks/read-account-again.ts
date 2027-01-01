@@ -48,6 +48,29 @@ export function placeToName<Parent extends string | null>(
   return storedRow(kind, id)?.parentId === parentId ? {} : { parentId, x, y };
 }
 
+/**
+ * Sends a clear. What it took: the last date that the server held until then. What shows can be one on its way, which the
+ * server may still refuse.
+ */
+export async function whileClearing(table: "nodes" | "bits" | "chunks", id: string, send: () => Promise<void>): Promise<{ error: unknown; taken: Due | null }> {
+  const { store } = getSessionController();
+  let taken: Due | null = null;
+  const note = () => {
+    const row = store.getBase()[table].get(id);
+    if (row === undefined) return;
+    const due = "time" in row ? { deadline: row.time, deadlineAllDay: row.timeAllDay } : { deadline: row.deadline, deadlineAllDay: row.deadlineAllDay };
+    if (due.deadline !== null) taken = due;
+  };
+  note();
+  const unsubscribe = store.subscribe(note);
+  const error = await send().then(
+    () => null,
+    (refusal: unknown) => refusal,
+  );
+  unsubscribe();
+  return { error, taken };
+}
+
 /** The item's date as the server holds it. */
 export function storedDueOf(kind: Kind, id: string): Due | null {
   const row = storedRow(kind, id);

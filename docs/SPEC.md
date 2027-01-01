@@ -1508,8 +1508,8 @@ One rule for the pointer and the keys (from Phase 75). Let go on its own day, no
 #### Clearing a date
 
 마감 지우기, 날짜 지우기 and a drop on the left list clear the date at once and ask nothing. Once the server has confirmed it a toast tells it, with 되돌리기 (use 5 of [Toasts](#toasts)): "'{이름}'의 마감을 지웠어요", for a step "'{이름}'의 날짜를 지웠어요".
-- **되돌리기** brings back the day, with its time when it had one. It moves no step, pulls nothing along and asks nothing. An item that was given a date meanwhile, on another device too, keeps that one: the account is read again before anything is sent.
-- **It can be refused** (user, 2026-12-31): a date may be later than its parent's, when the parent's was moved and the item was left, and the server compares again when it comes back. The toast says why: "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요", for a step "할 일 마감보다 늦어 '{이름}'의
+- **되돌리기** brings back the day, with its time when it had one. It moves no step, pulls nothing along and asks nothing. An item that was given a date meanwhile, on another device too, keeps that one: the account is read again before anything is sent. From the press on a task or a step stands on its day of the Calendar again, a project once it is sent (Phase 75 Task 365). Cleared, dated, trashed or gone meanwhile, nothing is sent and the toast goes.
+- **It can be refused** (user, 2026-12-31): a date may be later than its parent's, when the parent's was moved and the item was left, and the server compares again when it comes back; a project is not held to the one above it, as by a drop. The toast says why: "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요", for a step "할 일 마감보다 늦어 '{이름}'의
   날짜를 되돌리지 못했어요". Any other failure: "'{이름}'의 마감을 되돌리지 못했어요" (a step: 날짜를), with 재시도 as [Move to Trash](#move-to-trash-and-undo-from-phase-60) has it.
 
 #### Creating from a day
@@ -3515,7 +3515,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
 |---|---|---|
 | 1. Immediate | Position moves (Grid drag, Calendar reschedule, Chunk order), parent-change moves (a drop on a Node, a breadcrumb drop), field edits (title, description, icon, color, deadline, priority), completion toggles, creating Nodes, Bits and Chunks, and from Phase 70 adding, removing and moving a [Favorite](#favorites-from-phase-70) | Shown at once through the pending-write layer; on failure rolled back with a failure toast |
 | 2. Immediate hide | Trash and archive | The target hides at once and comes back on failure; the cascade is not predicted on the client, since descendants are reached only through the target |
-| 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…", and from Phase 73 the Undo of an archive and of a restore), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
+| 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…", as it is for the Undo of a [cleared date](#clearing-a-date), itself a write of group 1, and from Phase 73 the Undo of an archive and of a restore), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
 | 4. Inbox/Triage commands | The SCHEMA atomic commands | Their pending/reconciling UI and reconcile contract, as built (S28); from Phase 78 the loader alone, and a toast when it was not done ([What became of a command](#what-became-of-a-command)) |
 
 - Ordinary writes stay last-write-wins: no expected version (S15).
@@ -3787,6 +3787,8 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | 알림-19 | — |
 | Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | 알림-20; 알림-21 for a card with projects inside, whose target is not itself the deepest | — |
 | A step dropped on a day of the Calendar past its task's deadline and its project's too (from Phase 75, in the device language; user, 2027-01-01) | 알림-42 | — (a repeat shows the newest name) |
+| A date cleared on the Calendar, with 되돌리기 (from Phase 75, in the device language; user, 2027-01-01) | 알림-36, for a step 알림-37 | — (never merged: each names its item; a second clear of an item on the Calendar takes its older toast away) |
+| Its 되돌리기 refused for the parent's date; failed for another reason, with 재시도 (as above) | 알림-38, for a step 알림-39; 알림-40, for a step 알림-41 | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |

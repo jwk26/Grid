@@ -3,6 +3,7 @@ import type { DragEndEvent } from "@dnd-kit/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCalendarDrop } from "@/hooks/use-calendar-drop";
 import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor } from "@/lib/dnd-sensors";
+import { toastCopy } from "@/lib/copy/feedback";
 import { WriteRejectedError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
 import { calendarRows } from "@/lib/utils/calendar-list";
@@ -16,9 +17,18 @@ import { useLocaleStore } from "@/stores/locale-store";
 const store = vi.hoisted(() => ({ updateNode: vi.fn(), updateBit: vi.fn(), updateChunk: vi.fn(), getCalendarItems: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), getChunks: vi.fn() }));
 const data = vi.hoisted(() => ({ stored: {} as object }));
 vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => data }));
-const toasts = vi.hoisted(() => ({ showToast: vi.fn(), showToastIn: vi.fn() }));
+const toasts = vi.hoisted(() => ({ showToast: vi.fn(), showToastIn: vi.fn(), showActionToast: vi.fn(() => "toast"), closeToast: vi.fn() }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
 vi.mock("@/lib/feedback/toast", () => toasts);
+// What the server holds: the same rows.
+vi.mock("@/lib/auth/session", () => ({
+  getSessionController: () => ({
+    store: {
+      getBase: () => Object.fromEntries(Object.entries(data.stored as Rows).map(([table, rows]) => [table, new Map(rows.map((row: Node | Bit | Chunk) => [row.id, row]))])),
+      subscribe: () => () => {},
+    },
+  }),
+}));
 
 const NONE = { deadline: null, deadlineAllDay: false };
 type Date_ = { deadline: number | null; deadlineAllDay: boolean };
@@ -160,10 +170,11 @@ describe("what changed during the drag", () => {
     expect(writes()).toHaveLength(1);
     expect(toasts.showToastIn).not.toHaveBeenCalled();
   });
-  it("still throws an error nobody reported", async () => {
-    withDate("node", allDay(10));
-    store.updateNode.mockRejectedValue(new Error("bug"));
-    await expect(mount().current.handleDragEnd(event("node", LIST, "placed"))).rejects.toThrow("bug");
+  it.each(KINDS)("%s: tells a clear that failed with an error nobody reported", async (type) => {
+    withDate(type, allDay(10));
+    for (const write of [store.updateNode, store.updateBit, store.updateChunk]) write.mockRejectedValue(new Error("bug"));
+    await drop(mount(), type, LIST, "placed");
+    expect(toasts.showToast.mock.calls).toEqual([[toastCopy.rolledBackDeadline, IDS[type]]]);
   });
 });
 
