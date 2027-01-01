@@ -1443,6 +1443,9 @@ Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phases 
 - A row shows the project's icon, a task's circle or an idea's note, the title, the deadline as plain grey text, the number of items inside
   or of an idea's rows, and the days left: 1 to 3 days in red text, the last day 오늘 삭제 예정 on red. A project that came from the Archive
   has the tag 아카이브.
+- The days left and 영구 삭제일 name the day on which the item really goes (user, 2027-01-01): 30 days after 삭제일, but for a project that holds a
+  task deleted later than it, directly inside, 30 days after that task, since the project waits for it (SCHEMA Key Queries, Trashed items; Hook 6). So 이사 with
+  2 days of its own and 메모, deleted today, says 30일 남음, and 메모 inside says the same. 삭제일 and the order stay those of the item itself.
 - The number of items counts everything inside in Trash, what was deleted earlier too; steps are not counted.
 - Empty: one box, 휴지통이 비었어요, without search, sort and 휴지통 비우기.
 

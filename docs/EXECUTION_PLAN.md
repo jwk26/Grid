@@ -2328,6 +2328,7 @@ visual judgment. 340 can be left out without touching the others, if the time is
     `undo_trash_node()` and `unarchive_bit()` answer as before.
   - `undo_restore(p_undo jsonb)`, for both states. What a move to Trash or an archive takes along stands in `internal.trash_ids()` and in the body of `archive_node()`; the rule is called, not written again. For an idea the staged candidates go as in
     `trash_scratch()`, by one shared statement.
+  - The cleanup leaves a project in Trash as long as a task directly inside it has not had its own 30 days (SCHEMA Hook 6, "A task's own date counts too"; user, 2027-01-01): one condition, for the roots and for the walk of `internal.purge_closure()`.
 - `src/lib/db/supabase-calls.ts`, `datastore.ts`, `supabase-store.ts`, `command-schemas.ts` and tests: `restoreNode()`, `restoreBit()` and `unarchiveNode()` return the undo value, or `null`, with whether the item went to Home; `undoRestore(undo)`, server-confirmed, on the chain of the item, with
   its verdict: the item has its former time again. The value is handed back as it came and never written anywhere.
 - `src/lib/dev/state-switch.ts`: `undoRestore` joins the injectable writes; `database.types.ts` (generated).
@@ -2351,7 +2352,8 @@ with both projects, and a later restore of 집안일 brings everything that it w
   집안일 restored from the Archive, its task b sent to Trash, the Undo, after which b is in Trash with an `archivedAt` and can be restored into 집안일; 집안일 with 이사 inside restored from Trash, and once from the Archive, then 이사 archived, the Undo, after which 이사 has its own cover and its new date; the item
   itself moved, trashed again, archived, deleted; the former parent moved, moved to a level that leaves no room, moved into the item, restored, deleted; a Favorite set; an idea with a new candidate.
 - **Values:** `undo` null, no object, without `id`, with a time below 0, in the future, null for the named state, an unknown state, an id twice, `state: "archive"` with a Bit as `id` and with a Bit's time an hour from its Node's, another account's id, a system Node, a Chunk's id, 1,000 entries; the same call twice; `invalid_input`, `invalid_target`, `not_found` and `applied` without a write, each with nothing written.
-- **30 days:** a former time older than 30 days, then the cleanup.
+- **30 days:** a former time older than 30 days, then the cleanup. A task sent to Trash between the restore and its Undo, in the item and in a project above: it keeps its 30 days, and so does its project; then both go; what else in it has expired goes before; the project above
+  goes by its own date; a delete by hand and Empty Trash take both.
 - **All:** every written row's `version` raised once and in `changes`, proven once by leaving a row out; cross-account; against a trash, a restore, an archive, an unarchive, a permanent delete, Empty Trash, the cleanup, a create inside, a move, `set_favorite()`, a Stage of the idea and
   `restore_account()` on one tree, in both orders, with no deadlock beyond those that SCHEMA Locks names; the calls of the deployed code; the time on the limit-sized account.
 - **The store:** answered, refused, unknown (kept, not kept, unsettled), offline, an account left before the answer. The `expert` review.
@@ -2769,7 +2771,7 @@ App lane, branch `phase-74/trash`, after Phase 73. The list and the selected ite
 ### Task 350: [ ] What the Trash holds, at every depth
 
 **Files and actions:**
-- `src/lib/utils/trash-contents.ts` (new, pure, with tests), by SCHEMA Key Queries, Trashed items: the rows of the list in both orders; the tree of one with steps and an idea's rows; the numbers; the days left; which items were deleted earlier; what a restore of an item brings with it; the search at every depth with the way to each match; the next selection after a row goes and after an inner restore.
+- `src/lib/utils/trash-contents.ts` (new, pure, with tests), by SCHEMA Key Queries, Trashed items: the rows of the list in both orders; the tree of one with steps and an idea's rows; the numbers; the day on which an item goes for good and the days left, by the rule of Key Queries (a project waits for a task deleted later directly inside it; user, 2027-01-01); which items were deleted earlier; what a restore of an item brings with it; the search at every depth with the way to each match; the next selection after a row goes and after an inner restore.
 - `src/hooks/use-trash.ts` (new, with tests): the above, live, from one read, `null` until it is read, with steps and rows; `getTrashedItems()` gives them too. `use-trash-data.ts` stays until Task 352.
 
 **Dependencies:** this phase's lifecycle gate.
@@ -2782,7 +2784,7 @@ App lane, branch `phase-74/trash`, after Phase 73. The list and the selected ite
 
 **Observable acceptance:** none on screen. From tests with the board's items: nine rows in the order of `trash/rest`; the project of `sep-child` has five items inside, one of them deleted earlier.
 
-**Verification:** gate; tests on trees of three levels: a project, a task and an idea in one order, equal times; a top row whose project is live, in the Archive, deleted, or whose grandparent alone is in Trash; one deleted earlier, 5,000 and 5,001 ms; from the Archive; steps not counted; what comes along compared on made-up trees with `restore_node()` and `restore_bit()` by the rule that the database suite writes apart; 30, 3, 1 and 0 days left, over midnight and a
+**Verification:** gate; tests on trees of three levels: a project, a task and an idea in one order, equal times; a top row whose project is live, in the Archive, deleted, or whose grandparent alone is in Trash; one deleted earlier, 5,000 and 5,001 ms; from the Archive; the days of a project with a task directly inside deleted later, earlier, in the Archive or deeper, compared with `cleanup_expired_trash()` by the rule that the database suite writes apart from the SQL; steps not counted; what comes along compared on made-up trees with `restore_node()` and `restore_bit()` by the rule that the database suite writes apart; 30, 3, 1 and 0 days left, over midnight and a
 change of the clock; the search over kinds and depths, spaces, several matches, a match in a row and inside it; the next selection at the top, in the middle, at the end, alone, during a search; a loop of parents; 1,000 rows, their time in the ledger.
 
 **Commit message:** `feat(trash): what the Trash holds, at every depth`.
