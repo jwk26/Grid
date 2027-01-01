@@ -396,7 +396,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 
 ### Current state
 - Status: In Progress
-- Next: stage 3, the documents, then Finish
+- Next: Finish: the gate, then the browser checks and the Finish review once the local database is free (Phase 72 holds it since 16:53 and has reset it)
 - Open: none
 
 ### Log
