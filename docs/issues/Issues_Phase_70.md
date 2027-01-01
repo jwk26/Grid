@@ -391,3 +391,33 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Not checked: the comparison scene `sidebar-sys-menu`, whose new difference is in the maps' README; the menu's mark and the motion in forced-colours mode; "A real Korean input method: I only simulated an open syllable"; "Safari, and a real touch device"; 모든 프로젝트가 즐겨찾기에 있어요 "and the no-project message on screen"; "The Ideas page's leave question, a toast's 열기 over the chooser, and the pulling window's answer for the project alone"; "A project deleted for good in another tab"; the launcher's own list on screen (its code is unchanged but for the empty message).
 - Lesson: a list with something left out still has to name it in the paths of the rest → look at a path, not only at which rows there are. `cn()` keeps `animate-none` beside `animate-out`, and jsdom reads no stylesheet → look at a layer's last frames in the browser.
 - Review: 1 the wrong place of a project inside a Favorite (medium, fix now) → fixed. 2 the other dotted slot (medium, fix now) → fixed. 3 the focus after an edit window that closes by itself (medium, fix now) → fixed. 4 a quick ⌘K after a choice (medium, fix now) → fixed. 5 the closing chooser jumps (medium, fix now) → fixed.
+
+## Task 328 — Dragging into, inside and out of the Favorites, and moving by key
+
+### Current state
+- Status: In Progress
+- Next: stage 1, a project's card into the Favorites
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, a project's card into the Favorites** (`User looks at or decides: none`; seen with stage 2).
+    - `utils/favorites.ts`: the place from a height over the rows, measured at each move; on the rail capped at the last one shown. A place in the open drawer counts after those on the rail: above its first row is the drawer's front.
+    - `grid-dnd.ts`, `drop-answer.ts`: one unseen drop target for each place, outside the Favorites' own context; the answer `favorite` with its place, none for a task, a Favorite, a built-in Node or one that has gone. `use-dnd.ts` sends one `add`.
+    - The Favorites: lit with their words, the line, the slot as target, "+1" one higher; dim when the Grid's answer has no use for them, and on the Calendar. Nothing moves under the pointer as they light up.
+  - **Stage 2, a Favorite's own drag** (`User looks at or decides: both kinds of drag, three pictures that nothing draws, the words, the proposals`).
+    - `favorites/favorite-drag.tsx`, `use-favorite-drag.ts` (new): a context of its own in the part, with the Grid's sensors. By key the place is a number that the drag keeps. It sets `useEscapeLayer` and `dragActive`, cleared as the part goes.
+    - Drawn and spoken: the strip of keys, 즐겨찾기에서 제거 at the pointer, `accessibility` with new rows.
+    - The rail's arrows, the menu keys and the touch hold stand aside during a drag; a modifier lifts and drops nothing.
+    - A press on a Favorite no longer closes the open drawer, its click does. `Esc` ends the drag alone, as in `chunk-pool.tsx`. Only a drawer that the move opened closes, at every end but a drop in it. The drawer's box and the gap before it never remove.
+    - The old place stays empty until the new order shows or the write has ended. The focus follows the Favorite between rail and drawer, after a refusal too.
+    - Nothing is sent when the Favorite has gone, the address has changed or the place is its own.
+    - `use-favorite-motion.ts` starts from where it was let go.
+    - `grid.json`: the 8 scenes, compared before the look.
+  - **Stage 3, the rest** (`User looks at or decides: none`): SPEC, DESIGN_TOKENS, `ko-copy.tsv`, the maps' README.
+  - **Proposals, shown at stage 2:** what is held stands beside the rail, not over it, card and Favorite alike (board: a Favorite partly over it). On its own place the empty place turns lime, as on a Grid. Inside the drawer, what is held by key stands at the drawer's right.
+  - **Words, proposed:** '{이름}', 즐겨찾기 {n}번째, with 들었어요, 에 놓았어요 and 로 돌아왔어요 as on a Grid; '{이름}', 즐겨찾기에서 제거; '{이름}', 즐겨찾기 {n}번째에 추가. The English at the look.
+  - **Verification:** tests first, by the plan's list; each guard taken away once; a mounted drop of a card again after stage 2. The gate without `test:db` and `check:edge`. In the browser, with the hold file: the plan's list, a typed time beside the path, twelve Favorites at 1024×640 with the drawer scrolling, a page change in mid-drag, Back on the production build.
+  - Learnings: React Patterns, Radix UI, dnd-kit, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 9 to fix now, all medium (the drawer's front; the keys without cells; `Esc` and the drawer; how a drag is registered; an old place empty for good offline; the card's targets; parts not named; a near miss at the drawer; going back outside the window against the decision of 2026-12-27) → in the plan, the last proposal dropped. Notes → in the plan.
+- Decision: go-ahead on the work plan (user, 2027-01-01).
