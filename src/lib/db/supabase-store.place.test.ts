@@ -353,9 +353,13 @@ describe("a step that is placed by its date as the request goes out", () => {
 
   it("first, with the task's deadline in the same call", async () => {
     const t = await setup();
-    void t.date(C, 20, [], { extendParent: true });
+    const settled = t.date(C, 20, [], { extendParent: true });
     expect(await t.shown()).toBe("c20 a25 b27");
     expect(t.requests[0].args).toMatchObject({ p_extend_parent: true, p_place: { after: null } });
+    await t.requests[0].answer();
+    expect(await settled).toBeNull();
+    expect(t.server()).toBe("c20 a25 b27");
+    expect(await t.shown()).toBe("c20 a25 b27");
   });
 
   it("where no row moves it sends no place, and gaps stay", async () => {

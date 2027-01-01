@@ -3550,7 +3550,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   After an unknown outcome or a refusal of a Favorite write, or of a trash or an archive that waits with them,
   the next of them also waits for the refetch that follows, for one `REQUEST_TIMEOUT_MS` at most, since its
   place is counted from those rows. From Phase 75 a step's date that takes its place waits in the same way after an
-  earlier write of its task or of a step shown in it that ended without an answer, or with a refusal that a read follows, and starts that read when none is on its way; but when no read comes, it is not sent and ends as a
+  earlier write of its task or of a step shown in it that ended without an answer, with a refusal that a read follows, or with an answer that named a row that has gone, and starts that read when none is on its way; but when no read comes, it is not sent and ends as a
   failed write, since a step named from old rows would stand in the wrong place for good, with nothing told. A move of a Favorite whose add failed is not sent and ends as a failed write (Phase 70).
 - An Inbox command that would pass an account limit (Breakdown Add, a
   placement result) returns `rejected` with `account_limit`. The Inbox shows it
