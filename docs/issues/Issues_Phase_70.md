@@ -474,8 +474,8 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 ## Task 329 — The theme window
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: the user looks at stage 1, in a window prepared for them; then Finish with its review. The window: http://localhost:5290/, a guest's demo, four tabs: 1 Home in Korean with the theme window closed, 2 English with it open (both 1920×960), 3 open at 1280×720, 4 open at 1024×640; no forced state; the hold file is taken for it
+- Status: In Progress
+- Next: the Finish review, then Task 329 acceptance
 - Open: mi-11
 
 ### Log
@@ -499,6 +499,7 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 - Decision: go-ahead on the work plan, by the away order (user, 2027-01-01), since the review left nothing for the user.
 - Stage 1 built, with stage 2 in the same commit, since the documents and the swatches belong to the code that changed. The pictures show five projects each, moved by the script. The 4 comparisons show no difference but those in the maps' README; the window is the app's own (corners, edge, shadow).
 - Review (stage 1): nothing to fix now. Notes, all low: the closing window still took a choice, so `Esc` `Enter` could write over a stored Ink → fixed, with a test; a theme without a picture had no edge in forced colours → fixed; the browser's Forward → mi-11; the focus after a right-click outside → Checkpoint; the status columns of the copy rows stay as in the rows moved before. These fixes are seen by the review at Finish.
+- Decision: stage 1 accepted as shown, with the four [proposal] choices: the moved projects in the pictures, Appearance on the rail, the arrows, the crops (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: `theme-window.tsx`, `theme-previews.ts`, `public/theme-previews/` (new) in place of `color-theme-toggle.tsx`; the dialog part's kind `theme`; `launcher-open.ts` and `menu-part.tsx` (a toast closes the window); the blur rule of `breakdown-panel.tsx`; `run.mjs previews`; the comparison map; the swatches are gone; SPEC and DESIGN_TOKENS.
