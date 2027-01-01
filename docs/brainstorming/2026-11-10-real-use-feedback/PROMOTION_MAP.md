@@ -584,7 +584,7 @@ When it is opened after Phase 79 is deployed it takes the `reconcile_*` function
 ### 3.11a Phase 80 (db): the demo items at a first sign-up, and what a backup holds
 
 - **Decisions:** DECISION "Visual stage bundle 10". Closes N15.
-- **What it does:** the marks of the demo items, their clearing at the first entry as an account, and the number of a guest's items; the backup function's mode `contents`; what §3.10b holds.
+- **What it does:** the marks of the demo items, their clearing at the first entry as an account, and the number of a guest's items; the backup function's mode `contents`; the alert about a first backup counted from the day a guest became an account, and Phase 62 mi-2 and mi-3; what §3.10b holds. The daily cleanup also takes sign-ins that never became an account (user, 2027-01-01; Task 427).
 - **Waits for** the deploy of Phase 73, and for 72 and 77 by order (one DB phase at a time). No scene and no screen change. The identity link was measured before it (2027-01-01).
 
 ### 3.12 First-visit guide and help
@@ -880,6 +880,15 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
 | Phase 70 mi-8, mi-11, mi-12 | the account phase (§3.11) |
 | Phase 70 mi-10 | risk check before the link (§3.15) |
 
+Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phase 65 mi-1 has nothing left: its breadcrumb part closed in Phase 68.
+
+| Row | Phase |
+|---|---|
+| Phase 51 mi-4 | 81 (Task 412) |
+| Phase 48 mi-1 (the close alone; the neumorphism buttons stay with 16); Phase 56 mi-2 (Default; retro-mac again in 15); Phase 60 mi-34; Phase 70 mi-8, mi-11, mi-12 | 82 (Tasks 419, 420 and 418) |
+| Phase 62 mi-2 and mi-3, which waited for the next DB phase that changes the backup function or its suites | 80 (Task 428) |
+| No row yet: what Phase 82 leaves out, if the user takes out Task 426, or 425 with 429 and 426 | a new row then, with the text of the task |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -1041,3 +1050,5 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
 - 2027-01-01 — bundle 10 `/craft-docs` (Phase 80, db, then Phases 81 and 82, app; user's answers in the real-use DECISION "Visual stage bundle 10"), before bundles 7 to 9 are built, the
   sixth exception to "one bundle at a time". Phase 11 becomes two phases, 35 and 44 scenes, counted against `table.ts`; none moved. Phase 80 is the DB phase of §3.10b. The identity link was measured with the user before the plan. The way of a first
   sign-up is put off until the user has looked at other products.
+- 2027-01-01 — bundle 10 plan: Phase 80, Tasks 406–409, 427 and 428, Phase 81, Tasks 410–416, and Phase 82, Tasks 417–426 and 429. The check of an account chosen the second time is a task of its own (426), which can be left out without the rest of signing in from a guest (user). What they share with
+  Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").

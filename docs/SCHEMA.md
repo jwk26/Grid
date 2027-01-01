@@ -1456,7 +1456,8 @@ after the later of the account's creation and `backups_since`; flow review
 R2-G1), counted once: those whose 36-hour mark falls in (`last_summary_at`,
 `as_of`] and sends that
 count with the one summary call, so `service_role`
-needs no right in `auth` (W13). A missing Vault entry sends nothing, so no
+needs no right in `auth` (W13). **From Phase 80** the creation of such an account is the later of its user's and its first identity's other than email: a guest
+that became an account would otherwise carry a mark that lies in the past, or too near. A missing Vault entry sends nothing, so no
 summary ping reaches Healthchecks.io and its missing-ping alert fires
 (backup B12).
 
@@ -1800,8 +1801,11 @@ never touched are then removed, once.
   | Item | Its content |
   |---|---|
   | Project | title, icon, colour, deadline with its all-day flag |
-  | Task | title, description, icon, priority, status, deadline with its all-day flag, and of each step its id, title, description, status and date; not the order of the steps |
-  | Idea | title, and of each row its id and text; not whether the row is staged or placed, nor the order |
+  | Task | title, description, icon, priority, status, deadline with its all-day flag, and of each step its id, title, description, status and date with its all-day flag; not the order of the steps |
+  | Idea | title, description, deadline and steps as a task's, since today's task window can open an idea by its address, and of each row its id and text; not whether the row is staged or placed, nor the order, nor its status (an idea only kept as done goes) |
+
+  `past_deadline_dismissed` is no content. The list of columns is fixed with the marks: a column added later does not enter it for marks that exist, or every demo item would read as edited. A parent's deadline extended, a deadline pulled along
+  and a status that follows the steps change content, so such an item stays.
 
   Comparing content, and not `mtime` or `version`, is needed: a project's `mtime` also moves when something enters or leaves it, and a
   row's `version` rises alike for an edit and for a stage, with no time beside it.
@@ -1812,13 +1816,14 @@ never touched are then removed, once.
   It is not moved to Trash and no backup holds it: a guest has none. The system Nodes are never touched. No rest of a kept item changes: no
   `mtime`, no `version`, no cell.
 - **When.** `ensure_account()` does it after step 1, when the caller is not a guest and has a `demo_marks` row, and deletes that row in the same
-  transaction; so a closed tab is caught up at the next entry, a second call finds nothing to do, and a guest's items are never cleared. Its answer
+  transaction; so a closed tab is caught up at the next entry, a second call finds nothing to do, and a guest's items are never cleared. What stays is chosen by a
+  new statement after the locks are held, and every deleted id is in `changes`. Its answer
   gets `result.demo_cleared`, the number of projects, tasks and ideas removed, for SPEC's one toast; the key is missing when nothing was done.
 - **No mark, nothing removed:** a guest seeded before Phase 80 has no row and keeps every item if it signs up.
 - **The locks** are those of `restore_account()`, which also replaces rows across the whole account, so that a write of another tab waits or is refused.
 - **`count_guest_items()`**, exposed and read-only, answers the number of projects, tasks and ideas that would stay, without the projects that stay only
   for what is in them, and 0 for an untouched guest. Both use one `internal` function for the rule, so the number that the visitor is told is
-  the number that the sign-up would keep. A caller without marks gets the number of items created after `seeded_at`. It is owned by `griddo_writer`, since no client role reads the marks.
+  the number that the sign-up would keep. A guest without marks gets `null`, since its edits cannot be told, and the app then asks without a number. It is owned by `griddo_writer`, since no client role reads the marks.
 - **Expand:** until Phase 82 no account that is not a guest has a `demo_marks` row, so the deployed code never meets a clearing; the close counts such accounts, 0.
 
 ### Account deletion
@@ -1902,7 +1907,9 @@ job is owned by `postgres`, the one role that can delete from `auth.users`.
 Task 218 proved `pg_cron` on the free plan (off by default; the Task 238
 migration enables it), so the S22 fallback, a scheduled GitHub Actions call,
 is not used. Real accounts
-are never deleted automatically (S23).
+are never deleted automatically (S23). **From Phase 80** (user, 2027-01-01) with one exception: an auth user who is no guest, has no `accounts` row,
+and whose creation and last sign-in are both more than 7 days ago, someone who signed in and never entered. It is deleted one at a time, checked again under
+its lock, as a guest without a row is; it has no data and no backup.
 
 ### Account backup
 
@@ -1977,6 +1984,7 @@ rule changes every fingerprint once, as an added column does.
   clock plus the longest statement timeout plus a margin (150 s + 30 s
   < 5 minutes on the free plan). On a paid plan (400 s) the threshold, the
   wall clock and SPEC's `EDGE_REQUEST_TIMEOUT_MS` change together.
+- **From Phase 80** a run that has stored its dated file clears `last_fingerprint` at once, and `backup_finish()` writes the new one, so a run that fails in between never leaves an older fingerprint to compare with (Phase 62 mi-2).
 - Status is judged from `last_checked_at`, an unchanged account included; the
   date shown is `last_file_at`. The scheduled run picks accounts by
   fingerprint, not by modification time, which would miss Chunk edits.

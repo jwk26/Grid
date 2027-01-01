@@ -2083,6 +2083,8 @@ Example: a guest wrote five tasks, and signs in with GitHub.
 - **Another account chosen the second time** (user, 2027-01-01): an account that was never used is not entered until the visitor was told. The guest stays meanwhile, and a window says 처음 쓰는 계정이에요 with
   게스트로 계속 and 새 계정으로 시작. This check is a task of its own, which can be
   left out without the rest of signing in from a guest (user). Then that account opens at once and empty, the guest's items are gone, and the visitor had only been told that they cannot be seen again, not that the account is a new one. Not chosen: taking the items along, which needs a function that deletes the new, empty account and a third trip to Google.
+- **A sign-in that never became an account here is deleted after 7 days** by the daily cleanup (user, 2027-01-01; Task 427), since its name and email would otherwise stay with no way to delete them. It is an exception to S23 (real accounts are never deleted automatically), for users without any data here. The same provider's account can then sign up
+  from a guest and take the items along.
 - **What counts as touched** when the demo items are cleared at the first sign-up:
   - Only what was edited stays. What was moved or made a Favorite was not touched (user).
   - **An idea of the demo** stays only if a row was added, edited or deleted; a row staged or placed does not count. A task that a placement made is the visitor's and stays (user).
@@ -2106,6 +2108,8 @@ Example: a guest wrote five tasks, and signs in with GitHub.
   - **Edited or only moved** is told by the content, kept as a mark when the demo items are copied: today's columns cannot tell an idea's row that was edited from one that was staged. A change taken back counts as none; a guest from before the DB
     phase has no marks and keeps every item.
   - The number in "항목 {n}개" comes from the server by the same rule, with edited demo items in it; projects, tasks and ideas are counted, steps not. If it cannot be read the question stands without a number (new words).
+  - A demo idea that was only staged, placed or kept as done goes at the sign-up; one that got a row, lost one or had its text changed stays.
+  - Found by the flow review: the owner's alert about a missing first backup is counted from the day a guest became an account, not from the guest's first visit.
   - If the recent items of a backup cannot be read, the restore is asked without them.
 - **Put off: the way of someone who signs up for the first time** (user, 2027-01-01; map §3.15). It is the first screen that a visitor sees after trying Grid as a guest and deciding to
   sign up, so the user first looks at how real SaaS products do it, gathers references and settles a rough direction; then it is discussed again. Nothing about it is chosen: not one window or two
