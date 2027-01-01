@@ -106,14 +106,14 @@ async function drop() {
   await settle();
 }
 const part = () => document.querySelector<HTMLElement>('[data-slot="sidebar-favorites"]')!;
-/** The part as a picture: each Favorite by its id, `|` the place that opens, `_` a slot. */
+/** The part as a picture: each Favorite by its id, `|` the place that opens, `_` a slot, `+` the drawer's button. */
 const drawn = () =>
   [...part().children].map((child) => {
     if (child.matches('[data-slot="sidebar-gap"]')) return "|";
     const entry = child.querySelector<HTMLElement>("[data-rail-stop]");
     if (entry === null) return "";
     if (entry.dataset.sidebarKey === "slot") return "_";
-    return entry.dataset.sidebarKey === "drawer" ? `+${entry.getAttribute("aria-label")!.match(/\d+/)![0]}` : entry.dataset.railStop!.replace("favorite:", "");
+    return entry.dataset.sidebarKey === "drawer" ? "+" : entry.dataset.railStop!.replace("favorite:", "");
   }).filter(Boolean).join(" ");
 const dimmed = () => [...document.querySelectorAll<HTMLElement>("[data-sidebar-key][data-dim]")].map(({ dataset }) => dataset.sidebarKey);
 
@@ -148,13 +148,13 @@ describe("a project's card over the Favorites", () => {
   });
 
   it.each([
-    [1, 5, "f0 | f1 f2 f3 +1", 1, 5],
-    [4, 40, "f0 f1 f2 f3 | +1", 4, 5],
-  ])("with all places taken stays where it is let go, and the button counts one more (row %i)", async (row, y, picture, place, count) => {
+    [1, 5, "f0 | f1 f2 f3 +", 1, 5],
+    [4, 40, "f0 f1 f2 f3 | +", 4, 5],
+  ])("with all places taken stays where it is let go, and the last goes into the drawer (row %i)", async (row, y, picture, place, count) => {
     show({ favorites: some(count) });
     await lift();
     // Not before the card is over them.
-    expect(drawn()).toBe(`f0 f1 f2 f3 f4${count > 5 ? ` +${count - 5}` : ""}`);
+    expect(drawn()).toBe(`f0 f1 f2 f3 f4${count > 5 ? " +" : ""}`);
     expect(dimmed()).toHaveLength(8);
     await moveTo(34, TOP + row * STEP + y);
     expect(drawn()).toBe(picture);
@@ -194,7 +194,7 @@ describe("a project's card over the Favorites", () => {
     show({ favorites: some(7) });
     await lift();
     await moveTo(34, TOP + 5 * STEP + 20);
-    expect(drawn()).toBe("f0 f1 f2 f3 f4 +3");
+    expect(drawn()).toBe("f0 f1 f2 f3 f4 +");
     expect(document.querySelector('[data-sidebar-key="drawer"]')).toHaveAttribute("data-taking");
     await act(() => new Promise((done) => setTimeout(done, 500)));
     expect([...document.querySelector('[data-slot="sidebar-drawer-rows"]')!.children].map(({ textContent }) => textContent)).toEqual(["", "P f5", "P f6"]);
@@ -219,7 +219,7 @@ describe("a project's card over the Favorites", () => {
     await moveTo(34, TOP + 5 * STEP + 30);
     // The button that came there is no drawer yet.
     await moveTo(34, TOP + 5 * STEP + 31);
-    expect(drawn()).toBe("f0 f1 f2 f3 | +1");
+    expect(drawn()).toBe("f0 f1 f2 f3 | +");
     await drop();
     expect(store.setFavorite.mock.calls).toEqual([["card", 4]]);
     expect(chip).not.toBeInTheDocument();

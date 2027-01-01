@@ -64,6 +64,8 @@ export function AccountButton({
   const [shown, setShown] = useState<"account" | "backup" | null>(() =>
     controller.hasSignInError() ? "account" : variant === "account" && isRestoreHeld(restore.state) ? "backup" : null,
   );
+  // The account window takes the place of the backup window it led to.
+  const [isBackFromBackup, setIsBackFromBackup] = useState(false);
   const { state: restored, clearNotice } = restore;
   useEffect(() => {
     if (restored.notice === null) return;
@@ -103,7 +105,10 @@ export function AccountButton({
   // Neither window has a trigger that Radix knows. The other window or a new page may have the focus already.
   function giveFocusBack(event: Event) {
     event.preventDefault();
-    if (isFocusFree()) entryRef.current?.focus();
+    if (!isFocusFree()) return;
+    // One that opened again while it still faded out takes no focus by itself.
+    const open = document.querySelector<HTMLElement>('[role="alertdialog"][data-state="open"]');
+    (open?.querySelector<HTMLElement>('[data-slot="account-row"]') ?? open ?? entryRef.current)?.focus();
   }
 
   return (
@@ -144,10 +149,12 @@ export function AccountButton({
         variant={variant}
         open={shown === "account"}
         signInError={signInError}
+        isBackFromBackup={isBackFromBackup}
         onBackup={() => setShown("backup")}
         onCloseAutoFocus={giveFocusBack}
         onOpenChange={(next) => {
           setShown(next ? "account" : null);
+          setIsBackFromBackup(false);
           if (!next) setSignInError(null);
         }}
       />
@@ -157,8 +164,15 @@ export function AccountButton({
           backup={backup}
           open={shown === "backup" && restore.state.view.phase === "idle"}
           restore={restore}
+          onBack={() => {
+            setIsBackFromBackup(true);
+            setShown("account");
+          }}
           onCloseAutoFocus={giveFocusBack}
-          onOpenChange={(next) => setShown(next ? "backup" : null)}
+          onOpenChange={(next) => {
+            setShown(next ? "backup" : null);
+            setIsBackFromBackup(false);
+          }}
         />
       ) : null}
     </>

@@ -28,8 +28,10 @@ function restoreStub(notice: UseRestore["state"]["notice"] = null): UseRestore {
 }
 
 function mount(b = backup(), r = restoreStub()) {
-  render(<BackupDialog open onOpenChange={vi.fn()} backup={b} restore={r} />);
-  return { b, r };
+  const onBack = vi.fn();
+  const onOpenChange = vi.fn();
+  render(<BackupDialog open onBack={onBack} onOpenChange={onOpenChange} backup={b} restore={r} />);
+  return { b, r, onBack, onOpenChange };
 }
 
 const status = () => screen.getByRole("status");
@@ -58,7 +60,7 @@ describe("BackupDialog, account", () => {
       [{ line: "red", dot: "failed", reason: "export_failed" }, BACKUP_COPY.red],
     ];
     for (const [derived, text] of cases) {
-      render(<BackupDialog open onOpenChange={vi.fn()} backup={backup(derived)} />);
+      render(<BackupDialog open onBack={vi.fn()} onOpenChange={vi.fn()} backup={backup(derived)} />);
       expect(status()).toHaveTextContent(text);
       cleanup();
     }
@@ -233,6 +235,96 @@ describe("BackupDialog, restore", () => {
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.cancel }));
     expect(screen.getByRole("button", { name: BACKUP_COPY.backUpNow })).toBeInTheDocument();
+  });
+
+  const button = (name: string) => screen.getByRole("button", { name });
+  const row = formatBackupDate(daily.name);
+  it.each([
+    ["Esc", () => fireEvent.keyDown(document.activeElement!, { key: "Escape" })],
+    ["the step's own button", () => fireEvent.click(screen.queryByRole("button", { name: BACKUP_COPY.close }) ?? button(BACKUP_COPY.restore.cancel))],
+  ])("goes back one step at a time by %s, with the focus on what led to the step that was left", (_, back) => {
+    const { r, onBack, onOpenChange } = mount(backup({}, { backups: [pre, daily] }));
+    fireEvent.click(button(BACKUP_COPY.restore.action));
+    fireEvent.click(button(row));
+    back();
+    expect(button(row)).toHaveFocus();
+    back();
+    expect(button(BACKUP_COPY.restore.action)).toHaveFocus();
+    expect(onBack).not.toHaveBeenCalled();
+    back();
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(r.start).not.toHaveBeenCalled();
+  });
+
+  it("goes back once for a double click", () => {
+    const { onBack } = mount(backup({}, { backups: [daily] }));
+    fireEvent.click(button(BACKUP_COPY.restore.action));
+    const at = { clientX: 10, clientY: 10, button: 0 };
+    fireEvent.click(button(BACKUP_COPY.restore.cancel), { ...at, detail: 1 });
+    const close = button(BACKUP_COPY.close);
+    fireEvent.pointerDown(close, at);
+    fireEvent.pointerUp(close, at);
+    fireEvent.click(close, { ...at, detail: 2 });
+    expect(onBack).not.toHaveBeenCalled();
+    fireEvent.click(close);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks on Cancel, so that quick presses of Enter or a double click on a row restore nothing", () => {
+    const { r } = mount(backup({}, { backups: [daily] }));
+    fireEvent.click(button(BACKUP_COPY.restore.action));
+    // Away from the double click of the test before, whose guard is still up.
+    const at = { clientX: 300, clientY: 10, button: 0 };
+    fireEvent.click(button(row), { ...at, detail: 1 });
+    expect(button(BACKUP_COPY.restore.cancel)).toHaveFocus();
+    const restore = button(BACKUP_COPY.restore.confirmAction);
+    fireEvent.pointerDown(restore, at);
+    fireEvent.pointerUp(restore, at);
+    fireEvent.click(restore, { ...at, detail: 2 });
+    expect(r.start).not.toHaveBeenCalled();
+    fireEvent.click(restore);
+    expect(r.start).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing by a button while it fades out, and starts at its first step again", () => {
+    const real = window.getComputedStyle;
+    // jsdom has no motion, and Radix keeps a layer for as long as its animation changes.
+    const motion = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
+      new Proxy(real(element, pseudo), {
+        get: (of, name) => (name === "animationName" ? (element.getAttribute("data-state") ?? "none") : name === "display" ? "block" : Reflect.get(of, name, of)),
+      }),
+    );
+    const r = restoreStub();
+    const onBack = vi.fn();
+    for (const [backups, steps] of [
+      [[daily], []],
+      [[daily], [BACKUP_COPY.restore.action]],
+      [null, [BACKUP_COPY.restore.action]],
+      [[daily], [BACKUP_COPY.restore.action, row]],
+    ] as [BackupEntry[] | null, string[]][]) {
+      const b = backup({}, { backups, read: backups === null ? "failed" : "idle" });
+      const at = (open: boolean) => <BackupDialog open={open} onBack={onBack} onOpenChange={vi.fn()} backup={b} restore={r} />;
+      const { rerender } = render(at(true));
+      for (const step of steps) fireEvent.click(button(step));
+      vi.mocked(b.refreshList).mockClear();
+      rerender(at(false));
+      const fading = document.querySelector('[role="alertdialog"][data-state="closed"]')!;
+      for (const one of fading.querySelectorAll("button")) fireEvent.click(one);
+      for (const call of [b.backUpNow, b.checkAgain, b.refreshList, r.start, onBack]) expect(call).not.toHaveBeenCalled();
+      rerender(at(true));
+      cleanup();
+    }
+    motion.mockRestore();
+  });
+
+  it("goes back once for a held Esc", () => {
+    const { onBack } = mount(backup({}, { backups: [daily] }));
+    fireEvent.click(button(BACKUP_COPY.restore.action));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    fireEvent.keyDown(document.activeElement!, { key: "Escape", repeat: true });
+    expect(button(BACKUP_COPY.backUpNow)).toBeInTheDocument();
+    expect(onBack).not.toHaveBeenCalled();
   });
 
   it.each([
