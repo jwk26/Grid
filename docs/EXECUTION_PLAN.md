@@ -2784,7 +2784,7 @@ search by the rule of `text-match.ts`, a step found under its task, one title fo
 
 **Commit message:** `feat(calendar): weeks from Sunday, a list by date, and no ideas among the tasks`.
 
-### Task 362: [ ] The store places a step as its request goes out
+### Task 362: [x] The store places a step as its request goes out
 
 **Files and actions:**
 - `supabase-store.ts`, `datastore.ts` and tests: `updateChunk()` is given the rule of the place and not a finished neighbour: what shows and what is sent are computed from the rows below the entry (the `rule` of Task 323), so the neighbour is chosen as the request goes out, after every earlier write of the task's steps that the view knows. The server's argument is the one of Phase 71. The finished neighbour `{ after }` stays accepted beside the rule, and `orderAfter()` and `stepOrder()` stay exported: two suites in `supabase/tests/` use the first two, which this lane does not edit, and the queue uses the third until Task 377.

@@ -129,8 +129,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 362 — The store places a step as its request goes out
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 362 acceptance
+- Status: Accepted
+- Next: Task 377
 - Open: none
 
 ### Log
@@ -153,6 +153,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Stage 1 committed. Stage 2: 27 new tests failed on the old code first; each guard was taken out once in copies of the code, and a test failed each time. Two lines that nothing needed went out again (no read for a write that was given up; the mark at the time limit, since the end of the request sets it).
 - Review (stage 2): nothing to fix now; a random run of its own (2,500 rounds, several requests open at once) found every place right. Notes, all low: 1 a late answer can bring back a step that was made and deleted meanwhile, 2 a date does not wait for a new step without an answer → Task 377 in the plan; 3 the SPEC sentence too wide for refusals → corrected; 4 five wrong versions that no test noticed, so "each guard" above was too much said → tests for four, the fifth (a rejected read) left: the account screen replaces the app; 5 the random run compared the server with itself at its end → it compares before the read; 6 "after a dropped connection the read can come before the lost write commits" (very rare, the store's known limit) → left.
 - Review (Finish): nothing to fix now; 27 wrong versions all caught, and the old and the new store alike in 1,500 random runs of ordinary writes. Notes: 1 the merge with Phase 72 conflicts in `send()` → the header; 2 a date can fail while other writes keep restarting the read → Unresolved; 3 the date that extends its task was not answered in its test, 4 a third cause missing in the SPEC sentence → both fixed.
+- Decision: Task 362 accepted (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: `step-place.ts`, `updateChunk()` in `supabase-store.ts`, `snapshot-store.ts`, the option in `datastore.ts`, `schema.ts` and `use-chunk-actions.ts`, their tests; SCHEMA (A step's place with its date), SPEC (Decision 19, Write feel, the file table), the plan (Task 362's files, Task 377's verification, the `saas-snapshot` row).
