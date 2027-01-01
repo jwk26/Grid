@@ -9,6 +9,7 @@
 --     would then take the item apart from the rest.
 --   * internal.drop_candidates() is the one statement that takes a Scratch's staged candidates away, for
 --     trash_scratch() and for undo_restore().
+--   * The cleanup leaves a project in Trash as long as a task directly in it has not had its own 30 days (Hook 6).
 --
 -- The changed bodies were generated from the live definitions (pg_get_functiondef) after a reset. No function
 -- gets another name or argument, and the added key changes nothing for the code that is deployed.
@@ -872,18 +873,65 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------------------------------------
+-- The cleanup goes by a task's own date too (Hook 6; user, 2027-01-01). The Undo of a restore is the first
+-- function that puts an older time on a project above a task that went to Trash later, and a project that
+-- expires takes every Bit in it along. So it waits: true while a Bit directly in it is in Trash and not older
+-- than p_cutoff. No p_cutoff, no cleanup: a delete that the user asked for waits for nothing.
+create function internal.waits_for_task(p_user uuid, p_node uuid, p_cutoff bigint) returns boolean
+  language sql stable security invoker set search_path = ''
+  as $$
+    select p_cutoff is not null and exists (
+      select 1 from app.bits b where b.user_id = p_user and b.parent_id = p_node and b.deleted_at >= p_cutoff)
+  $$;
+
+-- The roots of a cleanup, and the walk down from them, which takes such a project out as it does one whose own
+-- time is not over.
+create or replace function internal.trash_node_roots(p_user uuid, p_cutoff bigint)
+ RETURNS uuid[]
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+    select coalesce(array_agg(n.id), '{}') from app.nodes n
+     where n.user_id = p_user and n.deleted_at is not null and n.system_role is null
+       and (p_cutoff is null or n.deleted_at < p_cutoff)
+       and not internal.waits_for_task(p_user, n.id, p_cutoff)
+  $function$;
+
+create or replace function internal.purge_closure(p_user uuid, p_roots uuid[], p_cutoff bigint)
+ RETURNS uuid[]
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+    with recursive sub as (
+      select id from app.nodes where user_id = p_user and id = any (p_roots)
+      union
+      select n.id from app.nodes n join sub on n.parent_id = sub.id
+       where n.user_id = p_user
+         and not (n.archived_at is not null and n.deleted_at is null)
+         and not (p_cutoff is not null and n.deleted_at is not null and n.deleted_at >= p_cutoff)
+         and not internal.waits_for_task(p_user, n.id, p_cutoff)
+    )
+    select coalesce(array_agg(id), '{}') from sub
+  $function$;
+
+alter function internal.waits_for_task(uuid, uuid, bigint) owner to griddo_writer;
 alter function internal.drop_candidates(uuid, uuid) owner to griddo_writer;
 alter function internal.valid_undo(jsonb, bigint) owner to griddo_writer;
 alter function internal.undo_entries(jsonb) owner to griddo_writer;
 alter function internal.undo_nodes(uuid, uuid[], uuid[]) owner to griddo_writer;
 alter function internal.lock_undo(uuid, uuid[], uuid, uuid) owner to griddo_writer;
 alter function public.undo_restore(jsonb) owner to griddo_writer;
+revoke all on function internal.waits_for_task(uuid, uuid, bigint) from public;
 revoke all on function internal.drop_candidates(uuid, uuid) from public;
 revoke all on function internal.valid_undo(jsonb, bigint) from public;
 revoke all on function internal.undo_entries(jsonb) from public;
 revoke all on function internal.undo_nodes(uuid, uuid[], uuid[]) from public;
 revoke all on function internal.lock_undo(uuid, uuid[], uuid, uuid) from public;
 revoke all on function public.undo_restore(jsonb) from public, anon, service_role;
+grant execute on function internal.waits_for_task(uuid, uuid, bigint) to griddo_writer;
 grant execute on function internal.drop_candidates(uuid, uuid) to griddo_writer;
 grant execute on function internal.valid_undo(jsonb, bigint) to griddo_writer;
 grant execute on function internal.undo_entries(jsonb) to griddo_writer;

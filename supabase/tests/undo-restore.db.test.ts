@@ -697,6 +697,78 @@ describe("the projects above", () => {
   });
 });
 
+// MI-1 of Phase 72: 이사 had 2 days left, its task went to Trash between the restore and the Undo.
+describe("a task sent to Trash meanwhile keeps its own 30 days", () => {
+  const gone = (e: Envelope) => [...(e.changes.nodes?.deleted ?? []), ...(e.changes.bits?.deleted ?? [])].sort();
+  const ids = <P extends Plan>(s: Scene<P>, ...names: P[number][0][]) => names.map((n) => s.i[n]).sort();
+  const begin = async (s: Scene<typeof LEVEL1>) => {
+    await s.go("soft_delete_node", "move");
+    await s.wait(28 * DAY);
+    const value = await back(s, "restore_node", "move");
+    await s.go("soft_delete_bit", "quote");
+    await undone(s, value);
+    expect(Number((await s.row("quote")).deleted_at) - Number((await s.row("move")).deleted_at)).toBe(28 * DAY);
+  };
+
+  it("in the item: 이사 waits for it, what else in it has expired goes, and both go when the task has had its days", async () => {
+    await inScene(LEVEL1, async (s) => {
+      await begin(s);
+      await s.wait(3 * DAY);
+      expect(gone(await s.go("cleanup_expired_trash"))).toEqual(ids(s, "room", "paint"));
+      const before = await s.rows();
+      expect(before.move).toMatchObject({ parent_id: s.i.home, level: 1 });
+      await s.wait(26 * DAY);
+      expect(gone(await s.go("cleanup_expired_trash"))).toEqual([]);
+      // Restored in that time it comes back into 이사.
+      await s.db.query("savepoint kept");
+      expect((await s.go("restore_bit", "quote")).status).toBe("applied");
+      expect(await s.row("quote")).toMatchObject({ ...LIVE, parent_id: s.i.move });
+      await s.db.query("rollback to savepoint kept");
+      await s.wait(2 * DAY);
+      expect(gone(await s.go("cleanup_expired_trash"))).toEqual(ids(s, "move", "quote"));
+    });
+  });
+
+  it("exactly 30 days are not over yet, one millisecond more is", async () => {
+    await inScene(LEVEL1, async (s) => {
+      await begin(s);
+      await s.wait(30 * DAY);
+      expect(gone(await s.go("cleanup_expired_trash"))).toEqual(ids(s, "room", "paint"));
+      await s.wait(1);
+      expect(gone(await s.go("cleanup_expired_trash"))).toEqual(ids(s, "move", "quote"));
+    });
+  });
+
+  it("in a project above: that one waits, and the one above it goes by its own date and lets it out", async () => {
+    await inScene(LEVEL2, async (s) => {
+      await s.go("soft_delete_node", "top");
+      await s.wait(28 * DAY);
+      await s.go("restore_bit", "dishes");
+      const value = await back(s, "restore_bit", "quote");
+      await s.go("soft_delete_bit", "dishes");
+      expect(value.nodes.map((n) => n.id)).toEqual([s.i.move]);
+      await undone(s, value);
+      // 집안일 and 살림 came back with 그릇, whose restore is not undone: they go to Trash by their former time here.
+      await s.owner(() => sql(s.db, "update app.nodes set deleted_at = (select deleted_at from app.nodes where id = $1) where id = any ($2)", [s.i.move, [s.i.top, s.i.home]]));
+      await s.wait(3 * DAY);
+      const e = await s.go("cleanup_expired_trash");
+      expect(gone(e)).toEqual(ids(s, "top", "move", "quote"));
+      expect(await s.row("home")).toMatchObject({ parent_id: null, level: 0, x: 0, y: 0 });
+      expect((await s.row("home")).deleted_at).not.toBeNull();
+      expect((await s.go("restore_bit", "dishes")).status).toBe("applied");
+      expect(await s.row("home")).toMatchObject({ ...LIVE, parent_id: null });
+    });
+  });
+
+  it.each([["hard_delete_node", "move"], ["empty_trash", undefined]] as const)("%s waits for nothing", async (fn, name) => {
+    await inScene(LEVEL1, async (s) => {
+      await begin(s);
+      await s.wait(3 * DAY);
+      expect(gone(await s.go(fn, name))).toEqual(ids(s, "move", "quote", "room", "paint"));
+    });
+  });
+});
+
 describe("back under the former project", () => {
   const plan = [...LEVEL1, ["other", null], ["shelf", "other"]] as const satisfies Plan;
   type S = Scene<typeof plan>;
