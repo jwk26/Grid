@@ -7,21 +7,24 @@ import { Input } from "@/components/ui/input";
 import { useCalendarActions } from "@/hooks/use-calendar-actions";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { cn } from "@/lib/utils";
+import { searchRows } from "@/lib/utils/calendar-list";
 import { CompactBitItem } from "./compact-bit-item";
 
 export function ItemsPool() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const { unscheduleBit, unscheduleChunk } = useCalendarActions();
-  const { poolItems, colorMap, isLoading } = useCalendarData();
+  const { rows, list, colorMap, isLoading } = useCalendarData();
   const { isOver, setNodeRef } = useDroppable({
     id: "calendar-unschedule:items",
     data: { kind: "calendar-unschedule" },
   });
-  const normalizedQuery = query.trim().toLowerCase();
-  const visibleItems = poolItems.filter((item) =>
-    item.title.toLowerCase().includes(normalizedQuery),
-  );
+  // The groups and the folded steps of the left list come with Phase 76: until then its tasks stand in one row,
+  // each with its steps after it. Projects are in the Node pool.
+  const found = searchRows(rows, query);
+  const tasks = found?.bits ?? [...list.past.filter((item) => "priority" in item), ...list.tasks, ...list.finished];
+  const steps = found?.steps ?? list.steps;
+  const visibleItems = tasks.flatMap((task) => [task, ...(steps.get(task.id) ?? [])]);
 
   return (
     <section

@@ -11,7 +11,7 @@ import type { Bit, Node } from "@/types";
 const store = vi.hoisted(() => ({ updateNode: vi.fn(), updateBit: vi.fn(), updateChunk: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), getChunks: vi.fn() }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
 const data = vi.hoisted(() => ({ value: {} as object }));
-vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => data.value }));
+vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => data.value, CalendarDataProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => null }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/calendar/weekly",
@@ -43,14 +43,14 @@ const COPY = { ...live, id: "copy", title: "Copy", parentId: "site", deadline: a
 
 const box = (left: number, top: number, width: number, height: number) =>
   ({ x: left, y: top, left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
-/** Monday 13 April is the first day; 2px lie between two days. */
+/** Sunday 12 April is the first day; 2px lie between two days. */
 const DAY_LEFT = 360;
 const DAY_STEP = 100;
-const dayAt = (date: number) => ({ x: DAY_LEFT + (date - 13) * DAY_STEP + 50, y: 400 });
+const dayAt = (date: number) => ({ x: DAY_LEFT + (date - 12) * DAY_STEP + 50, y: 400 });
 const NODES = { x: 150, y: 200 };
 const ITEMS = { x: 150, y: 700 };
 /** On the 2px between Monday and Tuesday. */
-const GAP = { x: DAY_LEFT + DAY_STEP - 1, y: 400 };
+const GAP = { x: DAY_LEFT + 2 * DAY_STEP - 1, y: 400 };
 
 const nodePool = () => screen.getByRole("heading", { name: "Node pool" }).closest("section")!;
 const itemsPool = () => screen.getByRole("heading", { name: "Items pool" }).closest("section")!;
@@ -77,7 +77,7 @@ const copyInItems = () => within(itemsPool()).getByRole("button", { name: "Open 
 /** The row of a project or a task in the Node pool, and the grip it is dragged by. */
 const rowInNodes = (title: string) => within(nodePool()).getByText(title).closest("button")!;
 const gripOf = (row: Element) => row.querySelector("svg")!;
-const copyOnItsDay = () => within(days()[0]).getByRole("button", { name: "Open Copy" }).closest('[aria-roledescription="draggable"]')!;
+const copyOnItsDay = () => within(days()[1]).getByRole("button", { name: "Open Copy" }).closest('[aria-roledescription="draggable"]')!;
 const openSite = () => fireEvent.click(nodePool().querySelector('[aria-roledescription="draggable"]')!);
 
 beforeEach(() => {
@@ -86,17 +86,15 @@ beforeEach(() => {
   store.getBit.mockResolvedValue(COPY);
   store.getNode.mockResolvedValue(PAGES);
   data.value = {
-    nodes: [SITE, PAGES],
-    bits: [COPY],
+    rows: { nodes: [SITE, PAGES], bits: [COPY], chunks: [] },
     nodeMap: new Map([SITE, PAGES].map((node) => [node.id, node])),
     bitMap: new Map([[COPY.id, COPY]]),
     colorMap: new Map(),
-    poolItems: [COPY],
-    weeklyItems: () => new Map<string, (Node | Bit)[]>([["2026-04-13", [COPY]], ["2026-04-16", [PAGES]]]),
-    monthlyItems: () => new Map<string, (Node | Bit)[]>([["2026-04-13", [PAGES, COPY]]]),
+    list: { past: [], tasks: [COPY], finished: [], steps: new Map() },
+    days: new Map<string, (Node | Bit)[]>([["2026-04-13", [COPY]], ["2026-04-16", [PAGES]]]),
     isLoading: false,
   };
-  useCalendarStore.setState({ drillDownPath: [], currentWeekStart: new Date(2026, 3, 13), expandedDay: null, isPoolCollapsed: false });
+  useCalendarStore.setState({ drillDownPath: [], currentWeekStart: new Date(2026, 3, 12), expandedDay: null, isPoolCollapsed: false });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     if (this.matches("section") && this.contains(screen.queryByRole("heading", { name: "Node pool" }))) return box(0, 48, 288, 500);

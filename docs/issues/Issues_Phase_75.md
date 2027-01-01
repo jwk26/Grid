@@ -83,7 +83,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, one read and today's screens; the SPEC sentence on month and week waits uncommitted for the user's look at its diff
+- Next: Finish, the full gate and its review; the SPEC sentence on month and week waits uncommitted for the user's look at its diff
 - Open: none
 
 ### Log
@@ -110,3 +110,6 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Question: SPEC opens a month's first week, and goes from a week to the month with most of its days, so January 2027 → week of 27 December → December. Recommended: a week that was not turned goes back to the month it was opened from; once turned, the month with most of its days. Trade-off: one month more to remember. SPEC changes by one sentence, in a commit of its own.
 - Decision: go-ahead on the work plan; a week opened from a month and not turned goes back to that month (user, 2027-01-01).
 - Review (stage 1): nothing to fix now. Notes: 1 오늘 can be undone by the next change of view (medium, for Task 367) → a line in Task 367; 2 in a few time zones the days of a week begin at 01:00 (low) → fixed; 3 "a week turned away and back counts as not turned" (low) → accepted: it is the same week; 4 the second rule never checked projects, 5 nor the days (low) → both added.
+- Times of one run of each function: on the seed's size (25 Nodes, 194 Bits, 81 Chunks held) under 1 ms together; on the largest account (500, 2,486, 4,964) the rows 2.2, what can be past 0.4, the lists 0.2, the days 4.6, a search 0.6 ms.
+- Browser (2027-01-01, second database): both views from Sunday; the Items pool begins with the overdue task, holds no idea (177 rows before, 169 now) and ends with the finished; no built-in Node (7 icons before, 5 now); a task and a project dragged from their pools to Sunday 27 December each wrote that day once. With an overdue idea as the only date, no day had it and the sidebar had no mark; with an overdue task it had.
+- Review (stage 2): 1 after midnight the month kept yesterday as today, since equal rows redraw nothing any more (medium, fix now) → fixed, both views follow `useNow()`, and the week, which never moved its mark, too. Notes: 2 no test held the provider in the layout, 3 nor the first week after a load (low to medium) → a test of the whole page over the real store; 4 "Back follows the old path after a project is moved" (low, older), 5 "A list that changes order during a drag moves the lifted card away from the pointer" (low; the day is right), 6 "Day keys do not follow a change of the computer's time zone" (low) → open; 7 the SPEC sentence on month and week apart → staged apart.

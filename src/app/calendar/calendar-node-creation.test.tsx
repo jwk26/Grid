@@ -47,6 +47,7 @@ vi.mock("@/hooks/use-dnd", () => ({
   }),
 }));
 
+vi.mock("@/hooks/use-calendar-data", () => ({ CalendarDataProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/calendar/items-pool", () => ({
   ItemsPool: () => null,
 }));

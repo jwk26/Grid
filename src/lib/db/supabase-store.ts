@@ -475,14 +475,7 @@ export function createSupabaseStore(
     getCalendarItems: async () => {
       const activeBits = bits().filter(isActive);
       const activeBitIds = new Set(activeBits.map((bit) => bit.id));
-      return {
-        bits: activeBits
-          .filter((bit) => bit.deadline !== null)
-          .sort((left, right) => (left.deadline ?? 0) - (right.deadline ?? 0)),
-        chunks: chunks()
-          .filter((chunk: Chunk) => chunk.time !== null && activeBitIds.has(chunk.parentId))
-          .sort((left, right) => (left.time ?? 0) - (right.time ?? 0)),
-      };
+      return { nodes: nodes().filter(isActive), bits: activeBits, chunks: chunks().filter((chunk) => activeBitIds.has(chunk.parentId)) };
     },
     getTrashedItems: async () => ({
       nodes: nodes().filter((node) => node.deletedAt !== null),

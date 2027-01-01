@@ -82,6 +82,13 @@ describe("useGlobalUrgency", () => {
     expect(await levelOf([node({ systemRole, deadline: day(-1) })])).toBeNull();
   });
 
+  it("leaves an idea out, whatever date it has", async () => {
+    const inbox = node({ id: "inbox", systemRole: "inbox" });
+    const idea = bit({ id: "idea", parentId: "inbox", deadline: day(-1) });
+    expect(await levelOf([inbox], [idea])).toBeNull();
+    expect(await levelOf([inbox, node({ id: "home" })], [idea, bit({ id: "task", deadline: day(5) })])).toBe("near");
+  });
+
   it.each([
     ["on Home", { id: "p", parentId: null, level: 0 }],
     ["inside another", { id: "p", parentId: "home", level: 1 }],

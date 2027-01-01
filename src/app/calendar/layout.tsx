@@ -9,17 +9,22 @@ import { ItemsPool } from "@/components/calendar/items-pool";
 import { NodePool } from "@/components/calendar/node-pool";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
+import { CalendarDataProvider } from "@/hooks/use-calendar-data";
 import { useDnd } from "@/hooks/use-dnd";
 import { calendarCollisionDetection } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
-export default function CalendarLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function CalendarLayout({ children }: { children: ReactNode }) {
+  return (
+    <CalendarDataProvider>
+      <CalendarFrame>{children}</CalendarFrame>
+    </CalendarDataProvider>
+  );
+}
+
+function CalendarFrame({ children }: { children: ReactNode }) {
   const {
     conflictState,
     handleConflictKeepChild,

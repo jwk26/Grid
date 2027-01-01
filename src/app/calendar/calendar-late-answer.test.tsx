@@ -30,9 +30,7 @@ vi.mock("@/lib/db/datastore", () => ({
 vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), ...toasts }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => null }));
 vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => "hsl(16, 65%, 65%)" }));
-vi.mock("@/hooks/use-calendar-data", () => ({
-  useCalendarData: () => ({ nodes: [{ ...baseEntities.node, id: "parent-123", title: "Plans" }] }),
-}));
+vi.mock("@/hooks/use-calendar-data", () => ({ CalendarDataProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, getGridOccupancy: () => Promise.resolve(new Set()) }),
 }));

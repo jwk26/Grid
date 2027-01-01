@@ -179,9 +179,9 @@ describe("snapshot store reads over the fixture", () => {
 
   it("calendar, trash and archive reads", async () => {
     const calendar = await supabase.getCalendarItems();
-    expect(ids(calendar.bits)).toEqual(ns(42, 95, 12, 40));
-    expect(ids(calendar.chunks)).toEqual(ns(46, 85));
-    expect(ids(calendar.chunks)).not.toContain(id(47));
+    expect(ids(calendar.nodes)).toEqual(ns(10, 20, 60, 62, 70, 90));
+    expect(ids(calendar.bits)).toEqual(ns(12, 15, 40, 41, 42, 80, 95));
+    expect(ids(calendar.chunks)).toEqual(ns(45, 46, 85));
     const trashed = await supabase.getTrashedItems();
     expect(ids(trashed.nodes)).toEqual(ns(50, 61));
     expect(ids(trashed.bits)).toEqual(ns(11, 13));

@@ -1542,15 +1542,15 @@ Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-f
   - Both Nodes and Bits are draggable to the schedule.
 - **Left panel — Items Pool (bottom, smaller section):**
   - Merged pool of all Bits and Chunks across the project.
-  - Sort: Deadline items first (sorted by priority rank, then time), no-deadline items below.
+  - From Phase 75 (Task 361) in the order of the left list (SCHEMA Key Queries, Left list): the tasks past their deadline, the other open ones, the finished, each with its open steps after it; a finished step only in a search. No idea and no built-in Node in either pool. In a project the Node pool shows its projects by row and column, then its tasks in the same order. When the open project is gone it shows the nearest one above that is there.
   - Scrollable with search input.
 - **Right — Weekly Schedule:**
-  - 7 vertical day columns (Mon–Sun), tall and scrollable.
+  - 7 vertical day columns (Sun–Sat), tall and scrollable.
   - "Drop items here" placeholder in empty columns.
   - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). A Node without a date gets the day all day; a Bit and a Chunk without one still get the start of the day as a time, until Phase 75 ([What a drop does](#what-a-drop-does)).
   - **1 item in a day:** Standard Bit component.
   - **2+ items:** Compact list (colored left border, title, time on right, date badge in corner).
-  - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest.
+  - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest; equal ones as the [Calendar](#calendar-from-phases-75-and-76) says.
   - **Overflow:** "+N more" indicator. Click → column expands vertically with vignette effect, hiding adjacent columns.
   - **Collapse expanded:** ESC key or click any area in the column except on Bits.
 - **Unschedule:** Drag item from its day to a pool, or ✗ button on hover. Clears deadline. An item dragged from a pool and let go on a pool keeps its date (user, 2026-12-26).
@@ -1565,7 +1565,7 @@ Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-f
 - **Header (Batch 2):** Same shared calendar view header as Weekly. Month title and year subtitle are displayed separately.
 - **Left panel:** Identical to Weekly — Node Pool (top) + Items Pool (bottom). Same drill-down, search, and drag behavior.
 - **Right — Monthly Grid:**
-  - Standard calendar grid: 7 columns (Mon–Sun), rows for weeks of the month.
+  - Standard calendar grid: 7 columns (Sun–Sat), rows for weeks of the month.
   - Batch 2 visual target uses tight `gap-px` calendar grid lines instead of separated card gaps.
   - Weekday header uses a theme-aware header background.
   - Date cells consume calendar theme variables for background, border, radius, and shadow.

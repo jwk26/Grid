@@ -10,7 +10,7 @@ import type { Bit, Node } from "@/types";
 
 const days = vi.hoisted(() => ({ items: new Map<string, unknown[]>() }));
 vi.mock("@/hooks/use-calendar-data", () => ({
-  useCalendarData: () => ({ bitMap: new Map(), colorMap: new Map(), nodeMap: new Map(), monthlyItems: () => days.items }),
+  useCalendarData: () => ({ bitMap: new Map(), colorMap: new Map(), nodeMap: new Map(), days: days.items }),
 }));
 vi.mock("@/components/calendar/calendar-view-header", () => ({ CalendarViewHeader: () => null }));
 vi.mock("@/app/calendar/monthly/_components/date-cell-popover", () => ({ DateCellPopover: ({ children, open }: { children: ReactNode; open: boolean }) => <div data-open={open}>{children}</div> }));
@@ -99,4 +99,11 @@ it("opens the day's list by a press on its count, as on the rest of the day", ()
   expect(isOpen()).toBe("false");
   fireEvent.click(within(cell(15)).getByText("+2"));
   expect(isOpen()).toBe("true");
+});
+
+it("draws whole weeks from Sunday, under their names", () => {
+  render(<MonthGrid />);
+  const cells = screen.getAllByRole("group").map((day) => day.getAttribute("aria-label")!);
+  expect([cells.length, cells[0], cells.at(-1)]).toEqual([35, "Sunday, March 29, 2026, 0 items", "Saturday, May 2, 2026, 0 items"]);
+  expect(screen.getAllByText(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)$/).map((name) => name.textContent)).toEqual(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
 });

@@ -38,6 +38,7 @@ vi.mock("motion/react", () => ({
   },
 }));
 
+vi.mock("@/hooks/use-calendar-data", () => ({ CalendarDataProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/calendar/node-pool", () => ({
   NodePool: () => <div>Node pool</div>,
 }));

@@ -444,7 +444,8 @@ export interface DataStore {
 
   // --- Queries ---
   getActiveGridContents(parentId: string | null): Promise<{ nodes: Node[]; bits: Bit[] }>;
-  getCalendarItems(): Promise<{ bits: Bit[]; chunks: Chunk[] }>;
+  /** Every active Node and Bit, system Nodes and Scratches too, and the Chunks of those Bits, by id. */
+  getCalendarItems(): Promise<{ nodes: Node[]; bits: Bit[]; chunks: Chunk[] }>;
   getTrashedItems(): Promise<{ nodes: Node[]; bits: Bit[] }>;
   getArchivedItems(): Promise<{ nodes: Node[]; bits: Bit[] }>;
   searchAll(query: string): Promise<Array<{

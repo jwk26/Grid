@@ -13,41 +13,6 @@ import { cn } from "@/lib/utils";
 import { CompactBitItem } from "./compact-bit-item";
 import type { Bit, Chunk, Node } from "@/types";
 
-function getItemTimestamp(item: Node | Bit | Chunk) {
-  if ("deadline" in item) {
-    return item.deadline;
-  }
-
-  return item.time;
-}
-
-function isAllDayItem(item: Node | Bit | Chunk) {
-  if ("deadlineAllDay" in item) {
-    return item.deadlineAllDay;
-  }
-
-  return item.timeAllDay;
-}
-
-function sortCalendarItems(items: (Node | Bit | Chunk)[]) {
-  return items.toSorted((left, right) => {
-    const leftTimestamp = getItemTimestamp(left);
-    const rightTimestamp = getItemTimestamp(right);
-    const leftAllDay = leftTimestamp === null || isAllDayItem(left);
-    const rightAllDay = rightTimestamp === null || isAllDayItem(right);
-
-    if (leftAllDay && !rightAllDay) {
-      return -1;
-    }
-
-    if (!leftAllDay && rightAllDay) {
-      return 1;
-    }
-
-    return (leftTimestamp ?? 0) - (rightTimestamp ?? 0);
-  });
-}
-
 function resolveItemColor(item: Node | Bit | Chunk, parentColorMap: Map<string, string>) {
   if ("color" in item) {
     return item.color;
@@ -277,6 +242,7 @@ export function DayColumn({
   date: Date;
   isExpanded: boolean;
   isToday: boolean;
+  /** In the order they are drawn in (`itemsByDay()`). */
   items: (Node | Bit | Chunk)[];
   onExpand: () => void;
   parentColorMap: Map<string, string>;
@@ -293,7 +259,6 @@ export function DayColumn({
       dateKey,
     },
   });
-  const sortedItems = sortCalendarItems(items);
 
   function openBit(bitId: string) {
     const next = new URLSearchParams(window.location.search);
@@ -398,11 +363,11 @@ export function DayColumn({
           </p>
         </div>
         <span className={cn("text-xs", isExpanded ? "text-foreground" : "text-muted-foreground")}>
-          {sortedItems.length} items
+          {items.length} items
         </span>
       </button>
 
-      {sortedItems.length === 0 ? (
+      {items.length === 0 ? (
         <div className="flex min-h-40 flex-1 items-center justify-center rounded-2xl border border-dashed border-border text-center text-sm text-muted-foreground">
           Drop items here
         </div>
@@ -414,9 +379,9 @@ export function DayColumn({
             initial={false}
             variants={dayColumnExpandVariants}
           >
-            {sortedItems.map((item) => (
+            {items.map((item) => (
               <div key={item.id}>
-                {"color" in item && sortedItems.length > 1 ? (
+                {"color" in item && items.length > 1 ? (
                   <CompactNodeItem
                     node={item}
                     onClick={() => router.push(`/grid/${item.id}`)}
