@@ -133,8 +133,8 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, its database suites once the hold file is free
-- Open: MI-2
+- Next: the suites of stage 1 once the hold file is free
+- Open: MI-2, MI-3
 
 ### Log
 - Work plan:
@@ -162,3 +162,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Decision: go-ahead on the work plan, with both `[proposal]` points (user, 2027-01-01).
 - Decision: the close also stops and asks when an idea archived since 2026-12-30 00:00 in Korea is among what will be deleted: the [Archive] of the Ideas page still works, and the mock data approved is that of up to 2026-12-29 (user, 2027-01-01). With it the sentences of SCHEMA, the plan and DECISION, committed by themselves; PLANNING_STANDARD §5.2 follows.
 - MI-2 [Open]: a task that is in the Archive can be moved into a live project and stays archived there, so the cleanup would delete a task that was archived with its project (medium, unlikely, data loss; older than this task) — cause: `update_bit()` checks both projects, never the task's own `archived_at`; a slow connection or a second window is enough — fix: `[proposal]` 1.
+- Review (`expert`, stage 1, by reading): the SQL deletes what Hook 10 says and no more; one Fix now, MI-3. Taken: both race cases name their answer. For the browser check the old state is made by `archive_bit()` and the Ideas page, since the fixture is changed already. Left, low: in the edit window a refused move says "이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.", though no other project works either; the window normally closes, since the account is read again.
+- MI-3 [Open]: a task that was archived with its project and moved out of it before 2026-12-23 is deleted, and no number of the close shows it (medium, unlikely, data loss) — cause: a move keeps `archived_at`, so `tasks_since_phase_60` goes by the day of the project's archive — fix, proposed: a third number that stops the close: tasks to be deleted whose `archived_at` is that of a project of the account to the millisecond, as `archive_node()` writes it. It misses one whose project has been restored or deleted since.
+- Question to the user (MI-3): add that number? Recommended. With it, two sentences: the count is run directly before the push, and the run after Phase 73 has the same numbers and the same question.
+- Decision: MI-3, the third number, with both sentences (user, 2027-01-01). Reflected with this entry in SCHEMA Hook 10, the plan, PLANNING_STANDARD and DECISION.
