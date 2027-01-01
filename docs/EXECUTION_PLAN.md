@@ -2417,7 +2417,7 @@ acceptance on today's screens. The `expert` review of the SQL and of what it del
 
 **Commit message:** `feat(db): only a project is archived; what was archived on its own goes`.
 
-### Task 338: [ ] The store knows what became of a restore or a delete whose answer was lost
+### Task 338: [x] The store knows what became of a restore or a delete whose answer was lost
 
 **Files and actions:**
 - `src/lib/db/supabase-store.ts` and tests: a verdict after an unknown outcome (SPEC Write feel) for `unarchiveNode()` and `unarchiveBit()` (neither in the Archive nor in Trash), `hardDeleteNode()` and `hardDeleteBit()` (the row is gone) and `emptyTrash()` (nothing is left of what was in Trash at the press; one that left Trash otherwise counts as gone).
@@ -2573,6 +2573,7 @@ on the project itself, with injected outcomes; at 1024×640; forced-colours mode
 - `src/hooks/use-restore.ts` (new, with tests): the one owner of a restore from the Archive and from Trash: pending for its button, the toast by where the item stands after it (`item-place.ts`), 열기 through `use-open-item.ts`, 되돌리기 by `undoRestore()`, and every failure (SPEC Restore toasts).
 - `src/lib/open-item.ts`, `src/hooks/use-open-item.ts`, `use-open-idea.ts` and tests: an archived project opens its address, an idea the Ideas page with it selected.
 - `src/hooks/use-archive.ts`, `archive-group.tsx` and tests: today's Archive uses it, so that its sentences are right until Task 346 replaces it (Phase 69 mi-3, mi-6; Phase 68 MI-5 for the Archive). Trash takes it in Phase 74.
+- `src/lib/db/supabase-store.ts` and tests: a restore whose applied answer has no `undo` (another tab made it first) reads the account again before it resolves, as `emptyTrash()` does, for `restoreNode()`, `restoreBit()` and `unarchiveNode()`, so that what is inside the project is not listed any more in Trash or in the Archive (Phase 72 mi-5).
 - `src/lib/copy/archive.ts`, `trash.ts`, `ko-copy.tsv`, `copy-table.test.ts`: 아카이브-17, 휴지통-8, 9, 10, 127, 아카이브-105, 알림-35, 공통-32.
 
 **Dependencies:** Task 342.
