@@ -1857,7 +1857,7 @@ too large for one session (flow review, 2026-12-27).
   added, removed and moved with 알림-25 to 알림-27, in the device's language; what an offline attempt says is the
   toast that every write has.
 - `src/hooks/use-favorites.ts` (new, with tests): the Favorites, live, and `add`, `remove` and `move`. `add` without a
-  place gives the last place shown (SPEC Favorites, "Adding and removing").
+  place gives the last place shown (from Task 327 the first; user, 2027-01-01; SPEC Favorites, "Adding and removing").
 - `ko-copy.tsv`: 영문 확정 of the three rows.
 
 **Dependencies:** this phase's lifecycle gate.
@@ -2077,7 +2077,7 @@ keyboard; SCHEMA Favorites; DECISION "Visual stage bundle 6".
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Favorites.
 
 **Observable acceptance:** a new guest has two dotted slots; the pointer on one says 자주 여는 프로젝트는 즐겨찾기에 고정해 두세요; 즐겨찾기에 추가 in the menu of 캠핑 puts it first and
-the row then reads 즐겨찾기에서 제거; 이사 comes second; a press on 캠핑 there opens its Grid and marks it; in 캠핑 › 장비 it has the lighter mark; with six, "+1" opens the
+the row then reads 즐겨찾기에서 제거; 이사, added next, comes first and 캠핑 second (user, 2027-01-01); a press on 캠핑 there opens its Grid and marks it; in 캠핑 › 장비 it has the lighter mark; with six, "+1" opens the
 drawer; at 1024×640 four show and "+2"; the same order is there after a reload.
 
 **Verification:** gate; tests of what shows for 0 to 12 Favorites at both heights and while the height changes with the drawer open; of the menu's rows

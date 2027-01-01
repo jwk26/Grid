@@ -1149,8 +1149,8 @@ five: none). A new account and the demo have none.
   (사이드바-32) over the launcher's search field and [parent list](#launcher-modal--not-a-route-from-phase-61) with its keys. It lists the projects of
   every level that are no Favorites yet; one that is a Favorite is left out, and what is inside it is found by typing. The `›` shows only on a project that holds one that can be chosen. Here a full Grid dims nothing. A choice adds the project and
   closes it; `Esc`, a press outside and a change of the page only close it, and the focus goes back to the slot.
-- Both add it as the last one shown: into the next free slot, or, with all places taken, into the last
-  one, whose Favorite goes to the front of the drawer.
+- By the menu it comes first, and the others move down one; with all places taken the lowest shown goes to the front of the drawer (user, 2027-01-01).
+  By a dotted slot it fills the next free slot, as the last one shown.
 - **Writing** is an ordinary write ([Write feel](#write-feel) group 1): the new order shows at once, a
   failure takes it back with its toast (알림-25 to 알림-27), a success says nothing, and there is no Undo.
   One action is one call of `set_favorite()`, which carries a place, so the calls of one account go in turn.
