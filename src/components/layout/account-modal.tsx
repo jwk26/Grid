@@ -15,14 +15,18 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
+import { useHeldWhileClosing } from "@/hooks/use-held-while-closing";
+import { useOpening } from "@/hooks/use-opening";
 import { useClosesWithPage } from "@/hooks/use-rail-focus";
 import { getSessionController, type SessionController } from "@/lib/auth/session";
 import { ACCOUNT_BUTTON_LABEL, ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, toastCopy } from "@/lib/copy/feedback";
 import { showToast } from "@/lib/feedback/toast";
+import { swallowSecondPress } from "@/lib/press";
 
 // The guest and account modal (SPEC §Account icon and modal; DESIGN_TOKENS SA-6). It wears the
 // Scratch Trash dialog frame, so every theme restyles it through the shared dialog classes and no
 // theme id branches here. `signInError` is the inline line of a sign-in that did not complete.
+// `Esc` and a step's own button go back one step at a time; the `×` and a change of the page close it (user, 2027-01-01).
 
 type ModalController = Pick<SessionController, "signOut" | "requestAccountDeletion" | "getAccountName" | "getAccountDetail" | "signInWithOAuth">;
 
@@ -32,6 +36,8 @@ type AccountModalProps = {
   onOpenChange: (open: boolean) => void;
   /** An account's row Backup: opens the backup window in place of this one. */
   onBackup?: () => void;
+  /** It opens as the backup window goes back to it: the row Backup has the focus. */
+  isBackFromBackup?: boolean;
   /** The backup's state in words, in that row. */
   backupLine?: BackupLine;
   /** Where the focus goes as it closes. */
@@ -44,15 +50,20 @@ type AccountModalProps = {
 
 type Step = "account" | "confirm";
 
-export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine, onCloseAutoFocus, signInError = null, controller: injected }: AccountModalProps) {
+export function AccountModal({ variant, open, onOpenChange, onBackup, isBackFromBackup = false, backupLine, onCloseAutoFocus, signInError = null, controller: injected }: AccountModalProps) {
   const controller: ModalController = injected ?? getSessionController();
   const [step, setStep] = useState<Step>("account");
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [startFailed, setStartFailed] = useState(false);
 
+  const openingNow = useOpening(open);
+
   const detail = controller.getAccountDetail();
-  const confirming = variant === "account" && step === "confirm";
+  const shownStep = useHeldWhileClosing(open, step);
+  const hasFailed = useHeldWhileClosing(open, failed);
+  const signInLine = useHeldWhileClosing(open, startFailed ? ACCOUNT_MODAL.guest.signInError : (signInError ?? ""));
+  const confirming = variant === "account" && shownStep === "confirm";
 
   // A step change unmounts the focused button, which would drop focus on the dialog itself. The
   // confirmation starts on Cancel (the safe action); going back returns to Delete account.
@@ -61,6 +72,8 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
   useEffect(() => {
     if (previousStep.current === step) return;
     previousStep.current = step;
+    // Closed, it only starts again at its first step.
+    if (!open) return;
     const label = step === "confirm" ? ACCOUNT_MODAL.confirm.cancel : ACCOUNT_MODAL.account.deleteAccount;
     for (const button of contentRef.current?.querySelectorAll("button") ?? []) {
       if (button.textContent === label) {
@@ -68,7 +81,7 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
         break;
       }
     }
-  }, [step]);
+  }, [step, open]);
 
   function handleOpenChange(next: boolean) {
     // A request in flight is not abandoned by Escape.
@@ -81,13 +94,32 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
     onOpenChange(next);
   }
 
+  /** A window that fades out still has its buttons: they do nothing then. */
+  const whileOpen = (act: () => void) => () => {
+    if (open) act();
+  };
+
+  function goBack() {
+    setFailed(false);
+    setStep("account");
+  }
+
+  function handleEscape(event: KeyboardEvent) {
+    // A held key would go through every step.
+    if (event.repeat) return event.preventDefault();
+    if (step !== "confirm") return;
+    event.preventDefault();
+    if (!pending) goBack();
+  }
+
   // Not while a deletion is on its way: its failure would be told to nobody.
   useClosesWithPage(open, () => handleOpenChange(false));
 
   // The page leaves for the provider; only a request that could not start comes back here.
   async function signIn(provider: "github" | "google") {
     setStartFailed(false);
-    if ((await controller.signInWithOAuth(provider)) === "failed") setStartFailed(true);
+    const isStillShown = openingNow();
+    if ((await controller.signInWithOAuth(provider)) === "failed" && isStillShown()) setStartFailed(true);
   }
 
   async function requestDeletion() {
@@ -110,6 +142,13 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
         className="scratch-trash-dialog"
         data-app-role="account-modal"
         onCloseAutoFocus={onCloseAutoFocus}
+        onEscapeKeyDown={handleEscape}
+        onOpenAutoFocus={(event) => {
+          const row = isBackFromBackup ? contentRef.current?.querySelector<HTMLElement>('[data-slot="account-row"]') : null;
+          if (!row) return;
+          event.preventDefault();
+          row.focus();
+        }}
         // A held key would press its opener or the next window's button.
         onKeyDown={dropKeyRepeats}
         data-account-variant={variant}
@@ -134,20 +173,21 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
                 className="scratch-trash-dialog__state min-h-5 text-sm font-medium"
                 role="status"
               >
-                {failed ? ACCOUNT_MODAL.confirm.deleteFailed : ""}
+                {hasFailed ? ACCOUNT_MODAL.confirm.deleteFailed : ""}
               </p>
               <AlertDialogFooter>
                 <AlertDialogCancel
                   disabled={pending}
                   onClick={(event) => {
                     event.preventDefault();
-                    setFailed(false);
-                    setStep("account");
+                    // Under the button lies one of the first step.
+                    if (event.detail > 0) swallowSecondPress(event);
+                    goBack();
                   }}
                 >
                   {ACCOUNT_MODAL.confirm.cancel}
                 </AlertDialogCancel>
-                <Button disabled={pending} type="button" variant="danger" onClick={() => void requestDeletion()}>
+                <Button disabled={pending} type="button" variant="danger" onClick={whileOpen(() => void requestDeletion())}>
                   {ACCOUNT_MODAL.confirm.delete}
                 </Button>
               </AlertDialogFooter>
@@ -168,7 +208,7 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
                 className="scratch-trash-dialog__state min-h-5 text-sm font-medium"
                 role="status"
               >
-                {startFailed ? ACCOUNT_MODAL.guest.signInError : (signInError ?? "")}
+                {signInLine}
               </p>
               <div className="border-t pt-4">
                 <p className="text-xs text-muted-foreground" style={{ lineHeight: 1.5 }}>
@@ -176,10 +216,10 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" variant="normal" onClick={() => void signIn("github")}>
+                <Button type="button" variant="normal" onClick={whileOpen(() => void signIn("github"))}>
                   {ACCOUNT_MODAL.guest.signInGithub}
                 </Button>
-                <Button type="button" variant="normal" onClick={() => void signIn("google")}>
+                <Button type="button" variant="normal" onClick={whileOpen(() => void signIn("google"))}>
                   {ACCOUNT_MODAL.guest.signInGoogle}
                 </Button>
               </div>
@@ -191,7 +231,7 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
                 {detail === null ? null : <p className="text-[length:var(--account-detail-size)] text-muted-foreground">{detail}</p>}
               </AlertDialogHeader>
               <div className="border-y py-4">
-                <button aria-describedby="account-backup-state" aria-labelledby="account-backup-name" data-slot="account-row" type="button" onClick={onBackup}>
+                <button aria-describedby="account-backup-state" aria-labelledby="account-backup-name" data-slot="account-row" type="button" onClick={whileOpen(() => onBackup?.())}>
                   <CloudUpload aria-hidden="true" />
                   <span className="grid min-w-0 flex-1 gap-0.5 text-left">
                     <span className="font-bold" id="account-backup-name">{BACKUP_BUTTON_LABEL}</span>
@@ -208,10 +248,10 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine
                 </button>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <Button type="button" variant="danger" onClick={() => setStep("confirm")}>
+                <Button type="button" variant="danger" onClick={whileOpen(() => setStep("confirm"))}>
                   {ACCOUNT_MODAL.account.deleteAccount}
                 </Button>
-                <Button type="button" variant="normal" onClick={() => void controller.signOut()}>
+                <Button type="button" variant="normal" onClick={whileOpen(() => void controller.signOut())}>
                   {ACCOUNT_MODAL.account.signOut}
                 </Button>
               </div>

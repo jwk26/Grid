@@ -189,6 +189,15 @@ const layer = () => screen.queryByRole("alertdialog")?.getAttribute("data-app-ro
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 /** Radix gives the focus back a moment after the window has gone. */
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+/** jsdom has no motion, and Radix keeps a layer for as long as its animation changes. */
+function withMotion() {
+  const real = window.getComputedStyle;
+  return vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
+    new Proxy(real(element, pseudo), {
+      get: (of, name) => (name === "animationName" ? (element.getAttribute("data-state") ?? "none") : name === "display" ? "block" : Reflect.get(of, name, of)),
+    }),
+  );
+}
 
 describe("AccountButton, the backup's mark", () => {
   it("shows none when backed up, while a run goes on, and for a guest", () => {
@@ -239,7 +248,7 @@ describe("AccountButton, the backup's mark", () => {
 });
 
 describe("AccountButton, the way to backup", () => {
-  it("opens the backup window in place of the account window, and each gives the focus to the entry", async () => {
+  it("opens the backup window in place of the account window and goes back to it, which gives the focus to the entry", async () => {
     const given = backup();
     render(<AccountButton backup={given} controller={noError} variant="account" />);
     press("Account");
@@ -250,14 +259,48 @@ describe("AccountButton, the way to backup", () => {
     await settle();
     expect(entry()).not.toHaveFocus();
     press(BACKUP_COPY.close);
+    expect(layer()).toBe("account-modal");
+    await settle();
+    expect(screen.getByRole("button", { name: BACKUP_BUTTON_LABEL })).toHaveFocus();
+    press(ACCOUNT_MODAL.close);
     expect(layer()).toBeNull();
     await settle();
     expect(entry()).toHaveFocus();
-    entry().blur();
+    // Opened anew it starts on the × again.
     fireEvent.click(entry());
-    press(ACCOUNT_MODAL.close);
     await settle();
+    expect(screen.getByRole("button", { name: ACCOUNT_MODAL.close })).toHaveFocus();
+  });
+
+  it("closes by one Esc for each step, from the list to the entry", async () => {
+    render(<AccountButton backup={backup()} controller={noError} variant="account" />);
+    const esc = async () => {
+      fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+      await settle();
+    };
+    press("Account");
+    press(BACKUP_BUTTON_LABEL);
+    press(BACKUP_COPY.restore.action);
+    await esc();
+    expect(screen.getByRole("button", { name: BACKUP_COPY.restore.action })).toHaveFocus();
+    await esc();
+    expect(layer()).toBe("account-modal");
+    expect(screen.getByRole("button", { name: BACKUP_BUTTON_LABEL })).toHaveFocus();
+    await esc();
+    expect(layer()).toBeNull();
     expect(entry()).toHaveFocus();
+  });
+
+  it("gives the focus to the account window that opens again while it still fades out", async () => {
+    render(<AccountButton backup={backup()} controller={noError} variant="account" />);
+    press("Account");
+    const motion = withMotion();
+    press(BACKUP_BUTTON_LABEL);
+    motion.mockRestore();
+    fireEvent.click(screen.getByText(BACKUP_COPY.close));
+    expect(document.querySelectorAll('[data-app-role="account-modal"][data-state="open"]')).toHaveLength(1);
+    await settle();
+    expect(screen.getByRole("button", { name: BACKUP_BUTTON_LABEL })).toHaveFocus();
   });
 
   it("leaves the focus to whatever has it by then", async () => {
@@ -338,6 +381,46 @@ describe("AccountButton, when the page changes", () => {
     fireEvent.click(entry());
     press(BACKUP_BUTTON_LABEL);
     expect(screen.getByRole("button", { name: BACKUP_COPY.backUpNow })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["the deletion", ACCOUNT_MODAL.account.deleteAccount, null, ACCOUNT_MODAL.confirm.title],
+    ["the list", BACKUP_BUTTON_LABEL, BACKUP_COPY.restore.action, BACKUP_COPY.restore.listTitle],
+  ])("shows %s to the end while the window fades out", (_, first, second, title) => {
+    withMotion();
+    const { rerender } = render(at("/grid/a"));
+    press("Account");
+    press(first);
+    if (second) press(second);
+    rerender(at("/grid/b"));
+    const fading = [...document.querySelectorAll('[role="alertdialog"][data-state="closed"]')].at(-1);
+    expect(fading).toHaveAccessibleName(title);
+    // The red button of the deletion has the same words as the one that led to it.
+    expect(document.activeElement?.closest("button")?.textContent).not.toBe(ACCOUNT_MODAL.confirm.delete);
+    // It has gone back already: no window comes for a key pressed now.
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(document.querySelector('[role="alertdialog"][data-state="open"]')).toBeNull();
+    // Nor does a button of it do anything.
+    const request = vi.spyOn(getSessionController(), "requestAccountDeletion").mockResolvedValue("failed");
+    for (const button of fading!.querySelectorAll("button")) fireEvent.click(button);
+    expect(request).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alertdialog"][data-state="open"]')).toBeNull();
+  });
+
+  it("does nothing by a button of the account window while it fades out, and starts at its first step again", () => {
+    withMotion();
+    const signOut = vi.spyOn(getSessionController(), "signOut").mockResolvedValue(undefined);
+    render(at("/grid/a"));
+    press("Account");
+    const fading = screen.getByRole("alertdialog");
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(fading).toHaveAttribute("data-state", "closed");
+    for (const button of fading.querySelectorAll("button")) fireEvent.click(button);
+    expect(signOut).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alertdialog"][data-state="open"]')).toBeNull();
+    fireEvent.click(entry());
+    expect(fading).toHaveAttribute("data-state", "open");
+    expect(fading).not.toHaveAccessibleName(ACCOUNT_MODAL.confirm.title);
   });
 
   it("keeps the account window while a deletion is on its way, so that its failure is read on the new page", async () => {
