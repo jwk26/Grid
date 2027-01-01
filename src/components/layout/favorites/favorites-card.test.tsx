@@ -216,6 +216,8 @@ describe("a project's card over the Favorites", () => {
     expect(chip.hidden).toBe(true);
     // Under the last one, where no slot is left to aim at.
     await moveTo(34, TOP + 5 * STEP + 30);
+    // The button that came there is no drawer yet.
+    await moveTo(34, TOP + 5 * STEP + 31);
     expect(drawn()).toBe("f0 f1 f2 f3 | +1");
     await drop();
     expect(store.setFavorite.mock.calls).toEqual([["card", 4]]);

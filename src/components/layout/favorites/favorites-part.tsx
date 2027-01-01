@@ -113,7 +113,7 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
   /** Held on the button for a moment, by pointer, it opens, so that a place in it can be chosen (user, 2027-01-01). */
   const [isSprung, setIsSprung] = useState(false);
   const isDragged = card !== null || held !== null;
-  const isOverDrawer = more > 0 && held?.press !== null && [card === null ? null : cardPlace, held === null ? null : over].some((target) => typeof target === "number" && target >= places);
+  const isOverDrawer = held?.press !== null && [card === null ? null : cardPlace, held === null ? null : over].some((target) => typeof target === "number" && target >= places);
   useEffect(() => {
     if (isSprung === isOverDrawer) return;
     const timer = setTimeout(() => setIsSprung(isOverDrawer), isOverDrawer ? SPRING_MS : isDragged ? LEAVE_MS : LANDED_MS);
