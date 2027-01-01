@@ -1613,7 +1613,7 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   that finds new rows after a wait and locks them beside the first ones, or
   writes a row that it did not lock first, can in rare cases, and Postgres then
   ends one call. From Phase 71 a call that has to settle its locks again always lets the first ones go
-  before it does, as most do since Phases 63 to 69. The last three are `internal.lock_bit_and_node()`
+  before it does, as most do since Phases 63 to 69. The last three of Phase 71 are `internal.lock_bit_and_node()`
   (every Chunk write but the reorder, a Bit's trash, archive and permanent delete, until then its promotion too, most Inbox
   commands), a move by `update_node()`, and `promote_bit_to_node()`, which starts over with the locks of
   its first try. They take the ids that their lock statement returns, roll back when a row is missing or the set has
@@ -1622,10 +1622,11 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   block around it is rolled back. So `promote_bit_to_node()` takes the Grid lock, the Node and the Bit itself and
   no longer calls `lock_bit_and_node()`, and a move reads the Node and its present parent again at each try; a new cell alone ends in `40001` as soon as
   the Node has left the Grid that the call locked. A plain field edit of `update_node()` locks its row once more when a
-  restore has replaced it. The three placement functions (`place_direct_breakdown()`, `place_staged_candidate()`,
-  `internal.undo_placement()`) lock once and do not look at which rows they got, so one that waited for a restore can still
-  write a Node that it did not lock (Phase 71 mi-2); from Phase 72 they take the ids that their lock statement returns and
-  settle as the others do. A field edit of `update_node()`
+  restore has replaced it. From Phase 72 the three placement functions (`place_direct_breakdown()`, `place_staged_candidate()`,
+  `internal.undo_placement()`) settle in the same way (Phase 71 mi-2), each in one block that reads the Inbox anew at every try, since a restore
+  can bring another one: the target's Grid (an Undo takes none), the Inbox with the project (and a result Node) by id, then the
+  idea (and a result Bit) by id. A target, an idea or a result that is gone before the locks are taken is no reason for another try; a target whose
+  create commits while the call waits for the Nodes is placed into. A field edit of `update_node()`
   that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
   meanwhile: it rolls back the block that took its first locks, which lets them
   go, before it locks the Node with its new parent.

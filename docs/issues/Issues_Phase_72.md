@@ -285,8 +285,8 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 ## Task 340 — The three placement functions check what they locked
 
 ### Current state
-- Status: In Progress
-- Next: stage 1, the tests on the old functions
+- Status: Implemented, awaiting acceptance
+- Next: Task 340 acceptance
 - Open: mi-8
 
 ### Log
@@ -316,3 +316,16 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Decision: go-ahead on the work plan (user, 2027-01-01).
 - Stage 0: `main` merged, one conflict (the file table in SPEC; both rows stand). Every gate passes but for one case under load (mi-8); `pnpm test:db` 1,983.
 - mi-8 [Open]: `entry-surface.test.tsx` ("/grid/inbox with [] full…") went over its 5 seconds in the full run, beside two other sessions; alone it takes 1.2 and all 36 pass (low, a test alone; the header names two other rows of the same table) — cause: each case draws a whole page, and the machine was loaded — fix: none here; proposed: the header's Gate watch names the whole table.
+- Stages 1 and 2 built, tests first: 43 of 70 new tests failed on the old functions, one of them for a fault of the test, both effects of mi-2 among them for both placements. Of 17 defects put in one at a time 15 are caught, two of them after a test was made stricter; the other two are conditions that no order of calls can reach while the Inbox is held, and stay as a guard. With one try alone the placement suites stay green (143). At account size `place_staged_candidate()` takes 2.0 ms before and after, its Undo 1.9 before and 2.4 after. The four calls go through REST with the store's arguments in `supabase-store-commands.db.test.ts`, whose code for them is that of `main`.
+- Review (`expert`, stages 1 and 2): nothing to fix now, seven low notes. By its own load (up to six sessions, pauses after the locks, hundreds of restores) the old functions gave 12 `40P01` and many live items in a trashed project, the new ones none; two `40001`, with about 790 restores in 100 rounds, where the app allows one in 10 minutes. Done: two sentences of SCHEMA Locks, a comment in the placements, the name of a test. Left: the new tests have a direct placement as a task and a staged one as a project, not the other two pairs, and none to Home, which the placement suites have; seven older functions can end in `40001` under that load too.
+- Review (`expert`, Finish): nothing to fix now, six low notes. Done: a sentence of SCHEMA Locks and two of this section. To decide: the check after the merge does not place an idea. For the close: `main` has moved on by #122 (documents alone), which conflicts in the plan, SCHEMA Hook 10 and PROMOTION_MAP.
+
+### Checkpoint
+- Changed: migration `20261062000000_settle_placements.sql` (`place_direct_breakdown()`, `place_staged_candidate()`, `internal.undo_placement()`: the locks alone); 70 tests in `lock-settling.db.test.ts`; SCHEMA Locks; `main` merged (`d1c57156`).
+- Verified: `git diff --check`, `pnpm test` 6,382, `pnpm test:db` 2,053 after a reset, lint 0 errors (3 warnings, as before), typecheck, build, `check:edge`. 43 new tests failed on the old functions; 15 of 17 defects caught, two cannot be reached. Two reviews, one with its own random load.
+- Please check: nothing on screen. To decide: acceptance; that Phase 71 mi-2 closes; mi-8; the line for the check after the merge.
+- Decided without asking: a project whose create commits while a placement waits is placed into — shown with the work plan; undo: the target's part of the settled test in both placements.
+- Unresolved, low: mi-8; seven older functions can end in `40001` under a load with far more restores than the app allows; the new tests have a direct placement as a task and a staged one as a project, not the other two pairs, and none to Home.
+- Not checked: "Guest clean-up and account purge beside a placement: I only read this"; "I did not run the seeds or the comparison tool against the second database; that part is by reading"; the time of `place_direct_breakdown()`, whose lock code is the same.
+- Lesson: a test that asks a second session while the first still holds its locks waits for itself, so every defect looks caught → run a changed test on the right code before counting defects with it.
+- Review: 1 the check after the merge never places an idea (low, note) → open, asked; 2 a sentence of SCHEMA Locks, 3 which function was timed, 4 the count of defects (low, note) → fixed with this commit; 5 `main` has moved on (low, note) → the close; 6 mi-8 (low, note) → open, asked.
