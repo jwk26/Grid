@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import { dayColumnExpandVariants } from "@/lib/animations/calendar";
 import { useCalendarActions } from "@/hooks/use-calendar-actions";
-import { getCalendarDateDropId } from "@/lib/calendar-dnd";
+import { getCalendarDateDropId, getCalendarDragId } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
 import { CompactBitItem } from "./compact-bit-item";
 import type { Bit, Chunk, Node } from "@/types";
@@ -66,7 +66,7 @@ function CompactNodeItem({
   onUnschedule: () => void;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `placed:${node.id}`,
+    id: getCalendarDragId("placed", node.id),
     data: { id: node.id, type: "node", title: node.title },
   });
   const Icon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP.Box;
@@ -127,7 +127,7 @@ function PlacedNodeCard({
   onUnschedule: () => void;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `placed:${node.id}`,
+    id: getCalendarDragId("placed", node.id),
     data: { id: node.id, type: "node", title: node.title },
   });
   const Icon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP.Box;
@@ -192,7 +192,7 @@ function PlacedBitCard({
   onUnschedule: () => void;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `placed:${item.id}`,
+    id: getCalendarDragId("placed", item.id),
     data: { id: item.id, type: "bit", title: item.title, parentId: item.parentId },
   });
   const itemTime =

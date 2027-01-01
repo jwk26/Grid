@@ -468,8 +468,13 @@ describe("an item let go on a pool of the Calendar", () => {
   ] as const)("loses its date when a %s comes from a day", async (type, cleared) => {
     expect(await drop(type, "placed:n1")).toEqual([["n1", cleared]]);
   });
-  it.each(["node", "bit", "chunk"] as const)("keeps it when a %s comes from a pool", async (type) => {
-    expect(await drop(type, "n1")).toEqual([]);
+  it.each([
+    ["node", "node-pool:n1"],
+    ["bit", "node-pool:n1"],
+    ["bit", "pool:n1"],
+    ["chunk", "pool:n1"],
+  ] as const)("keeps it when a %s comes from a pool (%s)", async (type, dragId) => {
+    expect(await drop(type, dragId)).toEqual([]);
   });
 });
 

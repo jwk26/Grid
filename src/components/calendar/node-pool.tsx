@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { useCalendarStore } from "@/stores/calendar-store";
+import { getCalendarDragId } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
 import { Input } from "../ui/input";
 import {
@@ -25,7 +26,7 @@ function DraggableNodeIcon({
   onClick: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: node.id,
+    id: getCalendarDragId("node-pool", node.id),
     data: { id: node.id, type: "node" },
   });
   const Icon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP.Box;
@@ -63,8 +64,8 @@ function DraggableRow({
   subtitle,
   color,
   iconName,
-  dragType,
-  dragId,
+  itemType,
+  itemId,
   onClick,
   trailing,
 }: {
@@ -72,14 +73,14 @@ function DraggableRow({
   subtitle?: string;
   color?: string;
   iconName: string;
-  dragType: "node" | "bit";
-  dragId: string;
+  itemType: "node" | "bit";
+  itemId: string;
   onClick?: () => void;
   trailing?: ReactNode;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: dragId,
-    data: { id: dragId, type: dragType },
+    id: getCalendarDragId("node-pool", itemId),
+    data: { id: itemId, type: itemType },
   });
   const Icon = NODE_ICON_MAP[iconName] ?? NODE_ICON_MAP.Box;
 
@@ -214,8 +215,8 @@ export function NodePool() {
               <DraggableRow
                 key={node.id}
                 color={node.color}
-                dragId={node.id}
-                dragType="node"
+                itemId={node.id}
+                itemType="node"
                 iconName={node.icon}
                 onClick={() => pushDrillDown(node.id)}
                 title={node.title}
@@ -226,8 +227,8 @@ export function NodePool() {
               <DraggableRow
                 key={bit.id}
                 color={currentNode.color}
-                dragId={bit.id}
-                dragType="bit"
+                itemId={bit.id}
+                itemType="bit"
                 iconName={bit.icon}
                 subtitle={bit.deadline ? "Scheduled" : "Unscheduled"}
                 title={bit.title}

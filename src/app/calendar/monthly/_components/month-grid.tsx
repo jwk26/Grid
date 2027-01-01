@@ -18,7 +18,7 @@ import { DateCellPopover } from "@/app/calendar/monthly/_components/date-cell-po
 import { CalendarViewHeader } from "@/components/calendar/calendar-view-header";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
-import { getCalendarDateDropId } from "@/lib/calendar-dnd";
+import { getCalendarDateDropId, getCalendarDragId } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
 import type { Bit, Chunk, Node } from "@/types";
@@ -75,7 +75,7 @@ function DraggableNodeTile({
   onOpenDetails: () => void;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `placed:${node.id}`,
+    id: getCalendarDragId("placed", node.id),
     data: { id: node.id, type: "node", title: node.title },
   });
   const Icon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP.Box;
@@ -118,7 +118,7 @@ function DraggableDot({
 }) {
   const itemType = isBit(item) ? "bit" : "chunk";
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `placed:${item.id}`,
+    id: getCalendarDragId("placed", item.id),
     data: { id: item.id, type: itemType, title: item.title, parentId: item.parentId },
   });
 
