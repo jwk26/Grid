@@ -342,3 +342,6 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Lessons: two new entries in `LEARNINGS.md` (Supabase / Postgres: Task 338's; Planning: Tasks 335's and 337's together), and a sentence each for Tasks 335, 336, 339 and 340 in older ones. No new rule for `CLAUDE.md` or the planning standard; no older entry became obsolete.
 - Workflow findings to file: none. The `Workflow note:` of the header is no finding of its own: it is a missing result of #32 and goes there with this close's.
 - Trials and holds: #28 (hold): not met, no defect that only the browser shows was found. #32 (trial): runs after the merge; its result goes on the issue before the removal, and the removal's own by the command that removes.
+- Decision: the production close runs tonight, with the user's approval asked for directly before it (user, 2027-01-01). Two conditions beside the plan's:
+  - After `internal.dispatch_backups()` and before the migrations, the newest backup file of every backup target is downloaded to a folder outside Git and opened (unpacked, read as an export, its rows counted). It is deleted within 7 days; the record of the download names the day.
+  - When the migrations have not begun by 00:45 in Korea (15:45 UTC), the close stops and waits until after 09:00 (00:00 UTC), where it begins again with the check of the previous run.
