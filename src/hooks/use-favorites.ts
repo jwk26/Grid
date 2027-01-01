@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getDataStore, liveRead } from "@/lib/db/datastore";
 import { dropReportedFailure } from "@/lib/db/write-failure";
-import { favoritePlaces, favoritesOf, type FavoritePlace } from "@/lib/utils/favorites";
+import { favoritesOf, type FavoritePlace } from "@/lib/utils/favorites";
 import { forgetFavoriteNodes, keepFavoriteNodes, lastFavoriteNodes } from "@/stores/last-favorites";
 
 const setFavorite = async (id: string, place: FavoritePlace): Promise<void> => {
@@ -11,8 +11,8 @@ const setFavorite = async (id: string, place: FavoritePlace): Promise<void> => {
   await dataStore.setFavorite(id, place).catch(dropReportedFailure);
 };
 
-/** Without a place it becomes the last one shown. */
-export const addFavorite = (id: string, place?: number) => setFavorite(id, place ?? { lastOf: favoritePlaces(window.innerHeight) });
+/** Without a place it comes first, so that the next add does not send it into the drawer (user, 2027-01-01). */
+export const addFavorite = (id: string, place: NonNullable<FavoritePlace> = 0) => setFavorite(id, place);
 export const moveFavorite = (id: string, place: number) => setFavorite(id, place);
 export const removeFavorite = (id: string) => setFavorite(id, null);
 

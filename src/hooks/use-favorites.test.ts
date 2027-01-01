@@ -27,7 +27,6 @@ beforeEach(() => {
 afterEach(async () => {
   cleanup();
   await new Promise((done) => setTimeout(done));
-  vi.unstubAllGlobals();
 });
 
 it("is null until read, then follows the Favorites in their order, and lets go", async () => {
@@ -59,15 +58,12 @@ it("hands what it has read to the rail that takes its place, and to none after a
   expect(renderHook(() => useFavorites()).result.current.favorites).toBeNull();
 });
 
-it("adds at the last place shown for the window's height, or at a place; moves; removes", async () => {
-  vi.stubGlobal("innerHeight", 960);
+it("adds first, or at a place; moves; removes", async () => {
   await addFavorite("x");
-  vi.stubGlobal("innerHeight", 640);
-  await addFavorite("x");
-  await addFavorite("x", 0);
+  await addFavorite("x", { lastOf: 5 });
   await moveFavorite("x", 2);
   await removeFavorite("x");
-  expect(setFavorite.mock.calls).toEqual([["x", { lastOf: 5 }], ["x", { lastOf: 4 }], ["x", 0], ["x", 2], ["x", null]]);
+  expect(setFavorite.mock.calls).toEqual([["x", 0], ["x", { lastOf: 5 }], ["x", 2], ["x", null]]);
 });
 
 it("drops a failure the store has reported, and no other", async () => {

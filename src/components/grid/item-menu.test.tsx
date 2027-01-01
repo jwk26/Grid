@@ -98,7 +98,7 @@ describe("opening", () => {
   it.each([
     ["ko", 0, "즐겨찾기에서 제거", null],
     ["en", 3, "Remove from favorites", null],
-    ["ko", null, "즐겨찾기에 추가", { lastOf: 5 }],
+    ["ko", null, "즐겨찾기에 추가", 0],
   ] as const)("adds a project to the Favorites or takes it out: %s, %s", async (language, favoriteOrder, name, place) => {
     vi.stubGlobal("innerHeight", 960);
     useLocaleStore.setState({ language });

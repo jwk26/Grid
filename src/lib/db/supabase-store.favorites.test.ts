@@ -124,6 +124,18 @@ describe("one write", () => {
     expect([t.shown(), t.order().join("")]).toEqual(["ABCDXE", "ABCDXE"]);
   });
 
+  it("two adds in a row at the first place both stay in front, and a refused one leaves the other there", async () => {
+    for (const how of [undefined, "invalid_target"]) {
+      const t = await setup(["A", "B", "C", "D", "E"]);
+      void t.fav("X", 0);
+      void t.fav("Y", 0);
+      expect(t.shown()).toBe("YXABCDE");
+      await t.answer(0, how);
+      await t.answer(1);
+      expect([t.shown(), t.order().join("")]).toEqual(how ? ["YABCDE", "YABCDE"] : ["YXABCDE", "YXABCDE"]);
+    }
+  });
+
   it.each([
     ["add", "X", 1, "AXBC", "favorite-add:X"],
     ["move", "C", 0, "CAB", "favorite-move:C"],
