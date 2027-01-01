@@ -293,7 +293,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 327 acceptance
+- Next: Task 327 acceptance; the user's window is at http://localhost:3327/ at 1920×960, a demo guest with six Favorites (one in the drawer), no forced state; the hold file is taken for it since 2027-01-01 11:16
 - Open: mi-9, mi-10; mi-2, mi-5 and mi-6 are built and wait for the user
 
 ### Log
