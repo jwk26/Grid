@@ -48,6 +48,13 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 
 Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/plans/2027-01-01-away-order.md`): Task 328 fixes the findings of its last review, passes the whole gate again and is then accepted without asking, unless a fix changes the accepted look or behavior, something is left for the user to decide, or a finding of medium or higher is left. Then Task 329 in its own session.
 
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+| 329 | [proposal] The pictures show five of the demo's projects moved to the first cells, since a crop does not reach where they stand; Korean titles in one, English ones in the other | 테마, in each language | `PREVIEW_PROJECTS` in `run.mjs`, then `previews` |
+| 329 | [proposal] The rail says Appearance in English, where the accepted rail said Theme (the decision of 2026-12-14) | the rail in English | 사이드바-28, `sidebar.ts` |
+| 329 | [proposal] An arrow moves the focus and chooses nothing; `↑` `↓` go by a row | 테마 by key, with five themes in the catalog | `Previews` in `theme-window.tsx` |
+| 329 | [proposal] The crops: 356, 330 and 280px wide by the window's width, 250 and 178px high by its height | 테마 at 1280×720 and 1024×640 | `--theme-preview-*` in `globals.css` |
+
 ## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
 
 ### Current state
@@ -467,8 +474,8 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 ## Task 329 — The theme window
 
 ### Current state
-- Status: In Progress
-- Next: the review of stage 1, then the user looks at it
+- Status: Awaiting User Decision
+- Next: the user looks at stage 1, in a window prepared for them; then Finish with its review
 - Open: mi-11
 
 ### Log
@@ -488,6 +495,16 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
   - **Verification:** tests first, by the plan's list, with one, two and five visible themes; `sidebar.test.tsx` and `sidebar-names.test.tsx` follow; each guard taken away once; the gate without `test:db` and `check:edge`. With the hold file: the previews, the 4 comparisons, the previews beside the app at 80 %, and the plan's browser list.
   - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 5 to fix now, one high (the previews would show no card), four medium (a toast's 열기 under the window; a refused draft sent again and again; a held key at closing; double clicks) → in the plan. Notes → in the plan. Older, medium: the account and backup windows share the toast's 열기 and the refused draft → mi-11.
-- mi-11 [Open] (medium, older): with the account or backup window open, 열기 on a toast opens its task behind that window, and a refused draft of the Ideas page is sent again and again — cause: `closeRailLayers()` and the blur rule of `breakdown-panel.tsx` do not know these windows — fix: as Task 329 does for its own window; the user decides where. Found by reading, not reproduced.
+- mi-11 [Open] (medium, older): with the account or backup window open, 열기 on a toast opens its task behind that window, and a refused draft of the Ideas page is sent again and again — cause: `closeRailLayers()` and the blur rule of `breakdown-panel.tsx` do not know these windows — fix: as Task 329 does for its own window; the user decides where. Found by reading, not reproduced. Low, with them and the theme window too: the browser's Forward can open a task window under them, since only `?bit=` changes; `Esc` then closes one after the other.
 - Decision: go-ahead on the work plan, by the away order (user, 2027-01-01), since the review left nothing for the user.
 - Stage 1 built, with stage 2 in the same commit, since the documents and the swatches belong to the code that changed. The pictures show five projects each, moved by the script. The 4 comparisons show no difference but those in the maps' README; the window is the app's own (corners, edge, shadow).
+- Review (stage 1): nothing to fix now. Notes, all low: the closing window still took a choice, so `Esc` `Enter` could write over a stored Ink → fixed, with a test; a theme without a picture had no edge in forced colours → fixed; the browser's Forward → mi-11; the focus after a right-click outside → Checkpoint; the status columns of the copy rows stay as in the rows moved before. These fixes are seen by the review at Finish.
+
+### Checkpoint
+- Changed: `theme-window.tsx`, `theme-previews.ts`, `public/theme-previews/` (new) in place of `color-theme-toggle.tsx`; the dialog part's kind `theme`; `launcher-open.ts` and `menu-part.tsx` (a toast closes the window); the blur rule of `breakdown-panel.tsx`; `run.mjs previews`; the comparison map; the swatches are gone; SPEC and DESIGN_TOKENS.
+- Verified: the gate without `test:db` and `check:edge` (6213 tests); each guard taken away once; the 4 comparisons. In the browser: every way to close and where the focus goes, held keys, double presses, `Cmd+K`, touch, forced colours, reduced motion, both languages, a picture that fails, no picture in the first load, one, two and five themes at four window sizes, Back on the production build, a stored Ink. The reviewer: toasts, a draft and a refused save on the Ideas page, a typed time beside the path.
+- Please check: the window on Home, in Korean and in English; its picture; the pointer on it; the window at 1280×720 and 1024×640.
+- Decided without asking: the four [proposal] lines of the away order's table.
+- Unresolved: mi-11; low: "a right-click outside leaves the window open with the focus on the page body", where `Tab` and `Esc` still work.
+- Not checked: "Safari, where a clicked button does not take the focus. The draft exception depends on that focus"; Firefox; "a toast's 열기 over the window while an Ideas draft is open"; "Whole-page switching between themes is covered only by unit tests", since one theme is visible.
+- Lesson: a part's new styles fail the stylesheet's own test only in the whole suite → run `src/app/parts-css.test.ts` with the first look. A crop of a real page can miss what it is to show → look at the region before planning the picture.

@@ -480,15 +480,18 @@
   --pull-stays-opacity: 0.42;
   /* The theme window (Task 329; probes theme/modal, hover): one picture at 80 % of the app's size, which a smaller window only cuts. */
   --theme-window-padding: 25px 31px 29px; /* with its 1px edge, the board's 26 32 30 */
+  --theme-window-max: calc(100% - 2rem);
   --theme-head-gap: 24px; --theme-title-size: 26px; --theme-title-leading: 33.8px; --theme-title-weight: 800; --theme-title-tracking: -0.26px;
-  --theme-close-size: 36px; --theme-close-icon-size: 20px;
+  --theme-close-size: 36px; --theme-close-radius: 50%; --theme-close-icon-size: 20px;
+  --theme-picture-width: 356px; --theme-picture-height: 250px; /* the whole picture, never scaled */
   --theme-preview-width: 356px; --theme-preview-height: 250px; --theme-preview-gap: 22px 24px; --theme-preview-radius: 8px;
   --theme-preview-ground: 46.7 17% 89.6%; /* #e9e7e0 */
   --theme-preview-shadow: 0 1px 2px rgb(29 29 27 / 0.1), 0 4px 12px rgb(29 29 27 / 0.08);
   --theme-preview-shadow-lifted: 0 10px 22px rgb(29 29 27 / 0.16);
   --theme-ring-width: 2px; --theme-ring-halo: 3px;
+  --theme-ring-shadow: 0 0 0 var(--theme-ring-width) hsl(var(--foreground)), 0 0 0 calc(var(--theme-ring-width) + var(--theme-ring-halo)) hsl(var(--selection-bg));
   --theme-name-gap: 9px; --theme-name-height: 22px; --theme-name-size: 15px; --theme-name-weight: 700;
-  --theme-tag-padding: 2px 8px; --theme-tag-size: 11.5px; --theme-tag-weight: 800;
+  --theme-tag-gap: 10px; --theme-tag-padding: 2px 8px; --theme-tag-size: 11.5px; --theme-tag-leading: 14.95px; --theme-tag-weight: 800;
   --tag-height: 19px; --tag-padding: 0 6px;
   --icon-button-height: 40px;
   --icon-button-gap: 9px;

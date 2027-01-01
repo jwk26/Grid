@@ -160,6 +160,22 @@ describe("the theme window", () => {
     expect(stored.get(COLOR_THEME_PERSISTENCE_KEY)).toBe("ink");
   });
 
+  it("chooses nothing while it fades out", async () => {
+    const real = window.getComputedStyle.bind(window);
+    // As in the app, where the closing window stays for its motion; jsdom knows none.
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+      const style = real(element, pseudo);
+      const state = (element as HTMLElement).dataset?.state;
+      return new Proxy(style, { get: (of, key) => (key === "animationName" ? (state === "closed" ? "out" : "in") : typeof Reflect.get(of, key) === "function" ? Reflect.get(of, key).bind(of) : Reflect.get(of, key)) });
+    });
+    await open(ONE, "ink");
+    fireEvent.keyDown(choice("Grid"), { key: "Escape" });
+    const closing = document.querySelector('[data-kind="theme"][data-state="closed"] [role="radio"]');
+    expect(closing).not.toBeNull();
+    fireEvent.click(closing!);
+    expect(stored.get(COLOR_THEME_PERSISTENCE_KEY)).toBe("ink");
+  });
+
   it("writes Grid for a stored hidden theme when the one in use is chosen", async () => {
     await open(ONE, "ink");
     fireEvent.click(choice("Grid"));
@@ -212,14 +228,18 @@ describe("the theme window", () => {
     fireEvent.keyUp(document.body, { key });
   });
 
-  it.each(["the entry", "×"])("lets the second press of a double click on %s reach nothing", async (what) => {
+  // Each at a place of its own: the guard of the one before still waits there for a third press.
+  it.each([["the entry", 10], ["×", 300], ["the page outside", 600]] as const)("lets the second press of a double click on %s reach nothing", async (what, at) => {
     await open();
-    const target = what === "×" ? screen.getByRole("button", { name: "닫기" }) : entry();
-    fireEvent.click(target, { detail: 1, clientX: 10, clientY: 10 });
+    if (what === "the page outside") {
+      // Radix hears presses outside from the next task on.
+      await act(() => new Promise((done) => setTimeout(done, 10)));
+      fireEvent(document.body, new MouseEvent("pointerdown", { bubbles: true, clientX: at, clientY: at }));
+      expect(dialog()).toBeNull();
+    } else fireEvent.click(what === "×" ? screen.getByRole("button", { name: "닫기" }) : entry(), { detail: 1, clientX: at, clientY: at });
     const heard = vi.fn();
     document.body.addEventListener("pointerdown", heard);
-    const press = new MouseEvent("pointerdown", { bubbles: true, clientX: 11, clientY: 10 });
-    document.body.dispatchEvent(press);
+    document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: at + 1, clientY: at }));
     document.body.removeEventListener("pointerdown", heard);
     expect(heard).not.toHaveBeenCalled();
     fireEvent.click(document.body, { detail: 2 });

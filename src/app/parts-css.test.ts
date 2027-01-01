@@ -30,8 +30,8 @@ describe("part stylesheet (Task 281)", () => {
     for (const [selector] of all) {
       // The date picker's day cell and deadline pieces have no part name in the vocabulary (Task 282), nor
       // have the project icon and the picker around the glyphs (Task 301), the two cards (Tasks 311 and 312), nor what the create window is made of
-      // (Tasks 303 and 304), nor the scroll, line and icons of the rail (Task 324), nor the signals of a drag (Task 313) and the task window (Task 315); the colour number stands alone.
-      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|suggestion-(rows|note)|project-icon|project-chip|project-card(-face|-drawing)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|drag-[a-z]+|(item|title|parent|task|step|pull|sidebar)-[a-z-]+)"\]|\[data-sidebar-(zone|key)/);
+      // (Tasks 303 and 304), nor the scroll, line and icons of the rail (Task 324), the theme window (Task 329), nor the signals of a drag (Task 313) and the task window (Task 315); the colour number stands alone.
+      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|suggestion-(rows|note)|project-icon|project-chip|project-card(-face|-drawing)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|drag-[a-z]+|(item|title|parent|task|step|pull|sidebar|theme)-[a-z-]+)"\]|\[data-sidebar-(zone|key)/);
       expect(selector, selector).not.toMatch(/\.[a-z][\w-]*/i);
       expect(selector, selector).not.toContain("data-color-theme");
     }

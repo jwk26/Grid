@@ -98,6 +98,7 @@ export function ThemeWindow({
   open,
   onOpenChange,
   onCloseAutoFocus,
+  onChoose,
   ...choices
 }: Choices & {
   open: boolean;
@@ -152,7 +153,8 @@ export function ThemeWindow({
             </Tooltip>
           </TooltipProvider>
         </div>
-        <Previews {...choices} />
+        {/* Fading out, it still has the focus and takes a press. */}
+        <Previews {...choices} onChoose={(theme) => open && onChoose(theme)} />
       </DialogContent>
     </Dialog>
   );

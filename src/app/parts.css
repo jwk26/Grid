@@ -342,8 +342,8 @@
   [data-surface="dialog"][data-kind="theme"] {
     display: block;
     width: max-content;
-    max-width: calc(100% - 2rem);
-    max-height: calc(100% - 2rem);
+    max-width: var(--theme-window-max);
+    max-height: var(--theme-window-max);
     padding: var(--theme-window-padding);
     overflow-y: auto;
   }
@@ -365,7 +365,7 @@
   [data-surface="dialog"][data-kind="theme"] [data-part="close"] {
     width: var(--theme-close-size);
     height: var(--theme-close-size);
-    border-radius: 50%;
+    border-radius: var(--theme-close-radius);
     color: hsl(var(--foreground));
   }
 
@@ -402,9 +402,9 @@
 
   /* Never scaled: 80 % of the app, from its top left corner. */
   [data-slot="theme-preview"] > img {
-    width: 356px;
-    max-width: none;
-    height: 250px;
+    width: var(--theme-picture-width);
+    min-width: var(--theme-picture-width);
+    height: var(--theme-picture-height);
   }
 
   @media (hover: hover) {
@@ -419,8 +419,18 @@
 
   /* Outside the crop, so that nothing moves with it. */
   [data-slot="theme-choice"][aria-checked="true"] [data-slot="theme-preview"] {
-    outline: var(--theme-ring-width) solid hsl(var(--foreground));
-    box-shadow: 0 0 0 calc(var(--theme-ring-width) + var(--theme-ring-halo)) hsl(var(--selection-bg));
+    box-shadow: var(--theme-ring-shadow);
+  }
+
+  @media (forced-colors: active) {
+    /* The ground and the shadow are gone there. */
+    [data-slot="theme-preview"] {
+      outline: var(--focus-ring-width) solid GrayText;
+    }
+
+    [data-slot="theme-choice"][aria-checked="true"] [data-slot="theme-preview"] {
+      outline: var(--theme-ring-width) solid CanvasText;
+    }
   }
 
   [data-slot="theme-choice"]:focus-visible [data-slot="theme-preview"] {
@@ -428,18 +438,15 @@
     outline-offset: var(--focus-ring-gap);
   }
 
-  /* Its own ring and its halo stay, and the focus goes around both. */
+  /* The focus goes around the ring of the one in use. */
   [data-slot="theme-choice"][aria-checked="true"]:focus-visible [data-slot="theme-preview"] {
     outline-offset: calc(var(--theme-ring-width) + var(--theme-ring-halo) + var(--focus-ring-gap));
-    box-shadow:
-      0 0 0 var(--theme-ring-width) hsl(var(--foreground)),
-      0 0 0 calc(var(--theme-ring-width) + var(--theme-ring-halo)) hsl(var(--selection-bg));
   }
 
   [data-slot="theme-name"] {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--theme-tag-gap);
     height: var(--theme-name-height);
     font-size: var(--theme-name-size);
     font-weight: var(--theme-name-weight);
@@ -450,7 +457,7 @@
     margin: 0;
     padding: var(--theme-tag-padding);
     font-size: var(--theme-tag-size);
-    line-height: 1.3;
+    line-height: var(--theme-tag-leading);
     font-weight: var(--theme-tag-weight);
   }
 
