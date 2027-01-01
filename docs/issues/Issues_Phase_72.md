@@ -85,8 +85,8 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 ## Task 336 — The Undo of an archive
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the full gate, the `expert` review, the Checkpoint
+- Status: Implemented, awaiting acceptance
+- Next: Task 336 acceptance, and with it the user's answer on mi-2 (1)
 - Open: mi-1, mi-2
 
 ### Log
@@ -115,3 +115,15 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - The made-up trees are 600 now, with a sound row of chance (mi-1); two others agreed with the rule too. At account size (500 projects, 2,500 tasks in one tree; medians, old and new in turn on a cleaned table): the restore 1.7 seconds before and 1.4 after, the Undo 1.7 and, called from a task's project deep inside, 1.4. A query that only the Undo of a move needs was taken out of its way.
 - Review (`expert`, both stages): no Fix now; seven low notes. By its own 1,600 random trees through the real functions, with moves, promotions and deletes, over 2,200 Undos broke no rule. Done: the state switch can force a full Home, for the unarchive too, which Task 342 needs in the browser. Three notes are for Task 342 (mi-2); one is mi-1. Left, older than this task: three steps within about 7 seconds (a project archived, the one above it trashed, the one above that archived) leave the first out of Trash under one in Trash; the Undo is safe there. The older races of `restores-races` do not use the new shared check.
 - mi-2 [Open]: what Task 342 meets and its text does not say (low) — (1) 이사 comes back inside 집안일, and 집안일 went to Home since 살림 is in Trash: 아카이브-104 with the name of 이사 would be untrue, and so would 휴지통-6 when 살림 was deleted for good; which name to use, or silence, is the user's decision. (2) After a lost answer that was kept nothing tells that a project went to Home, so the projects above are compared with those before. (3) `{ wentHome: null }` also comes when nothing was written, since the project was archived again; the item is read again before a toast. — proposed: to Phase 73, a line in Task 342 and a row in `Issues_Deferred.md`.
+- Review (`expert`, Finish): no Fix now, six low notes. Taken: the sentence of SCHEMA Locks; races against the Undo of a restore and of a move to Trash; the shared rules after each Undo of an archive in the made-up trees. Its wish for mi-2: settle the sentence now, since SPEC and "Needs of the user" of Task 342 are untrue otherwise. Its case of a full Grid one level up is answered by the newer words of 휴지통-11 (Task 342), which name no place. These test changes had no review of their own.
+- Question to the user (mi-2 (1)): which name does the toast have when 집안일 went to Home with 이사 inside it? Recommended: the project that went to Home, "상위 프로젝트가 휴지통에 있어 '집안일'을(를) 홈에 복원했어요", and the same for 휴지통-6 when 살림 was deleted for good. On "ok": that rule into SPEC, mi-2 (2) and (3) into Task 342, and a row in `Issues_Deferred.md`.
+
+### Checkpoint
+- Changed: migration `20261060000000_undo_archive.sql` (`undo_archive_node()`, `rejection.home` of `unarchive_node()`, the walk and the locks); the store (`undoArchiveNode()`), the state switch, the generated types; SCHEMA Hook 11, Result envelope and Locks; a new database suite, races, the made-up trees, shared test helpers.
+- Verified: `git diff --check`, `pnpm test` 5,825, `pnpm test:db` 1,904 after a reset, lint 0 errors (3 warnings, as before), typecheck, build, `check:edge`; after the last test changes `restores-races` (31), the made-up trees, typecheck and the lint of the tests. 39 defects put in: 38 caught, one changes nothing under RLS. The acceptance's two examples on the real store.
+- Please check: nothing on screen. To decide: acceptance, mi-2 (1), and that mi-1 and the rest of mi-2 are deferred.
+- Decided without asking: a task that an old tab archived alone comes back with its project — undo: the condition `v_undo_archive` on the Bits; the state switch can force a full Home — undo: the outcome `rejected-home-full`.
+- Unresolved: mi-1 (three suites), mi-2; older than this task, low: three steps within about 7 seconds leave a project out of Trash under one in Trash.
+- Not checked: "Times on production"; "An `undo_archive_node()` or restore running at the moment the migration drops the old helpers. By reading, the window is very short."
+- Lesson: timing calls again and again in one transaction leaves dead rows, so what runs later looks slower → roll each run back, vacuum, and change the order.
+- Review: 1 mi-2 makes two sentences untrue (low, note) → open, asked; 2 a full Grid one level up (low, note) → answered by newer words; 3 SCHEMA Locks, 4 a race of the two Undos, 5 the check of the trees (low, note) → fixed with this commit; 6 the forced `invalid_target` gives no row (low, note) → open, left.

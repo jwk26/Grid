@@ -1141,6 +1141,8 @@ describe("the rule, written apart from the SQL", () => {
               expect(bare(got), label).toEqual(bare(unsent.was));
               saw("an archive undone at once", true);
             }
+            const before = new Set(broken(w));
+            expect(broken(got).filter((b) => !before.has(b)), label).toEqual([]);
             for (const item of got.values()) {
               const over = above(got, item);
               const cameBack = over !== undefined && over.archived_at === null && w.get(over.id as string)!.archived_at !== null;

@@ -1601,7 +1601,8 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   topmost Node that it brings back: that one's whole subtree with their Grids, Home's always among them, and the Nodes above it, not
   only the subtree of the Node that it is called with. `undo_restore()` takes no cell, so no Grid lock: in one statement by id it locks the
   subtree of the item and of every Node that the value names, with the Nodes above each, the Node that holds a Bit that is the item, and the former parent, each with those above
-  it; then the Bits by id. Both take the ids that the statements return and settle in one block, three times at most, then `40001`.
+  it; then the Bits by id. Both take the ids that the statements return, `undo_archive_node()` those of the Nodes alone, as every
+  restore, and settle in one block, three times at most, then `40001`.
 - **Pulling** (Phase 66, Hook 2). A call of `update_node()` or `update_bit()` with
   `p_pull` keeps to the same order over everything it may write: the Nodes in one
   statement by id, then the Bits by id, then the Chunks by id. It takes the ids that

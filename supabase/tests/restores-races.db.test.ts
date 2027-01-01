@@ -166,8 +166,9 @@ describe("the Undo of an archive", () => {
   const inTrash = async (w: World) => {
     const at = await start(w);
     await settled(w.u, run("soft_delete_node", w.i.home));
-    await w.owner.query("update app.nodes set deleted_at = $2 where id = $1", [w.i.home, Date.now() - 35 * DAY]);
-    await w.owner.query("update app.bits set deleted_at = $2 where parent_id = $1", [w.i.home, Date.now() - 35 * DAY]);
+    const old = Date.now() - 35 * DAY;
+    await w.owner.query("update app.nodes set deleted_at = $2 where id = $1", [w.i.home, old]);
+    await w.owner.query("update app.bits set deleted_at = $2 where parent_id = $1", [w.i.home, old]);
     return at;
   };
   const undoOf = (at: number, w: World) => run("undo_archive_node", w.i.move, at);
@@ -237,6 +238,40 @@ describe("the Undo of an archive", () => {
         for (const n of ALL) expect(await w.row(n), n).toMatchObject({ version: 3 });
       });
     }
+  }, 60_000);
+
+  // The other Undos of Phases 69 and 72 on one tree: 집안일 was restored, or sent to Trash, and that is undone too.
+  it("against the Undo of a restore of 집안일: the later one decides, or 이사 is on Home", async () => {
+    for (const from of ["archive", "trash"] as const) {
+      let value: unknown;
+      const restored = async (w: World) => {
+        const at = await (from === "archive" ? start : inTrash)(w);
+        value = (await settled(w.u, run(from === "archive" ? "unarchive_node" : "restore_node", w.i.home))).result;
+        return at;
+      };
+      await pair(`e-${from}`, restored, () => run("undo_restore", (value as { undo: unknown }).undo), "undo_restore", async ({ undoFirst, w }, e) => {
+        applied([e.undo, e.other]);
+        const [home, move] = [await w.row("home"), await w.row("move")];
+        if (from === "archive") {
+          // The later one decides: the Undo of the restore takes both, that of the archive brings both.
+          for (const r of [home, move]) expect(r.archived_at === null).toBe(!undoFirst);
+        } else {
+          // 집안일 had gone back to the Archive. Live by then, it is not as the restore left it, and stays.
+          expect(home.deleted_at === null).toBe(undoFirst);
+          if (undoFirst) await live(w, ALL);
+          else expect(move).toMatchObject(HOME);
+        }
+      });
+    }
+  }, 60_000);
+
+  it("against the Undo of a move of 집안일 to Trash: both are back, or 이사 went to Home before", async () => {
+    await pair("v", inTrash, async (w) => run("undo_trash_node", w.i.home, (await w.row("home")).deleted_at), "undo_trash_node", async ({ undoFirst, w }, e) => {
+      applied([e.undo, e.other]);
+      await live(w, undoFirst ? ["move", "quote"] : ALL);
+      expect(await w.row("home")).toMatchObject({ deleted_at: null });
+      expect((await w.row("move")).parent_id).toBe(undoFirst ? null : w.i.home);
+    });
   }, 60_000);
 
   it.each([["hard_delete_node", "h"], ["cleanup_expired_trash", "c"]])("against %s of 집안일: 이사 is on Home", async (fn, label) => {
