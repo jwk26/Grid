@@ -2810,6 +2810,7 @@ One owner for the card's menu, a Favorite's menu, the suggestion below and later
   `{n}` counted as for [Move to Trash](#move-to-trash-and-undo-from-phase-60), and has 되돌리기 and the 6-second line timer.
 - **Undo** is `undo_archive_node()` (SCHEMA Hook 11, "The Undo of an archive"); everything else is as the Undo of a Move to Trash: the pending toast, offline, a lost answer, an account that was left, nothing resent. It closes the toast.
   When the project went to Home because the one above is in Trash, 아카이브-104 says so, without a button. A project above that was archived meanwhile comes back whole with it. Failures: no cell, 휴지통-11, for Home 아카이브-106, without 재시도; in Trash by then, 알림-34, and deleted for good, 휴지통-4, both without 재시도; another, 휴지통-4 with 재시도. On Home because the one above was deleted for good, 휴지통-6 with 홈, without a button.
+  Both name the project that is on Home now: when 집안일 went there with 이사 inside it, the Undo of 이사 names 집안일 (user, 2027-01-01).
 - **A refusal** puts the card back: "'{이름}'을(를) 아카이브로 옮기지 못했어요" (알림-33), each with its own title. When another tab has put the project in Trash the card goes, and the toast is 알림-34.
 - When the project on screen, or one above it, is archived, the screen goes one level up ([Favorites](#favorites-from-phase-70)); Undo brings the card back and leaves the screen where it is.
 
