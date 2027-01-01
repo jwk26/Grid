@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { getDataStore, type ExtendParentOption, type ReportOption } from "@/lib/db/datastore";
+import { getDataStore, type ExtendParentOption, type PlaceOption, type ReportOption } from "@/lib/db/datastore";
 import type { CreateChunk } from "@/lib/db/schema";
 import type { Bit, Chunk, Node } from "@/types";
 
@@ -11,7 +11,7 @@ export function useChunkActions() {
     await dataStore.createChunk(data, options);
   }, []);
 
-  const updateChunk = useCallback(async (id: string, data: Partial<Chunk>, options?: ExtendParentOption & ReportOption): Promise<void> => {
+  const updateChunk = useCallback(async (id: string, data: Partial<Chunk>, options?: ExtendParentOption & ReportOption & PlaceOption): Promise<void> => {
     const dataStore = await getDataStore();
     await (options ? dataStore.updateChunk(id, data, options) : dataStore.updateChunk(id, data));
   }, []);

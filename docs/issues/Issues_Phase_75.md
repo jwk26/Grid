@@ -130,7 +130,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the rule
+- Next: Finish: the full gate and its review
 - Open: none
 
 ### Log
@@ -150,3 +150,5 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
   - Learnings: Testing, Planning.
 - Review (work plan): 1 no new read after one that failed, 2 rows behind for the whole account instead of one task, 3 three moments of it left open, 4 two tests that would pass on wrong code (medium, fix now) → in the plan; 5 `{ after }` is always sent, 6 the question was settled already (low, fix now) → in the plan. Notes: the read after a dropped row, "no place" kept as sent, the unnamed files → in the plan; "a waiting step whose own date then fails leaves the other one wrong" (low; follows from SPEC) → Task 377; a step that arrives after the call and is being deleted here "can still be named" (low, very rare) → left.
 - Decision: go-ahead on the work plan (user, 2027-01-01).
+- Stage 1 committed. Stage 2: 27 new tests failed on the old code first; each guard was taken out once in copies of the code, and a test failed each time. Two lines that nothing needed went out again (no read for a write that was given up; the mark at the time limit, since the end of the request sets it).
+- Review (stage 2): nothing to fix now; a random run of its own (2,500 rounds, several requests open at once) found every place right. Notes, all low: 1 a late answer can bring back a step that was made and deleted meanwhile, 2 a date does not wait for a new step without an answer → Task 377 in the plan; 3 the SPEC sentence too wide for refusals → corrected; 4 five wrong versions that no test noticed, so "each guard" above was too much said → tests for four, the fifth (a rejected read) left: the account screen replaces the app; 5 the random run compared the server with itself at its end → it compares before the read; 6 "after a dropped connection the read can come before the lost write commits" (very rare, the store's known limit) → left.

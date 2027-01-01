@@ -234,6 +234,10 @@ type PendingEntry = Omit<PendingInfo, "table" | "recordId"> & {
   table: TableKey | null;
   recordId: string | null;
   effects: readonly PendingEffect[];
+  /** Its send chains. */
+  keys: readonly string[];
+  /** The base as its request went out. */
+  sentOn: AccountView | null;
 };
 
 const effectRecordId = (effect: PendingEffect) => (effect.kind === "create" ? effect.record.id : effect.id);
@@ -299,6 +303,9 @@ export class SnapshotStore {
   private inflight: Promise<RefetchResult> | null = null;
   // The tail of each record's send chain: a write waits for the one before it on the same record.
   private readonly chains = new Map<string, Promise<unknown>>();
+  // The send chains of the writes after which the base may be behind the server, until a read has come: one without an
+  // answer, one whose late answer was not taken, or a refusal that says other rows have changed.
+  private readonly behind = new Set<string>();
   private epoch = 0;
   /** The account's backup state beside the view (SPEC §Account backup); not part of `StoreState`. */
   readonly backup = new BackupSlot();
@@ -359,12 +366,14 @@ export class SnapshotStore {
       if (this.settledCount !== settledAtStart) continue;
       if (parsed.kind === "rejection") {
         this.base = emptyView();
+        this.behind.clear();
         this.status = { phase: "rejected", code: parsed.code };
         this.publish();
         if (isAccountRejectionCode(parsed.code)) this.onAccountRejection?.(parsed.code);
         return "rejected";
       }
       this.base = parsed.data;
+      this.behind.clear();
       if (parsed.backup !== undefined) this.backup.offer(parsed.backup, this.backup.getEpoch());
       this.status = { phase: "ready" };
       this.publish();
@@ -380,15 +389,17 @@ export class SnapshotStore {
   // own record. Several keys are several chains: the write waits for the earlier ones on each, and
   // the later ones on each wait for it. `holds` names one of the keys whose next write needs rows that
   // are right: after an unknown outcome or a refusal it waits for the read that follows too, for one
-  // request timeout at most.
+  // request timeout at most. `needsRows` is asked by the write itself: its request is made from the rows
+  // below it, so while one of its own chains is behind it waits for a read, starts one if there is none, and
+  // is not sent when none comes within one request timeout.
   write(
     args:
       | { effect: PendingEffect; send: SendRequest }
-      | { key: string | readonly string[]; effects: readonly PendingEffect[]; send: SendRequest; holds?: string },
+      | { key: string | readonly string[]; effects: readonly PendingEffect[]; send: SendRequest; holds?: string; needsRows?: boolean },
   ): Promise<WriteOutcome> {
     if ("effects" in args) {
       if (args.effects.length === 0) throw new Error("A write with effects needs at least one");
-      return this.enqueue(typeof args.key === "string" ? [args.key] : args.key, args.effects, args.send, args.holds);
+      return this.enqueue(typeof args.key === "string" ? [args.key] : args.key, args.effects, args.send, args.holds, args.needsRows);
     }
     const { effect } = args;
     return this.enqueue([`${effect.table}:${effectRecordId(effect)}`], [effect], args.send);
@@ -407,11 +418,20 @@ export class SnapshotStore {
     effects: readonly PendingEffect[],
     sendRequest: SendRequest,
     holds?: string,
+    needsRows = false,
   ): Promise<WriteOutcome> {
     const keys = [...new Set(names)];
     const earlier = keys.map((key) => this.chains.get(key));
     const waits = earlier.filter((tail) => tail !== undefined);
-    const previous = waits.length === 0 ? undefined : waits.length === 1 ? waits[0] : Promise.all(waits);
+    const turn = waits.length === 0 ? undefined : waits.length === 1 ? waits[0] : Promise.all(waits);
+    const isBehind = () => keys.some((key) => this.behind.has(key));
+    const previous: Promise<unknown> | undefined =
+      needsRows && (turn !== undefined || isBehind())
+        ? Promise.resolve(turn).then(() => {
+            if (isBehind()) return this.withinLimit(this.refetch());
+          })
+        : turn;
+    const sendOnRows: SendRequest = needsRows ? (below) => (isBehind() ? null : sendRequest(below)) : sendRequest;
     const first = effects[0];
     const entry: PendingEntry = {
       id: this.nextId++,
@@ -419,6 +439,8 @@ export class SnapshotStore {
       recordId: first ? effectRecordId(first) : null,
       state: previous ? "queued" : "sent",
       effects,
+      keys,
+      sentOn: null,
     };
     const shows = effects.length > 0;
     this.pending = [...this.pending, entry];
@@ -447,9 +469,9 @@ export class SnapshotStore {
     const started = previous
       ? previous.then(() => {
           clearTimeout(queueTimer);
-          return this.send(entry, sendRequest);
+          return this.send(entry, sendOnRows);
         })
-      : Promise.resolve(this.send(entry, sendRequest));
+      : Promise.resolve(this.send(entry, sendOnRows));
     const answered = started.then((sent) => sent.outcome);
     const run = expired ? Promise.race([answered, expired]) : answered;
     // The next write to this record waits for the request itself to end, not for the timeout: a
@@ -472,12 +494,22 @@ export class SnapshotStore {
   // The read that an outcome started, once it has ended or has taken as long as a request may.
   private async readAfter(outcome: WriteOutcome["outcome"]): Promise<void> {
     if (outcome === "applied" || !this.inflight) return;
+    await this.withinLimit(this.inflight);
+  }
+
+  private async withinLimit(read: Promise<unknown>): Promise<void> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const limit = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, this.requestTimeoutMs);
     });
-    await Promise.race([this.inflight, limit]);
+    await Promise.race([read, limit]);
     clearTimeout(timer);
+  }
+
+  // The base may be behind for what this write's chains hold, until the read has come.
+  private readAgain(entry: PendingEntry): Promise<RefetchResult> {
+    for (const key of entry.keys) this.behind.add(key);
+    return this.refetch();
   }
 
   // Takes a write that was never sent off the list.
@@ -506,6 +538,7 @@ export class SnapshotStore {
         this.base,
         this.pending.slice(0, this.pending.indexOf(entry)).flatMap((item) => item.effects),
       );
+    entry.sentOn = this.base;
     let request: Promise<Envelope>;
     try {
       const started = send(below);
@@ -526,7 +559,7 @@ export class SnapshotStore {
     const refetchAfterUnknown = () => {
       if (epoch !== this.epoch) return;
       this.settledCount += 1;
-      afterEnd.refetch = this.refetch();
+      afterEnd.refetch = this.readAgain(entry);
     };
     // A request that ends after the timeout was counted unreachable already: an answer, even an
     // API error, shows the server is up; a second "no answer" is not counted again.
@@ -553,7 +586,8 @@ export class SnapshotStore {
           this.settle(entry, null);
           if (epoch !== this.epoch) return { outcome: "unknown" };
           // The request is still open. Only a read that ran after it ended says what the server
-          // has, so a refetch that answers before the request ended settles nothing.
+          // has, so a refetch that answers before the request ended settles nothing. The write's chains
+          // wait for that end, which marks them as behind.
           const first = this.refetch();
           const refetched = first.then(
             (): Promise<RefetchResult | "unsettled"> => afterEnd.refetch ?? Promise.resolve("unsettled" as const),
@@ -572,14 +606,14 @@ export class SnapshotStore {
           STATE_DEPENDENT_REJECTIONS.has(result.rejection.code) &&
           epoch === this.epoch
         ) {
-          void this.refetch();
+          void this.readAgain(entry);
         }
         return { outcome, envelope: result };
       } catch (error) {
         this.settle(entry, null);
         this.onRequestResult?.(error instanceof UnknownOutcomeError ? "unreachable" : "reachable");
         if (error instanceof UnknownOutcomeError) {
-          return { outcome: "unknown", error, refetched: epoch === this.epoch ? this.refetch() : undefined };
+          return { outcome: "unknown", error, refetched: epoch === this.epoch ? this.readAgain(entry) : undefined };
         }
         return { outcome: "error", error };
       } finally {
@@ -596,8 +630,26 @@ export class SnapshotStore {
     if (!this.pending.some((item) => item.id === entry.id)) return;
     this.pending = this.pending.filter((item) => item.id !== entry.id);
     this.settledCount += 1;
-    if (changes) this.base = applyChanges(this.base, changes);
+    const known = changes && this.withoutGone(changes, entry.sentOn);
+    if (known) this.base = applyChanges(this.base, known);
     this.publish();
+    if (known !== changes) void this.readAgain(entry);
+  }
+
+  // An answer does not bring back a row that was there as its request went out and that a read or another answer has
+  // taken away since, as when another tab made a project of the task. The same object when it holds no such row.
+  private withoutGone(changes: Changes, sentOn: AccountView | null): Changes {
+    const known: Changes = { ...changes };
+    let isLeftOut = false;
+    for (const changeTable of CHANGE_TABLES) {
+      const change = changes[changeTable];
+      const table = TABLE_BY_CHANGE[changeTable];
+      const upserted = change?.upserted.filter(({ id }) => !sentOn?.[table].has(id) || this.base[table].has(id));
+      if (!change || !upserted || upserted.length === change.upserted.length) continue;
+      known[changeTable] = { ...change, upserted };
+      isLeftOut = true;
+    }
+    return isLeftOut ? known : changes;
   }
 
   reset(): void {
@@ -605,6 +657,7 @@ export class SnapshotStore {
     this.base = emptyView();
     this.status = { phase: "empty" };
     this.pending = [];
+    this.behind.clear();
     this.chains.clear();
     this.inflight = null;
     this.backup.reset();
