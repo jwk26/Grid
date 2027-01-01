@@ -1930,7 +1930,7 @@ visual judgment. 340 can be left out without touching the others, if the time is
   backup targets, stops the close and asks. The count runs directly before the push; (4) the
   migrations in one push (`db push --skip-vault`), the counts again, now 0 (but for the Bits near their project's time, which stay as they were), then the Security Advisor read: two new results expected, `undo_restore()` and `undo_archive_node()`, in the accepted
   class `authenticated_security_definer_function_executable`; (5) the merge. No Edge Function and no secret changes. A push that stops after some of the files is no broken state, since none leans on a later one; the rest is pushed before
-  the merge, and a count that is not 0 stops the close, unless every such row is an idea that was archived after the push (the exception of PLANNING_STANDARD §6). After the merge the counts once more, written into the ledger and told to the user, since a restore that waited during the push still ran its old body, and a short check signed in on the deployed code: a test project archived and restored, sent to Trash and restored, a test task deleted for good, the Archive
+  the merge, and a count that is not 0 stops the close, unless every such row is an idea that was archived after the push (the exception of PLANNING_STANDARD §6). After the merge the counts once more, written into the ledger and told to the user, since a restore that waited during the push still ran its old body, and a short check signed in on the deployed code: a test project archived and restored, sent to Trash and restored, a test task deleted for good, a test idea's row placed and undone, the Archive
   without single tasks, no console error. The ledger records each step's time, counts and result.
 
 ### Task 335: [x] The Undo of a restore, with the dates that were
@@ -2075,7 +2075,7 @@ taking it away; `pnpm typecheck` stays green with `archiveBit()`, `unarchiveBit(
 
 **Commit message:** `test(fixtures): the board's covers and Trash rows for a local guest`.
 
-### Task 340: [ ] The three placement functions check what they locked
+### Task 340: [x] The three placement functions check what they locked
 
 **Files and actions:**
 - A new migration with `create or replace` of `place_direct_breakdown()`, `place_staged_candidate()` and `internal.undo_placement()`, no signature changed: they lock inside one block, take the ids that the lock statements return, and roll the block back when a row is missing or the set has changed; three tries, then `40001`, as `promote_bit_to_node()` since Phase 71 (SCHEMA Locks, Order).
