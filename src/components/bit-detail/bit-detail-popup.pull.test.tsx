@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { addDays, format, startOfToday } from "date-fns";
+import { addDays, format, startOfDay } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toastCopy } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
@@ -28,7 +28,9 @@ vi.mock("@/lib/feedback/offline-write", async (original) => ({ ...(await origina
 const { BitDetailPopup } = await import("./bit-detail-popup");
 const { promoteBit } = await import("@/hooks/use-promote-bit");
 
-const at = (days: number, hour?: number) => addDays(startOfToday(), days).setHours(hour ?? 0);
+// A Monday, whatever day the suite runs: on a Saturday the list has no 일주일 뒤 (SPEC, The date button).
+const NOW = new Date(2027, 0, 4, 10);
+const at = (days: number, hour?: number) => addDays(startOfDay(NOW), days).setHours(hour ?? 0);
 const due = (days: number, hour?: number) => ({ deadline: at(days, hour), deadline_all_day: hour === undefined });
 const wait = (ms = 0) => act(() => new Promise<void>((done) => setTimeout(done, ms)));
 
@@ -75,13 +77,17 @@ const refuseByProject = () => {
   server.refusal.current = { status: "rejected", result: null, changes: { nodes: { upserted: [project], deleted: [] } }, rejection: { code: "deadline_exceeds_parent", table: "nodes" } } as never;
 };
 
-beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }));
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+});
 afterEach(async () => {
   cleanup();
   offline.is = false;
   await new Promise((done) => setTimeout(done, 510));
   vi.clearAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("the task window's later steps", () => {
