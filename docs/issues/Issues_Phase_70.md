@@ -303,7 +303,7 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 ### Current state
 - Status: Accepted
 - Next: Task 333
-- Open: mi-9, mi-10
+- Open: none (mi-9 closed, mi-10 deferred at the close)
 
 ### Log
 - Work plan:
@@ -329,11 +329,11 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 - Review (work plan): 5 to fix now, all medium (the focus jumps to 휴지통; a press outside the drawer leaves it on nothing; `Cmd+K` under a balloon; no height and cue for the drawer; mi-6 worded so that the motion could go) → in the plan. Notes, low → in the plan.
 - Decision: go-ahead on the work plan (user, 2027-01-01).
 - Stage 1 built; each guard taken away once, one that no test held was simplified away.
-- mi-9 [Open] (low): 19 cases of `entry-surface.test.tsx` passed their time limit in one whole run while a browser and a second server were at work; the file passes alone. Compared by name at the next gate.
+- mi-9 [Closed, user, 2027-01-01: a game ran on the machine during that run, and none has since; no entry in the gate watch] (low): 19 cases of `entry-surface.test.tsx` passed their time limit in one whole run while a browser and a second server were at work; the file passes alone. Compared by name at the next gate.
 - Review (stage 1): 1 to fix now, medium (the comparison scene `menu-node-danger` pointed at 아카이브 since the new row) → fixed. Notes, all low: the arrival's rule could loop on an account read again, a Favorite left out of a menu gave no type error, no specimen of 제거 → fixed.
 - Stage 2 built. Found in its tests: the drawer's button was drawn twice as it came and lost the focus → no Radix trigger. The Favorites blinked for a frame on a rail drawn anew → the next rail starts with what the last one read. The 15 comparisons show no difference but the ones in the maps' README.
 - Review (stage 2): 2 to fix now, medium (on the Ideas page an editor that saved late took the focus and shut the drawer; 열기 on a toast left the focus on "+2") → fixed at one place, `launcher-open.ts`. Notes: another account's Favorites could show for a moment (low), a drawer that fades out took a key (low), a typed time saved without its question (low, as a menu does; now a sentence in SPEC) → fixed.
-- mi-10 [Open] (low, probably older, seen once by the reviewer): a task opened by 열기 with the focus on the page itself leaves the focus on nothing as its window closes; cause not traced.
+- mi-10 [Deferred, user, 2027-01-01: the checks before the link, PROMOTION_MAP §3.15] (low, probably older, seen once by the reviewer): a task opened by 열기 with the focus on the page itself leaves the focus on nothing as its window closes; cause not traced.
 - Stage 3 done: 37 older scenes of the rail and of a project's card menu, 0 failed steps; Back and Forward with the drawer open on the production build.
 - Review (Finish): 1 to fix now, medium (the open drawer's button kept its ink edge, against the decision of 2026-12-29) → fixed, with a test of the stylesheet; styling alone, so no further review. Notes: two rows of SPEC, the checks named here → fixed; the rest in the Checkpoint.
 - The user's look (2027-01-01): all good but one. A project added by its menu takes the lowest of the five places; the user thinks it should be the top one.
