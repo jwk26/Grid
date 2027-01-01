@@ -23,7 +23,7 @@ import { useCardLandingStore } from "@/stores/card-landing-store";
 import { useLanguage } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Node } from "@/types";
-import { CardOnRail, FavoriteTargets, HeldOne } from "./favorite-drag";
+import { FavoriteTargets, HeldOne } from "./favorite-drag";
 import { CardPlaces, Gap, GAP, LitWords, makeWay, nameOf, withSource } from "./favorite-signals";
 import { FavoritesDrawer } from "./favorites-drawer";
 import { SlotChooser } from "./slot-chooser";
@@ -182,7 +182,6 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
   return (
     <>
       <CardPlaces count={Math.max(order.length + 1, places)} />
-      {card !== null ? <CardOnRail card={card} /> : null}
       <DndContext {...contextProps} id="favorite-move">
         <FavoriteTargets count={order.length} isDrawerOpen={isOpen} places={places} />
         <div

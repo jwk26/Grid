@@ -395,8 +395,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 328 — Dragging into, inside and out of the Favorites, and moving by key
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: the user's answer on cards that the Favorites cannot take (stop at the rail, or go over it as now); then stage 3, the documents. The window: http://localhost:3070/ at 1920×960. The hold file is taken.
+- Status: In Progress
+- Next: stage 3, the documents, then Finish
 - Open: none
 
 ### Log
@@ -444,6 +444,9 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - The user asks for 마2 without its colour (2027-01-01): two white boxes, the front one with three dots. Built in place of D, to be seen in the app.
 - Decision: the drawer's button is 마2 without colour (user, 2027-01-01). The drawer opened too late under a held card: it waits 0.1s now, not 0.45s.
 - Decision: stage 2 accepted, with the words of 사이드바-41 to 사이드바-51 (user, 2027-01-01). The user asks whether a card of the Grid has to go over the rail as far as the window's edge; answered with a proposal: one that the Favorites cannot take stops at the rail.
+- Decision: what is held never parts from the pointer, so no card stops at the rail; on the rail every card goes on as its icon, pale and with the forbidding pointer when the Favorites cannot take it, a task as its circle (user, 2027-01-01). Built, to be seen.
+- Decision: a card shrinks into its icon as the pointer comes on the rail, and grows back beside it, in 0.18s; not under reduced motion (user, 2027-01-01). Built, to be seen.
+- Decision: the icon of a card on the rail and its motion accepted (user, 2027-01-01).
 
 ### Checkpoint
 - Changed (stage 2): `favorites/favorite-drag.tsx`, `favorite-signals.tsx`, `use-favorite-drag.ts`, `favorite-dnd.ts`, `favorite-places.ts` (new); the Favorites, their drawer and their motion; `grid-dnd.ts` and `use-drop-answer.tsx`; the rail's keys and menus; the comparison map with 8 scenes.

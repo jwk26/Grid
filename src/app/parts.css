@@ -4104,8 +4104,22 @@
   }
 
   /* The card itself, whose half would stick out from under the rail. */
-  body:has(> [data-slot="sidebar-held"][data-card]:not([hidden])) [data-slot="project-card"][data-dragging] {
+  body:has(> [data-slot="sidebar-held"][data-card]:not([hidden])) [data-dragging] > :is([data-slot="project-card-face"], [data-slot="task-card-face"]) {
     visibility: hidden;
+  }
+
+  /* It can be let go here, and only goes back. */
+  [data-slot="sidebar-held"][data-refusing] > * {
+    opacity: 0.4;
+  }
+
+  [data-slot="sidebar-held"] > [data-slot="sidebar-icon"] {
+    width: var(--held-icon-size);
+    height: var(--held-icon-size);
+  }
+
+  body:has(> [data-slot="sidebar-held"][data-refusing]:not([hidden])) :is([data-part="sidebar"], [data-sidebar-key], [data-slot="sidebar-drawer-row"]) {
+    cursor: not-allowed;
   }
 
   [data-slot="sidebar-held"] > [data-slot="project-icon"] {

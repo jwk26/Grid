@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { DndContext, useDraggable } from "@dnd-kit/core";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CardOverRail } from "@/components/grid/card-over-rail";
 import { SidebarRail } from "@/components/layout/sidebar-rail";
 import { useDnd } from "@/hooks/use-dnd";
 import { DropAnswerProvider } from "@/hooks/use-drop-answer";
@@ -80,6 +81,7 @@ function Page({ favorites, card = CARD, type = "node" }: { favorites: Node[]; ca
       <DropAnswerProvider card={item} facts={{ nodes: [...favorites, card], bits: type === "bit" ? [{ ...baseEntities.bit, id: "card", parentId: null as never, deletedAt: null, archivedAt: null }] : [] }}>
         <SidebarRail favorites={favorites} globalUrgency={null} idsAbove={new Set()} onNavigate={vi.fn()} onSend={vi.fn()} pageHrefs={{ inbox: "/grid/i", archive: "/grid/a" }} pathname="/" scratchCount={0} sessionVariant="guest" />
         <Card type={type} />
+        <CardOverRail project={type === "node" ? card : null} />
       </DropAnswerProvider>
     </DndContext>
   );
@@ -169,6 +171,8 @@ describe("a project's card over the Favorites", () => {
     expect(part()).not.toHaveAttribute("data-lit");
     expect(drawn()).toBe("f0 f1 _ _");
     expect(dimmed()).toHaveLength(12);
+    const icon = document.querySelector<HTMLElement>('[data-slot="sidebar-held"][data-card]')!;
+    expect([icon.hidden, icon.hasAttribute("data-refusing"), icon.style.left]).toEqual([false, true, "34px"]);
     await drop();
     expect(store.setFavorite).not.toHaveBeenCalled();
   });
@@ -207,6 +211,7 @@ describe("a project's card over the Favorites", () => {
     expect(chip.hidden).toBe(true);
     await moveTo(34, 500);
     expect([chip.hidden, chip.style.left, chip.style.top]).toEqual([false, "34px", "500px"]);
+    expect(chip).not.toHaveAttribute("data-refusing");
     await moveTo(69, 500);
     expect(chip.hidden).toBe(true);
     // Under the last one, where no slot is left to aim at.

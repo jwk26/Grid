@@ -259,7 +259,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         autoScroll={false}
       >
         <DropAnswerProvider card={activeItem && activeItem.type !== "chunk" ? { id: activeItem.id, type: activeItem.type } : null} facts={dropFacts}>
-        <CardOverRail />
+        <CardOverRail project={dropFacts?.nodes.find(({ id }) => id === activeItem?.id) ?? null} />
         <div className="flex h-screen overflow-hidden bg-background">
           <Sidebar
             homeLanding={reveal.landing}

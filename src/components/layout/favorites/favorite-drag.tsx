@@ -10,8 +10,9 @@ import type { HeldFavorite } from "@/hooks/use-favorite-drag";
 import { MOVE_COPY } from "@/lib/copy/move";
 import { pickCopy } from "@/lib/copy/resource";
 import { SIDEBAR_COPY } from "@/lib/copy/sidebar";
+import { followPointer, type Point } from "@/lib/follow-pointer";
 import { favoriteDropId, type FavoriteTarget } from "@/lib/favorite-dnd";
-import { drawerBox, DRAWER_ROWS, isBesideGrid } from "@/lib/favorite-places";
+import { drawerBox, DRAWER_ROWS } from "@/lib/favorite-places";
 import { HELD_GAP, railEdge } from "@/lib/rail-edge";
 import { useLanguage } from "@/stores/locale-store";
 import type { Node } from "@/types";
@@ -49,39 +50,6 @@ export function FavoriteTargets({ count, places, isDrawerOpen }: { count: number
 }
 
 const GAP_IN_VIEW = `[data-slot="sidebar-gap"]`;
-
-type Point = { x: number; y: number };
-
-/** Tells where the mouse or the finger is, until the returned function is called. */
-function followPointer(tell: (point: Point) => void) {
-  const until = new AbortController();
-  const during = { capture: true, signal: until.signal };
-  window.addEventListener("mousemove", ({ clientX, clientY }) => tell({ x: clientX, y: clientY }), during);
-  window.addEventListener("touchmove", ({ touches }) => touches[0] && tell({ x: touches[0].clientX, y: touches[0].clientY }), during);
-  return () => until.abort();
-}
-
-/** A project's card over the rail or the open drawer, which would cover it: it goes on as a Favorite, at the pointer (user, 2027-01-01). */
-export function CardOnRail({ card: { icon, color } }: { card: Node }) {
-  const chipRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(
-    () =>
-      followPointer(({ x, y }) => {
-        const chip = chipRef.current;
-        if (chip === null) return;
-        chip.hidden = !isBesideGrid({ x, y });
-        chip.style.left = `${x - chip.offsetWidth / 2}px`;
-        chip.style.top = `${y - chip.offsetHeight / 2}px`;
-      }),
-    [],
-  );
-  return createPortal(
-    <div ref={chipRef} aria-hidden="true" data-card="" data-slot="sidebar-held" hidden>
-      <ProjectIcon color={color} name={icon} />
-    </div>,
-    document.body,
-  );
-}
 
 /** The held Favorite: by pointer at the pointer, by key beside its place, with the keys. */
 export function HeldOne({ held, isOut, heldRef }: { held: HeldFavorite; isOut: boolean; heldRef: RefObject<HTMLDivElement | null> }) {

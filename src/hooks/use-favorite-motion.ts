@@ -10,7 +10,8 @@ const WHOLE = { opacity: 1, transform: "none" };
 /** A Favorite that was dragged, and the middle of where it was let go. */
 export type LetGo = { id: string; x: number; y: number };
 
-const canMove = (element: HTMLElement): boolean =>
+/** Not under reduced motion. */
+export const canMove = (element: HTMLElement): boolean =>
   typeof element.animate === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** A picture of it shrinks away where it is, when it is gone itself. */
