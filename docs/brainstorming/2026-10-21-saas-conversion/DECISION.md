@@ -168,3 +168,7 @@ the rejected options for every decision.
   account and keeps what the visitor made or changed, untouched demo rows are
   removed; signing in to an existing account still moves nothing. Detail and
   reasons: `2026-11-17-korean-first/DECISION.md` "Round ②-다, first part".
+- **S23 amended again (user, 2027-01-01):** a sign-in that never became an
+  account here (no `accounts` row) is deleted after 7 days; real accounts
+  stay as they were. Detail: `2026-11-10-real-use-feedback/DECISION.md`
+  "Visual stage bundle 10".

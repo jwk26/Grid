@@ -293,6 +293,19 @@ app. Phase 77 (db, after 72): an idea can be kept as done and reopened, and one 
 and 15). Phase 78 (app, after 73 and 74) and Phase 79 (app, after 77 and 78): the [Ideas page](#ideas-page-from-phases-78-and-79).
 Until a task lands, the code keeps today's behavior.
 
+## Visual Stage Amendment — Bundle 10, 2027-01-01
+
+From the visual stage
+[`PROMOTION_MAP.md`](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md)
+§3.10b and §3.11 and the real-use
+[`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) ("Visual stage bundle 10", "P7 and P8", "The path's deadline and menu"), with the
+mockup [`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md) ("Account, state screens and first visit, bundle 10") and the
+Korean-first [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) ("Round ②-다"). Phase 80 (db, after the deploy of 73): the demo items at a first
+sign-up, what a backup holds, and what waited for Phase 73. Phase 81 (app, after 73): the [state screens](#state-screens-from-phase-81), the narrow and the wide
+window, [the path's current project](#the-paths-current-project-from-phase-81). Phase 82 (app, after 74, 80 and 81): the [account
+window](#account-window-from-phase-82) and [signing in from a guest](#signing-in-from-a-guest-from-phase-82).
+Until a task lands, the code keeps today's behavior.
+
 ## Inbox/Triage SPEC Approval Receipt
 
 - **Gate:** the complete production-adapted Inbox/Triage amendment in this
@@ -1061,6 +1074,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   the hover and focus triggers stay suppressed until the pointer or focus
   leaves Home and the breadcrumb and comes back; `Esc` pressed on a segment
   moves focus to Home, so a focused element is never hidden.
+- **The current project** from Phase 81 is a button with a menu ([The path's current project](#the-paths-current-project-from-phase-81)).
 - **Motion** (F23). It unfolds out of the Home button (about 0.26 seconds) and
   folds into it (about 0.35 seconds), and Home is briefly emphasized as it
   lands, so the user learns where it went. Reduced motion: no movement, the
@@ -1110,6 +1124,16 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   restore, an unhide or a promotion may land under a segment of the revealed
   bar (Task 249).
 - Below 1024px the reveal is a desktop feature (S42 (4)).
+
+### The path's current project (from Phase 81)
+
+Real-use DECISION "The path's deadline and menu" (user, 2026-12-26). The last place of the path shows the project's icon, its name and a small `▾`; the places above stay text.
+
+- **A press, a right-click, the menu key and Shift+F10** open the menu of the project's card without 열기 ([Item menus](#item-menus-and-grid-keyboard-from-phase-60)), from the same owner: 편집, the row for the Favorites, 아카이브로 이동, 휴지통으로 이동.
+- **The path stays** while the menu is open, and `Esc` closes the menu first. The focus goes back to the button.
+- **After 아카이브로 이동 or 휴지통으로 이동** the screen goes to the place above, with the toast and its 되돌리기 of [Archiving a project](#archiving-a-project-and-its-undo-from-phase-73) and [Move to Trash](#move-to-trash-and-undo-from-phase-60). Refused or not done, the screen stays.
+- **A long name** ends in "…" and can be read in full by its tooltip; icon and `▾` always show. While something is dragged it is no target and opens nothing.
+- It is a button named by the project, with `aria-haspopup="menu"` and `aria-current="page"`.
 
 ### Sidebar (from Phase 70)
 
@@ -2043,15 +2067,15 @@ of one width side by side.
 | Use | When | Which |
 |---|---|---|
 | **Text alone** | yes or no, and there is nothing to list | the question before a text or a change is lost; a move into another project or to Home; one task or idea deleted for good; a row deleted, an idea moved to Trash (Phase 78) |
-| **A list** | several things go or change at once | 휴지통 비우기; a project deleted for good with what is inside; the deadline question; [the pulling window](#the-pulling-window-from-phase-68); the account's deletion and a backup's restore (the account phase) |
-| **Two ways** | two roads, neither of them 취소 | a guest who has an account (the account phase) |
+| **A list** | several things go or change at once | 휴지통 비우기; a project deleted for good with what is inside; the deadline question; [the pulling window](#the-pulling-window-from-phase-68); the account's deletion and a backup's restore, both steps of the account window at its width (Phase 82) |
+| **Two ways** | two roads, neither of them 취소 | a guest who has an account, and one who chose an account never used ([Signing in from a guest](#signing-in-from-a-guest-from-phase-82), Phase 82) |
 
 - **A red button only for what cannot be brought back.** 취소 has the focus where the answer deletes or throws away.
 - **The list of a project deleted for good** names what really goes: its first two items with their drawings and "외 {n}개", taken from what is in Trash inside it. What is archived on its own inside it stays (SCHEMA Hook 6) and is neither named nor counted. A project with nothing inside has text alone.
 - **휴지통 비우기** counts projects, tasks and ideas apart, steps not at all; what is zero is left out. Its text is 이 작업은 되돌릴 수 없어요. While a search is active the sentence of 휴지통-55 follows it.
 - **A task without steps:** 이 할 일을 영구 삭제해요 (휴지통-128); with steps, today's sentence.
 - **The deadline question** shows the project with its date, an arrow and the new one, and under it the item with its date. It keeps its own words, 함께 조정 among them, and every rule it has; so does the pulling window, its checks and its `×` too.
-- The notice of the deepest level takes the frame with its one button. The steps of the account and backup windows that ask (the account's deletion, a backup's restore) stand in the same part today and keep today's width and buttons until the account phase. Questions that come after one another, the focus, a held key and a second press stay as each has them.
+- The notice of the deepest level takes the frame with its one button. The steps of the account and backup windows that ask (the account's deletion, a backup's restore) stand in the same part today and keep today's width and buttons until Phase 82. Questions that come after one another, the focus, a held key and a second press stay as each has them.
 
 ### System Node Routing (Inbox / Archive View)
 
@@ -3233,7 +3257,40 @@ guest; the other tabs follow that session. Two tabs on a first visit may each
 create a guest; both converge on the session stored last, and the extra guest
 is never shown again and is cleaned up 7 days later.
 
+### Signing in from a guest (from Phase 82)
+
+Real-use DECISION "Visual stage bundle 10" (user, 2026-12-04 and 2027-01-01); it replaces "a guest is never converted" (S23) for the first sign-up. Measured on the local
+auth server on 2027-01-01 (same entry). It starts from the guest's window. The session-expired screens have no guest to keep and sign in as before.
+
+1. **The sign-in button links.** The app asks the auth server to link the provider's identity to the guest (`linkIdentity()`), with the provider's account chooser.
+2. **An identity that no account has:** the guest itself is the account from then on, with the same user id. The token says so at once. Entry goes on as always; `ensure_account()` removes the
+   untouched demo items (SCHEMA [Demo items at the first sign-up](SCHEMA.md#demo-items-at-the-first-sign-up-from-phase-80)), and when it removed any, one toast says it once (계정-60), in the tab whose call answered with the number.
+   The link writes no name into the user's own data, so the window's title falls back to the name that the identity holds, before the email.
+3. **An identity or an email that an account has already** (`identity_already_exists`, `email_exists`; the second when the same email signed up with the other provider): the visitor is back as the guest, with everything.
+   - **First the guest's session is refreshed once.** The server gives the first code also when the identity is the guest's own already, after a link whose answer was lost. When the new token is no guest's, the link had succeeded and entry goes on as in point 2. The same refresh follows a link trip whose code could not be exchanged. When the refresh gets no answer, the trip counts as not completed (point 6) and nothing is asked; when the server refuses it, the session-expired screen shows, as today.
+   - The app asks `count_guest_items()`. At 0 it signs in to that account at once.
+   - Otherwise a window with two ways asks first ([Question windows](#question-windows-from-phase-74)): 게스트로 계속, which closes it, and 원래 계정으로 로그인, with the number of items that cannot be seen again. When the number could not be read, or the guest is from before Phase 80 and has none, it asks without one (계정-59).
+   - `Esc` does as 게스트로 계속. The window stands over Home, not in the account window.
+4. **Into the existing account** the visitor goes to the provider a second time, now without `prompt=select_account`. GitHub passes by itself; Google shows its chooser once more when the browser knows several accounts (seen by the user, 2027-01-01).
+   Nothing in the answer of the first time names the account, so the app cannot name it to Google.
+5. **Another account chosen the second time.** When there are items to lose, the guest's session stays in its place until the account is known: the second sign-in is
+   completed beside it, in `sessionStorage`, and `get_snapshot()` is asked with it once, which writes nothing.
+   - **An account with data, or one being deleted:** it takes the guest's place, and entry goes on.
+   - **One that was never used** (`account_missing`): nothing was entered. A second window says so: 처음 쓰는 계정이에요, with 게스트로 계속 and 새 계정으로 시작, which names the items that cannot be seen again. A reload while it is open stays with the guest.
+   - The second session is ended at the auth server, this browser's alone, when it is not used.
+   - **No answer:** the guest stays, with the line of a sign-in that did not complete.
+   - **This point is a task of its own and can be left out** (user, 2027-01-01). Without it the second sign-in takes the guest's place at once, whatever account it is: one never used opens empty, and the guest's items are gone. The visitor was told
+     in point 3 that they cannot be seen again, and by nothing that the account is a new one.
+   - The items cannot follow into that account: its identity belongs to an empty account from then on, and nothing moves between accounts (user, 2026-12-04).
+6. **Cancelled, back without an answer, or refused for another reason** (an email that the provider has not confirmed among them): as today, the guest's window with its line, in every one of these trips. The marker in `sessionStorage` holds which trip is out, the provider and whether the visitor was asked, since the address says none of it.
+7. **Several tabs.** When a guest becomes an account, the other tabs of the browser, which hold the same user, repeat entry; each compares with the kind it holds itself, and a refreshed token tells it too. Another account in place of the guest is the user change that exists.
+
+What was being written when the page left for the provider follows the rules of a reload. Nothing of this is sent twice.
+
 ### Account icon and modal (sidebar, not a route)
+
+> From Phase 82 the [account window](#account-window-from-phase-82) and [Signing in from a guest](#signing-in-from-a-guest-from-phase-82) replace the modals, the row `Backup` and "a guest is never converted"
+> below, and a second trip to the provider no longer asks for its chooser; the icon, its place and the return from a provider stay.
 
 - One account icon on the sidebar on every route (S23): from Phase 70 at its foot, below 휴지통 and
   테마 ([Sidebar](#sidebar-from-phase-70)); until then at the top, above `+`. The Home button (feedback F21, Phase 50) sits above it. Task 234
@@ -3286,6 +3343,38 @@ is never shown again and is cleaned up 7 days later.
   whether the page reloads or the browser restores it from its back-forward
   cache, reopens the modal with the same inline error; every return clears the
   marker (user, 2026-10-31).
+
+### Account window (from Phase 82)
+
+Mockup DECISION "Account, state screens and first visit, bundle 10"; real-use DECISION "Visual stage bundle 10". One window, near the top, whose title and `×` keep their place while its steps change its height. It takes over
+from the account modal and the backup dialog, and every rule of [Account backup](#account-backup) and of the deletion stays: what is asked, when, and what an answer means. Only the look, the place and the words change.
+
+- **One read of the backup's status** when an account's window opens, none for a guest; the list of backups reads again, as today.
+- **An account, top to bottom:** the name with "email · provider", no picture; 백업 with its one line, 복원… and 지금 백업 and the note; 계정 삭제 and 로그아웃; the language. The line of 백업 also holds every result of 지금 백업 and the words after a restore.
+- **A guest:** the title with one sentence, GitHub above Google over the whole width, 개인정보 처리방침, the language. A sign-in that did not complete has its line there.
+  The way of a first sign-up is discussed again before the link (PROMOTION_MAP §3.15); this window is a task of its own, so that its outcome can change it.
+- **개인정보 처리방침** opens a balloon by a press, by `Enter` and by the pointer, not by the focus alone; `Esc` closes the balloon first. It stands only where sign-in buttons are: here and on the two session-expired screens. A page of its own comes with R22.
+- **The language:** a globe and the two languages, each in its own letters. It changes at once, the window stays open with the focus where it was, and the device keeps it.
+- **Steps:** the list of backups, the restore's question, the deletion's question, each with its way back ("‹ 계정", "‹ 백업 목록"). `Esc` and the way back leave one step; `×` and a change of the page close the window. The focus goes as [Account backup](#account-backup), "One step back at a time", says.
+- **The list of backups:** one list, newest first, without groups. A daily one shows its date and weekday, one saved before a restore its time too, with 복원 전 저장 at its right.
+- **The restore's question** names the date in bold (계정-35) and lists the five items edited last in that backup and its three numbers (SCHEMA [What a backup holds](SCHEMA.md#account-backup)).
+  The window opens at once and 복원 can be pressed while the list is still read; a list that cannot be read is left out without a word. A backup that changed meanwhile is told by the restore itself, as today.
+- **The deletion's question** lists the numbers of projects, tasks, ideas and backups. What counts is what the snapshot holds, Trash and the Archive included, since all of it goes; the number of backups is left out when it is not known.
+- **While it waits** a button keeps the focus (`aria-disabled`, not `disabled`; Phase 60 mi-34), and after a failure the focus is on the button that was pressed (Phase 70 mi-12).
+- **A deletion outlives the window** (Phase 70 mi-8): one owner holds the request, so that a second press, also from another page's rail, does nothing while it runs. When it fails and the window is gone, a toast says so (계정-61), without 재시도.
+- **열기 on a toast and the browser's Forward** close the window before they open anything (Phase 70 mi-11).
+- **The deletion-grace dialog and the restoring screen** take the window's look, without `×`, over a darker app; their rules stay. The deadline line names the day and the time (상태-6).
+
+### State screens (from Phase 81)
+
+One frame for every app-level screen: the whole window without the sidebar, the faint pattern of 18×9 cells, an icon in its tile, the title, the reason, the buttons. When each appears, in which order and what it does stays as in the table below; only look and words change.
+
+- **The focus** is on the first button. On the session-expired screen of an account that is GitHub, on a guest's 게스트로 계속; the account's has no reason line. The deleted account's button is 게스트로 둘러보기 (상태-48), on that screen alone. The unavailable Grid sits in the working area, and its rule counts the focus as moved only once the button has it (Phase 51 mi-4).
+- **Two new screens.** A page that fails while it is drawn: 문제가 생겼어요 with 새로고침, also when the failure lies in the layout itself. An address that does not exist: 없는 페이지예요 with 홈으로 가기; it needs no session and creates no guest, and in a narrow window it stands itself, without the notice. Both are client code; the failure is written to the console and nowhere else.
+- **Language:** the device's, on every one of them. A failure before the language is known shows Korean.
+- **The narrow window** (below 1024px) shows a small picture of Grid, what Grid is in one sentence, 링크 공유 and the other language's name. 링크 공유 opens the system's share sheet with the address of Home; where there is none it copies the address and says 복사했어요. A share that was closed says nothing; a copy that is refused shows the address to select.
+  The picture is a file of the app, one for each language, since no guest is made there. The language changes on the spot.
+- **No screen goes away by a timer.**
 
 ### App-level screens
 
@@ -3662,7 +3751,7 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   61, (6): a create, below. From Phase 73, (7): the Undo notice of an archive, and the suggestion to
   archive ([Archiving a project](#archiving-a-project-and-its-undo-from-phase-73)). From Phase 75 use (5) is also the Undo of a cleared date on the
   [Calendar](#clearing-a-date). From Phase 78, (8): a command of the Ideas page that was not done, is not known or met a change of another
-  tab ([What became of a command](#what-became-of-a-command)), which ends "never for Inbox item states", and use (5) for an idea moved to Trash. From Phase 75 use (2) is also a step dropped past its task's deadline and its project's too. A restore keeps use (3) with the words and
+  tab ([What became of a command](#what-became-of-a-command)), which ends "never for Inbox item states", and use (5) for an idea moved to Trash. From Phase 75 use (2) is also a step dropped past its task's deadline and its project's too. From Phase 82 use (3) is also the demo items removed at a first sign-up, and a deletion of the account that failed after its window had gone. A restore keeps use (3) with the words and
   buttons of [Restore toasts](#restore-toasts-from-phase-73).
 - **Two buttons and bold words** (from Phase 73): a toast can have a second button (열기 beside 되돌리기) and a part of its sentence in
   bold, the place an item went to. Its text wraps up to the toast's width, and both buttons stay whole.
@@ -3840,7 +3929,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Offline | `You're offline. You can look around, but changes can't be saved.` (from Phase 70: 사이드바-13) |
 | Recovered (screen readers only) | `Back online.` (from Phase 70 in the device's language: 사이드바-38) |
 
-**App-level screens**
+**App-level screens** (until Phase 81; from then on 상태-1 to 3, 8, 12 to 30 and 48 and 좁은창-2 to 6, 20 and 21 of the copy table, in the device's language)
 
 | Screen | Title | Reason or body | Actions |
 |---|---|---|---|
@@ -3854,7 +3943,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Account deleted | `This account was deleted.` | `Its data is gone. You can continue as a guest.` | `Continue as guest` |
 | Narrow window | `Please use a larger window.` | `Grid needs a window at least 1024 pixels wide, such as a desktop browser.` | — |
 
-**Account modal**
+**Account modal** (until Phase 82; from then on 계정-1 to 11, 14 to 18 and 39 to 67 of the copy table, in the device's language)
 
 | Element | Copy |
 |---|---|
@@ -3869,7 +3958,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Deletion did not complete (inline, in the confirmation) | `Couldn't delete your account. Try again.` (a failure or an unknown outcome; a request the server did record shows the account-being-deleted screen after the next read) |
 | Close (both variants) | `Close`, from Phase 70 the name of the `×` |
 
-**Backup** (Phases 52–53; draft copy from the account-backup `DECISION.md`;
+**Backup** (until Phase 82; from then on 계정-19 to 38, 54, 55, 63 and 64 and 상태-10, 11 and 33 to 37. Phases 52–53; draft copy from the account-backup `DECISION.md`;
 `<time>` is a timestamp in the user's time zone and locale)
 
 | Element | Copy |
@@ -3901,7 +3990,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Restore list, empty / read failed (Phase 53) | `No backups yet.` / `Couldn't load the backups.` with `Check again` |
 | Restore confirmation buttons (Phase 53) | `Restore`, `Cancel` |
 
-**Deletion grace** (Phase 54; draft copy from the deletion-grace `DECISION.md`)
+**Deletion grace** (until Phase 82; from then on 상태-5 to 7, 9, 31, 32 and 44. Phase 54; draft copy from the deletion-grace `DECISION.md`)
 
 | Element | Copy |
 |---|---|
@@ -4111,7 +4200,8 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
   preference in `localStorage`, applied before hydration as the color theme
   is (no flash), and it sets `<html lang>`. Changing it follows the
   presentation-preservation contract of Architecture Decision 17. The
-  visible switch lives in the account dialog, drawn in the account phase;
+  visible switch is the last line of the account window, from Phase 82, and from Phase 81 a
+  small text in the narrow window's notice, which a phone's visitor sees alone (user, 2027-01-01);
   until then the parts catalog has a development switch. The first-visit
   guide phase checks that a reader who cannot read Korean finds the switch.
 - **Resources.** Copy lives in typed resources under `src/lib/copy/`, one

@@ -2065,6 +2065,57 @@ Example: the idea 주말 여행 아이디어 has six rows, four of them staged.
 - **Left out:** the account screens (map 11), the Ideas guide and its invitation (13), dark mode and the other themes, the removal of the `reconcile_*` functions, which a DB phase
   after Phase 79 does.
 
+**Visual stage bundle 10: the account, the state screens, the narrow and the wide window, the path (map 11), and their DB phase (user, 2027-01-01: the six
+questions of its preparation, the question windows, and its `/craft-docs`):**
+
+Example: a guest wrote five tasks, and signs in with GitHub.
+
+- **An exception to "one bundle at a time",** the sixth (user, 2027-01-01). The bundle is planned before bundles 7, 8 and 9 (Phases 72 to 79) are built, on two
+  conditions:
+  - Only the plan is made now. "Two screen phases are never open together" (user, 2026-12-27) stays.
+  - The phases it waits for are named: the path's menu comes from Phase 73, the frame of the questions from Phase 74. Matching the plan with the code when it
+    starts is a step of its own.
+- **Two screen phases** (user, 2027-01-01): first the frame and the notices (35 scenes: 19 of `states/*`, `narrow/*`, the four of `grid/*`), then the account (44: `account/*`,
+  `states/grace*`, `states/restoring*`). Bringing the guest's items into the account comes last, so that it can be taken out if the identity link, which Supabase
+  still calls beta, does not hold.
+- **A guest who made or changed something and has an account already** is asked before entering it, in the window with two ways: "어느 쪽으로 계속할까요?", 게스트로 계속, and
+  원래 계정으로 로그인 with "게스트로 만든 항목 5개는 다시 볼 수 없어요" (user; `#/options/b9-existing/b`). No red. It replaces the notice after the sign-in (2026-12-04).
+- **Another account chosen the second time** (user, 2027-01-01): an account that was never used is not entered until the visitor was told. The guest stays meanwhile, and a window says 처음 쓰는 계정이에요 with
+  게스트로 계속 and 새 계정으로 시작. This check is a task of its own, which can be
+  left out without the rest of signing in from a guest (user). Then that account opens at once and empty, the guest's items are gone, and the visitor had only been told that they cannot be seen again, not that the account is a new one. Not chosen: taking the items along, which needs a function that deletes the new, empty account and a third trip to Google.
+- **A sign-in that never became an account here is deleted after 7 days** by the daily cleanup (user, 2027-01-01; Task 427), since its name and email would otherwise stay with no way to delete them. It is an exception to S23 (real accounts are never deleted automatically), for users without any data here. The same provider's account can then sign up
+  from a guest and take the items along.
+- **What counts as touched** when the demo items are cleared at the first sign-up:
+  - Only what was edited stays. What was moved or made a Favorite was not touched (user).
+  - **An idea of the demo** stays only if a row was added, edited or deleted; a row staged or placed does not count. A task that a placement made is the visitor's and stays (user).
+- **After a sign-up one toast,** only if something was cleared (user).
+- **The language** is changed in the last line of the account window, which has a globe and no word (its name for assistive technology: 언어), and by a small text in the
+  narrow window's notice (user; `#/options/b9-lang/signed`, `guest`, `narrow`).
+- **개인정보 처리방침** is a balloon now; its page comes with R22 (user).
+- **The deletion of the account and the restore of a backup** stay steps of the account window, 560 wide, in the frame of the questions (user; `#/options/b9-account/delete`, `restore`).
+- **The restore's question shows what the backup holds:** the five items edited last and the three counts. This part of the preview comes before the link; looking
+  through a whole backup stays after it. If its server part is late, the window goes out without the list (user).
+- **The identity link is measured first and apart from the DB phase** (user, 2027-01-01), on the first local database as soon as it is free, with the user signing in. The plan is written from its result.
+  **Measured 2027-01-01** (local auth server v2.197.0 with manual linking on, supabase-js 2.118.0, the demo seed, the user signing in with GitHub and Google):
+  - **A new identity:** the guest's user id and all its rows stay; the token says `is_anonymous: false` from the code exchange on, without a refresh; `ensure_account()` applies.
+  - **An identity of an existing account:** back at the app with `error_code=identity_already_exists` in the query and in the hash; the guest's session and rows stay. A plain sign-in without
+    `prompt=select_account` then opens that account; the way to GitHub and back took under two seconds.
+  - **The same email by the other provider** (the test account's email set to match in the local database): back with `error_code=email_exists`, the guest stays; a plain sign-in then opens the existing account and
+    adds the second provider to it. So no account splits, and both codes mean "has an account already".
+  - **Google shows its chooser again the second time,** when the visitor enters the existing account (seen by the user, 2027-01-01); GitHub does not. The plan says so.
+  - Not measured: the hosted auth server, a cancel at the provider while linking, several tabs.
+- **Settled by the session and told to the user** (2027-01-01): the DB phase opens after Phase 73 is deployed, and so takes what the first DB phase after it has to do (map §3.10b).
+  - **Edited or only moved** is told by the content, kept as a mark when the demo items are copied: today's columns cannot tell an idea's row that was edited from one that was staged. A change taken back counts as none; a guest from before the DB
+    phase has no marks and keeps every item.
+  - The number in "항목 {n}개" comes from the server by the same rule, with edited demo items in it; projects, tasks and ideas are counted, steps not. If it cannot be read the question stands without a number (new words).
+  - A demo idea that was only staged, placed or kept as done goes at the sign-up; one that got a row, lost one or had its text changed stays.
+  - Found by the flow review: the owner's alert about a missing first backup is counted from the day a guest became an account, not from the guest's first visit.
+  - If the recent items of a backup cannot be read, the restore is asked without them.
+- **Put off: the way of someone who signs up for the first time** (user, 2027-01-01; map §3.15). It is the first screen that a visitor sees after trying Grid as a guest and deciding to
+  sign up, so the user first looks at how real SaaS products do it, gathers references and settles a rough direction; then it is discussed again. Nothing about it is chosen: not one window or two
+  ways, not the words of the buttons, not a page of its own. Until then the guest's window is planned as the board draws it (`account/guest`), in a task of its own.
+- **Proposals:** `grid-final-board@a63d4b3`, branch `proposals/bundle-9`.
+
 ## Gaps closed after the audit (user, 2026-11-11)
 
 An audit of this discussion against this entry found three points that were

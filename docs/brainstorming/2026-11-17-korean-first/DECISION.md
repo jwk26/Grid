@@ -242,7 +242,7 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
     changed stays (a demo project holding a visitor's task stays; a demo
     task the visitor renamed or completed stays). Signing in to an
     **existing** account moves nothing and says so after sign-in ("이미 있는
-    계정이라 게스트 항목은 옮기지 않았어요"). Merging into an existing account
+    계정이라 게스트 항목은 옮기지 않았어요"; replaced 2027-01-01, user: it is asked before, real-use DECISION "Visual stage bundle 10"). Merging into an existing account
     was weighed and left out: proving ownership of the guest after its
     session ends and cross-account moves cost a phase for a rare case. For
     the control tower (`main` SPEC, SCHEMA, plan; DB lane).
