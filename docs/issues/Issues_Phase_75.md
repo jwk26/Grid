@@ -168,8 +168,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 377 — A step's date and its place in one save
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 377 acceptance. The window: http://localhost:3075/grid/4201213d-221e-45f8-9c8b-0d787af1b7d3?bit=573976fe-854c-4991-94b4-4d7615084d22, 1920×960, account fixture-t377, steps 25, 27, 31; no forced state
+- Status: Accepted
+- Next: Task 363
 - Open: mi-2 (for Task 364)
 
 ### Log
@@ -200,6 +200,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Browser checks (second database, own test account; the order read from the database each time): the acceptance by pointer, key and touch at 1920×960 and 1024×640, one request for each date; a list scrolled to its end follows the row; a date waiting behind a slow delete goes after `Esc`, a press outside, Back and a typed time; the window has no `×`; two on their way with the first refused; a new step, a delete and a drag while one is on its way; a clear; Trash with a date waiting. The date's small window moves about 30px with its row while it fades out (low). Not compared with the old code side by side.
 - Review (Finish): nothing to fix now; about 32,000 random rounds on the real queue and store found no step wrong when its date was saved. Notes, all low: 1 the known limit is new with this task → said above; 2 with a project's Trash a second waiting date goes out after it, no harm found → left; 3 the same date given twice → mi-2; 4 "a date given during a promotion can be lost" → left; 5 the SPEC sentence too wide → corrected.
 - mi-2 [Open] (low, for Task 364): a date equal to one that is on its way is dropped by the queue, and the refusal of the first is then told to nobody. The task window cannot meet it (`choose()` takes back first); a drop on the Calendar needs the same guard. In Task 364's plan entry.
+- Decision: Task 377 accepted (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: `step-queue.ts`, `use-step-dates.ts`, `chunk-pool.tsx`, `use-promote-bit.ts`, `use-move-to-trash.ts`, `step-place.ts` (`stepOrder()` gone), `create-refusal.ts`, `feedback.ts` and the copy table (알림-23 gone), their tests, a shared fake server (`step-server-test-utils.ts`); SPEC, PLANNING_STANDARD §6, `Issues_Deferred.md`, Task 364's entry.

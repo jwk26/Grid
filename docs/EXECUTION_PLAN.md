@@ -2805,7 +2805,7 @@ task; a list with gaps and with equal numbers; every call without a place as bef
 
 **Commit message:** `feat(steps): a step's neighbour is chosen as its date is sent`.
 
-### Task 377: [ ] A step's date and its place in one save
+### Task 377: [x] A step's date and its place in one save
 
 **Files and actions:**
 - `src/lib/step-queue.ts` and tests: a date waits with its place; the holds stay as they are; `track()` covers a call with a place, so that a new step gets its number (`placeAfter()`) only once that call has settled; a move by hand lets the date go without a place. **The queue sends without a window:** its reader and its write come from whoever gives it a date, and a window adds only what it shows and holds (today nothing is sent for a task whose window was never open). **One choice waits for each
