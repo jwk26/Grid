@@ -2853,7 +2853,7 @@ window's dates, deletes, new steps and reorder before and after.
 
 **Files and actions:**
 - `use-calendar-drop.ts`, `calendar/layout.tsx` and tests: the deadline question (`deadline-question.tsx`) for a task and, in its words, for a step; the pulling window (`pull-window.tsx`, `listPull()`, `pullOf()`); first the one, then the other; the answer as one call (`extendParent`, `pull`, a step's place) after `readAccountAgain()` where a parent moves.
-- A step's drop goes through `stepQueue()` of its task, whether its window is open, closed or was never opened (Task 377), so that it waits for what the window waits for. While it waits it shows on its new day.
+- A step's drop goes through `stepQueue()` of its task, whether its window is open, closed or was never opened (Task 377), so that it waits for what the window waits for. While it waits it shows on its new day. A day that the step shows already is not given to the queue but takes back what waits (`takeBack()`), as the window does, or its refusal is told to nobody (Phase 75 mi-2).
 - `deadline-conflict-modal.tsx` goes, and `handleConflictUpdateParent` and `handleConflictKeepChild` with it.
 - The question closes with the press, keeps its words while it fades, and is not answered by a key or a second press that was meant for the drop.
 - `state-switch.ts`: the refusal `deadline_exceeds_parent` can be forced for a task and a step. `Issues_Deferred.md`: Phase 57 mi-9, Phase 60 mi-24, Phase 67 mi-1 and its part of mi-20, Phase 68 Task 315 mi-2.

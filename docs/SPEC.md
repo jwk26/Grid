@@ -1345,7 +1345,7 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
     Hook 3, "A step's place with its date"; user, 2026-12-27).
   - **From Phase 75** the date and the place go in that one call, and both are saved or neither (user, 2026-12-27 and 2026-12-31).
     - Whenever the row must not move, as below (a small window or a question open, a drag, a title being typed, a press in progress), the date waits with its place and
-      shows as chosen meanwhile. A date for which no row moves goes at once, unless another date of the task waits or a write of its steps has no answer yet. Before the task goes to Trash or becomes a project, what waits goes without its place. Closing this window, in any way, saves what waits; with the browser's tab closed meanwhile it
+      shows as chosen meanwhile. A date for which no row moves goes at once, unless another date of the task waits, or a date, a delete or an order of its steps has no answer yet; a cleared one always does. Before the task goes to Trash or becomes a project, what waits goes without its place. Closing this window, in any way, saves what waits; with the browser's tab closed meanwhile it
       is not saved (user, 2026-12-31).
     - The neighbour is chosen as the call goes out, once every delete, new step and earlier place of the task has ended. Of several that waited each has a call of its own, in the order they were chosen, and those that still wait count as undated.
     - One choice waits for each step: a newer date or a clear takes its place. A date chosen where the task's window is not open, as by a drop on the Calendar, goes the same way.
