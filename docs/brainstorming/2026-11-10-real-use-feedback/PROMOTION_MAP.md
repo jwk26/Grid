@@ -96,6 +96,9 @@
   still never open together; the Archive's phase starts after Phase 70 and the new DB phase have closed, matched
   with 70 first; the DB phase runs beside 70. Whether the Archive or the Calendar is built first is open
   (DECISION "Visual stage bundle 8").
+  A fourth one (user, 2026-12-31): bundle 7 (the Calendar, §3.7) is planned before bundle 8 is built. Only the plan is made;
+  its code starts after Phase 70 has closed, matched with it first; and it is right whether Phase 73 comes before or after it
+  (DECISION "Visual stage bundle 7").
 
 ## 2. Phase order
 
@@ -112,7 +115,7 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 | 4 | Create and edit dialog, in two phases: the idea window, icons and colours (Phase 64), then the windows (Phase 65) | 17 | Phase 63 beside 64 and before 65: the parent's deadline extended in the same save | 3 |
 | 5 | Card family and task window, in two phases: the cards (Phase 67), then the task window and the window that pulls deadlines (Phase 68) | 19 | built-in Nodes off the Grid before it (Phase 62); Phase 66 beside 67 and before 68: the deadlines inside pulled in the same save, the demo seed, the promoted project's icon; Bit span measured here | 2, 4 |
 | 6 | Sidebar, Favorites and Appearance (Phase 70) | 53 | none for its screens (no Calendar Node, user 2026-12-26); Phase 71 beside it, for phase 7 | 5 |
-| 7 | Calendar screen | 30 | Phase 71 (§3.6a): a step's date and its place in one save | 4, 6 |
+| 7 | Calendar screen, in two phases: its rules (Phase 75), then its screens (Phase 76) | 30 | Phase 71 (§3.6a): a step's date and its place in one save | 4, 6; before or after 8: open (user, 2026-12-31) |
 | 8 | Archive screen (Phase 73) | 20 | Phase 69 (§3.9a); Phase 72 (§3.9b) | 2, 5, 6; before or after 7: open (user, 2026-12-28) |
 | 9 | Trash screen (Phase 74) | 53 | Phase 69 (§3.9a); Phase 72 (§3.9b) | 8 (Archive first, user 2026-12-14) |
 | 10 | 아이디어 screen (may become two phases) | 65 | type change command before it; Scratch Archive and `reconcile_*` retired after it | 3, 5 |
@@ -432,27 +435,22 @@ tasks).
   Phase 70. No scene and no screen change; both tasks can run in one night.
 - **Not in it:** the Bit span, whose rule is still open (§4).
 
-### 3.7 Calendar screen
+### 3.7 Calendar screen (bundle 7: Phases 75 and 76, app)
 
-- **Decisions:** DTC "Calendar Pool" (v3), "Calendar card menu and creating
-  from Calendar", "Calendar weekly view", weeks from Sunday, 주간 · 월간,
-  Remove from Calendar with Undo, the completed view; KF narrow rule (마). The
-  quarterly view waits for after the link.
-- **From bundle 5** (user, 2026-12-25): a drop on an earlier day leaves later items inside
-  as they are, without a question, until this phase brings the pulling window here; the
-  Calendar keeps the older deadline question too.
-- **From Phase 68** (user, 2026-12-27): a step dated by a drop here takes its place by time in its task, as one dated in
-  the task window does (SPEC Bit Detail Popup, "A step's place"); until this phase it keeps its place. A task's card names
-  its project with the chip of the task window, the same part (Task 322).
-- **From bundle 6** (user, 2026-12-27): the date and the place go in one save by Phase 71's option, here and in the task
-  window, whose second call and its exception in PLANNING_STANDARD §6 go with it. What this phase must keep for that, and
-  whether a date waits together with its place, is Phase 71 mi-1 (`Issues_Phase_71.md`, Task 330).
-- **Chips and tooltips built here, unless the Archive's phase comes first** (its covers use them too, §3.8; user, 2026-12-29) (user, 2026-12-27; drawn in `grid-final-board@27d8668`, branch `proposals/bundle-7`,
-  `#/options/b7-chip/…`), as one part, seen in one go: the Calendar's cards, lists and search; the launcher's search, where a
-  chip takes the place of the path at the right end of a task's and a step's row; the task window's chip, whose tooltip then
-  says the whole path in place of the cut name. A chip is for a task only; a project's row keeps its path as text.
-- **DB:** Phase 71 (§3.6a), before it. No Calendar Node (R5 changed, user 2026-12-26): the address stays
-  `/calendar/weekly`.
+- **Decisions:** DECISION "Visual stage bundle 7" (user, 2026-12-27 to 2027-01-01); DTC "Calendar Pool" (v3), "Calendar card menu and creating
+  from Calendar", "Calendar weekly view", weeks from Sunday; KF "Calendar design two" and the narrow rule (마). The quarterly view waits for after the link.
+- **Two phases** (user, 2027-01-01), since 25 scenes and every part of the page are too much for one:
+  - **Phase 75, the rules, without a new look:** first the month in which a date can change (Phase 67 mi-3; user, 2026-12-26); what the left list and the days hold and their order; what a drop does, with its
+    questions and the pulling window ("From bundle 5"); a step's date with its place in one call, here and in the task window ("From Phase 68", "From bundle 6"), with every condition of Phase 71 mi-1 as a test; clearing a date with Undo. The create window takes a day since Phase 65, so what opens it with one is a look and belongs to 76.
+  - **Phase 76, the screens:** the cards, the week, the month, the left list with its search and its steps, dragging, the keys, the narrow window, the balloon of a chip.
+- **Waits for:** 75 for Phase 70, closed and merged, with which the plan is matched first; 76 for 75. Whether Phase 73 is built before, after or beside them the user decides with the list of shared files at the end of this plan (the execution plan).
+- **The balloon of a chip** (user, 2026-12-27 and 2026-12-29; drawn in `grid-final-board@27d8668`, `#/options/b7-chip/…`) is built here or in Phase 73, whichever comes first, as one part: the Calendar's cards, lists and search; the launcher's search, where a
+  chip takes the place of the path at the right end of a task's and a step's row; the task window's chip, whose balloon then says the whole path in place of the cut name. A chip is for a task only.
+- **The row card** is built here; the Ideas page's map (§3.10) and the rows of Trash (§3.9) take it in their phases, or bring it if Trash should come first. (§3.5 calls the map's card the Grid card's part; DECISION R15 makes it the Calendar's, so
+  the 아이디어 phase changes it over.)
+- **Scenes:** all 30, of which 25 are compared: `create`, `create-typing`, `create-in`, `create-out` and `create-scroll` were built by Phases 65 and 68. The steps, the chip, the group 마감지남 and the arrow follow the proposals
+  (`grid-final-board@65e8013`, branch `proposals/bundle-7`).
+- **DB:** none left; Phase 71 (§3.6a) did it. No Calendar Node (R5 changed, user 2026-12-26): the address stays `/calendar/weekly`.
 
 ### 3.8 Archive screen (bundle 8: Phase 73, app)
 
@@ -811,6 +809,14 @@ Bundle 8 (2026-12-31): the rows of phases 8 and 9, by the phase that takes each.
 | Phase 66 mi-4; Phase 69 mi-1 (a), mi-3, mi-5, mi-6; Phase 57 mi-2 for 아카이브; ISSUE-18-09 for the Archive button, which goes | 73 |
 | Phase 69 mi-1 (b); Phase 60 mi-29 (Show children) and mi-32; Phase 57 mi-2 for 휴지통 | 74 |
 
+Bundle 7 (2027-01-01): the rows of phase 7, by the phase that takes each. All 17 are taken, each by a task of the execution plan.
+
+| Row | Phase |
+|---|---|
+| Phase 67 mi-1 (tasks and steps), mi-3 (first); Phase 57 mi-9 and Phase 60 mi-24 (the older question, which goes); Phase 64 mi-4 (built-in Nodes in the list); Phase 67 mi-20 for the late 취소; Phase 68 mi-2; Phase 71 mi-1 | 75 |
+| ISSUE-21-03; Phase 14 popup `focus-visible` (there since Phase 21: closed by a check) and its `toSorted()` note, which waited for after the link and is measured here; Phase 57 mi-4 (the Calendar); Phase 60 mi-16; Phase 64 mi-3 (the Calendar); Phase 67 mi-4, mi-5 and mi-20 for the spoken words; Phase 68 MI-1 (the Calendar) | 76 |
+| In no list until now, from the Phase 67 ledger: today's mark after midnight; one drag id for an item in two lists; a light blue block once seen in the week (not proven) | 75 (the id), 76 |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -820,7 +826,7 @@ Bundle 8 (2026-12-31): the rows of phases 8 and 9, by the phase that takes each.
 | 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Set at their stage (user, 2026-12-25; Phase 65 ledger): the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
 | 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Set at their stage in Phase 68 (user, 2026-12-27): the words of the question about a step's date (할일창-70), the line for a step's date that passes the project's deadline too (할일창-69 and 71), the names of the new buttons for assistive technology (할일창-66 to 68). Set at their stage in Phase 67: the words of the two move questions, of the spoken steps and of a move below the deepest level. The guest limits grow to 110 projects and 320 tasks with the archived demo project (user, 2026-12-26) |
 | 6 | decided (user, 2026-12-25 to 2026-12-27): DECISION "Visual stage bundle 6". A project just placed from the Ideas page and then made a Favorite loses the Undo of that placement (Phases 55–56 flow review, A4): kept, without a word. Open, set at their stage in Phase 70: the names of the badge, the Calendar's mark, the account's marks and the drawer for assistive technology, the spoken words of a Favorite's move, the line of the chooser when nothing is left to choose |
-| 7 | ~~N7 Calendar Node route and role name~~ (none: user, 2026-12-26); N3 where "완료 보기" is remembered; whether a cleared deadline that was later than its project's can be put back by 되돌리기: `update_bit()` and `update_chunk()` refuse it (found at the Calendar's preparation, by reading); whether a step's date waits with its place while a row must not move, or goes at once and the row may move (Phase 71 mi-1) |
+| 7 | decided (user, 2026-12-26 to 2027-01-01): DECISION "Visual stage bundle 7". N7: no Calendar Node; N3: 완료 보기 is remembered by the device; a cleared deadline that the server refuses to put back is told with its reason, without database work; a step's date waits with its place. Open, set at their stage in Phase 76: a step at 1024 and while it is dragged, the names for assistive technology and the spoken words of a move |
 | 8 | decided (user, 2026-12-28 to 2026-12-31): DECISION "Visual stage bundle 8". N6: the project's own address; N13: deleted. Open, set at their stage in Phase 73: the chip in the list and on the reading view's cover, the first page in a narrow window, the names for assistive technology |
 | 9 | decided (the same entry). Open, set at their stage in Phase 74: the names for assistive technology |
 | 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form (Phase 58 reading: today a Scratch's status changes through `update_bit`, last write wins with no expected version, and through its Chunk writes, which recompute it under Hook 3 (`internal.settle_bit`); either moves the Scratch `version` + 1, so a pending Add Breakdown, Save Scratch title, Archive or Trash Scratch at the old version ends in `conflict`; rows and candidates untouched, no Inbox command reads the status; Phase 58 ledger, Task 283); N12 retiring `reconcile_*` |
@@ -959,3 +965,8 @@ Bundle 8 (2026-12-31): the rows of phases 8 and 9, by the phase that takes each.
   its balloon). The 20 and 53 scenes were counted against `table.ts`; none moved, three are not compared.
 - 2026-12-31 — bundle 8 plan: Phase 72, Tasks 335–340, Phase 73, Tasks 341–349 and 359, and Phase 74, Tasks 350–358; flow review two passes, Gap 0
   (`docs/reviews/phase-72-74-flow-review.md`). Approved 2026-12-31 (user). The board's items beside the seed, with their old dates, become local test data in Phase 72.
+- 2027-01-01 — bundle 7 `/craft-docs` (Phase 75, then Phase 76, both app; user's answers in the real-use DECISION "Visual stage bundle 7"), while
+  Phases 70 and 72 are open, the fourth exception to "one bundle at a time". Phase 7 becomes two phases. Where a step is drawn changes on the whole Calendar (proposal `b7-mark/b`). The 30 scenes were counted against
+  `table.ts`; none moved, five are not compared.
+- 2027-01-01 — bundle 7 plan: Phase 75, Tasks 360–365 and 377, and Phase 76, Tasks 366–376 and 378. What Phase 73 shares with each of them, files and behaviour, stands in the execution plan ("What Phase 73 and these phases share"). Flow review two passes, Gap 0
+  (`docs/reviews/phase-75-76-flow-review.md`). Approved 2027-01-01 (user), with its three questions answered as recommended.
