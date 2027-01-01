@@ -40,8 +40,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 360 — No press on a narrow month changes a day that it was not meant for
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review (`expert`, high), then the Checkpoint and the user's acceptance
+- Status: Implemented, awaiting acceptance
+- Next: Task 360 acceptance
 - Open: none
 
 ### Log
@@ -60,10 +60,20 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
   - **Verification.** Focused tests and `typecheck` in each stage; each guard taken out once. In the browser, holding the hold file and seeding: the script at 1024, 1152, 1280, 1370 and 1920 wide, and in May 2027 (six weeks) at 1024×768 and 1024×640: no write, and every tile and "+N" inside its day; each item dragged to the day left and right; the same task from either pool onto a day. An `expert` review after each stage and at Finish; the app lane's full gate at Finish.
   - Learnings: dnd-kit, Testing, Visual Verification (helpers).
 - Review (work plan): 1 the library's own scrolling still writes a wrong date in a low window (high, fix now) → in the plan, `autoScroll` off in the month; 2 the run on today's code needs Saturday and Sunday full (medium) → in the plan; 3 the script could pass without a lift (medium) → in the plan; 4 `data.id` of a Node pool row is the drag id (medium) → in the plan; 5 most drag tests pass on today's code (medium) → two that fail first added; 6 `calendar-navigation.test.tsx` has no `ResizeObserver` (low) → in the plan. Notes: the week → mi-1; sizes in `rem` → px; "one observer would be simpler" → not taken: a row of its own also holds today's thicker border.
-- mi-1 [Deferred to Phase 76 Task 376, user, 2027-01-01] (medium, older, by calculation): in the week a short drag near the right edge of a narrow window can land on another day — cause: the library scrolls the days by itself during a drag, as in the month — fix: Task 376 (the narrow window): without that scrolling a day out of sight can be reached only by scrolling during the drag.
+- mi-1 [Deferred to Phase 76 Task 376, user, 2027-01-01] (medium, older; deferred as a calculation, reproduced by the Finish review at 1024×960, 2 of 2): in the week a short drag near the right edge of a narrow window can land on another day — cause: the library scrolls the days by itself during a drag, as in the month — fix: Task 376 (the narrow window): without that scrolling a day out of sight can be reached only by scrolling during the drag.
 - Decision: go-ahead on the work plan, with the library's own scrolling off in the month; mi-1 waits for Task 376 (user, 2027-01-01).
 - Review (stage 1, the drag ids): nothing to fix now. Notes: no test of the month's drag ids (low to medium) → added, each fails with a wrong id; the icon's prefix untested, a failing drag test could take the next ones down, a drag test did not check that the card was lifted (low) → fixed; Task 376 did not say what has to be true after mi-1 (low) → a line in its acceptance; "A screen reader probably hears the raw drag id" (low, older) → the deferred row of Phase 67 mi-20 (Phase 76 Task 375).
 - Browser (2027-01-01), by mouse and by touch after the hold, every press lifted: on the code before the fix at 1024×960 a project of Saturday dragged 12px right and back took Sunday, and the fourth tile and "+2" lay outside their day; on the new code no write and nothing outside its day at 1024, 1152, 1280, 1370 and 1920 wide, and in May 2027 at 1024×768 and 1024×640. Each item went to the day left and right of it, and the same task from either pool to the day under the pointer. In a low window the month stays still during a drag and the wheel moves it. The development switch panel covers a day at the lower right: hide it for such a run.
 - Candidate for a browser test (#28): at 1024 wide, with six items on Saturday and on Sunday, each tile pressed at its four edges, dragged 12px away and back and let go writes nothing.
 - Trial #28: the check of this browser-only defect is written above as a candidate.
-- Review (stage 2, what fits): nothing to fix now. Notes: 1 "A press on "+N" does nothing" (low to medium, older, met more often now) → fixed: it opens the day's list, as the rest of the day does; 2 "A window narrowed during a drag can lose the drag" (low, caused by this change; no date changes) → open; 3 under about 700px wide the count itself reaches over the edge (low; no date changes) → open; 4 "Long counts are given more room than they need" (low) → open.
+- Review (stage 2, what fits): nothing to fix now. Notes: 1 "A press on "+N" does nothing" (low to medium, older, met more often now) → fixed: it opens the day's list, as the rest of the day does; 2 "A window narrowed during a drag can lose the drag" (low, caused by this change; no date changes) → open; 3 in a very small window (390px, not yet at 640px) the count itself reaches over the edge (low; no date changes) → open; 4 "Long counts are given more room than they need" (low) → open.
+
+### Checkpoint
+- Changed: `month-grid.tsx`, `month-fit.ts` (new), `calendar/layout.tsx`, `calendar-dnd.ts`, the pools' and days' drag ids, their tests; SPEC (`/calendar/monthly`, the file table), Task 376 in the plan.
+- Verified: the app lane's full gate on `af54c57e` (6284 tests); the browser checks in the Log, by mouse and touch.
+- Please check: nothing needs the user's eye; the month at 1024 wide with a full day shows fewer tiles and the right "+N", and a press on "+N" opens the day's list.
+- Decided without asking: a press on "+N" opens the day's list — undo: the `onClick` on the count in `month-grid.tsx`.
+- Unresolved: mi-1, deferred and now reproduced. In the Finish review's words: "the empty strip beside the tiles still does nothing when pressed" (low, older); "narrowing the window during a drag drops the drag" (low, caused by this change; nothing is written); "the count reaches over the day's edge in a very small window" (low); "a screen reader is given the raw drag id" (low, older, Phase 67 mi-20); "at 1024 wide with a 32px root font, "May 1" and "Jun 1" reach over their day's edge" (low, older). Of stage 2: "Long counts are given more room than they need" (low).
+- Not checked: "No Safari, Firefox or real touch device. Touch was Chromium's emulation"; "Another tab changing a day during a drag: not tried".
+- Lesson: a plan's check on the code before the fix writes only where the scene makes it → work out first, by the sizes, at which width and with which items the old code has to fail.
+- Review: 1 the week's short drag writes a wrong date (medium, older, note) → mi-1, its words corrected | 2 to 6 (low, notes) → Unresolved.
