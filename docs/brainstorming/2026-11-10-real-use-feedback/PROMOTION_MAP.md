@@ -100,8 +100,7 @@
   its code starts after Phase 70 has closed, matched with it first; and it is right whether Phase 73 comes before or after it
   (DECISION "Visual stage bundle 7").
   A fifth one (user, 2027-01-01): bundle 9 (the Ideas page, §3.10 and §3.10a) is planned before bundles 7 and 8 are built. Only the plan is made; its screens
-  start after Phase 73 has closed, matched with the code first; the order of 75, 73 and 76 stays open (DECISION "Visual stage bundle 9").
-  Since then: the order is 75, 73, 76, with 73 open beside 75 (user, 2027-01-01).
+  start after Phase 73 has closed, matched with the code first; the order is 75, 73, 76 (user, 2027-01-01; DECISION "Visual stage bundle 8").
   A sixth one (user, 2027-01-01): bundle 10 (the account, the state screens, the narrow and the wide window, the path, §3.11) is planned before bundles 7, 8 and 9 are built. Only the plan is made; two screen
   phases are still never open together; the plan names the phases it waits for (73 for the path's menu, 74 for the frame of the questions) and is matched with the code when it starts (DECISION "Visual stage bundle 10").
 

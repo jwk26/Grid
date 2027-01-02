@@ -2023,7 +2023,7 @@ Example: the idea 주말 여행 아이디어 has six rows, four of them staged.
   - Only the plan is made now. "Two screen phases are never open together" (user, 2026-12-27) stays.
   - The code of its screens starts after Phase 73 has closed, since the page's Archive has to leave the same files first, and the plan is matched with the
     code then, as a step of its own.
-  - The order of 75, 73 and 76 is open and the plan presumes none.
+  - The order of 75, 73 and 76 is open and the plan presumes none. (Settled later that day: 75, 73, 76; "Visual stage bundle 8".)
 - **Three phases** (user, 2027-01-01): a DB phase (77), then the upper half of the page, writing and splitting (78, 37 scenes), then the lower half, placing
   and finishing (79, 28 scenes).
   - **77 holds only keeping an idea as done, reopening it, and the candidates that stay, and waits for Phase 72 alone** (user). Nothing was found that

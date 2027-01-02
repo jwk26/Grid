@@ -2353,8 +2353,8 @@ a hand-completed Bit to `"active"`; this replaces that behavior):
 #### A step's place with its date (Phase 71)
 
 User, 2026-12-27. A Chunk that gets a date takes its place by time in its Bit (SPEC Bit Detail
-Popup, "A step's place"). Until now that is two calls, `update_chunk()` and `reorder_chunks()`,
-and when the second fails the date is new and the place old. From Phase 71 `update_chunk()`
+Popup, "A step's place"). Until Phase 75 the app made two calls of it, `update_chunk()` and `reorder_chunks()`,
+and when the second failed the date was new and the place old. Since Phase 71 `update_chunk()`
 takes the place as its last argument, `p_place`, and writes both in one transaction or
 neither. Where a step belongs is the client's rule and is not judged here.
 
