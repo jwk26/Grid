@@ -183,7 +183,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ### Current state
 - Status: Accepted
 - Next: Task 363
-- Open: mi-2 (for Task 364)
+- Open: none
 
 ### Log
 - Decision: this task may run beside Phase 72's close (user, 2027-01-01).
@@ -212,7 +212,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Review (stages 1 and 2): 1 a date that moves no row could stand wrong for good after an order by hand that came late, or a pull that was refused (medium, fix now) → it goes by the store's rule too; a row can then move under an open small window when an earlier write is refused. Notes: 2 no test held the promotion and Trash wiring (medium) → tests; 3 lines of the window without a test (low) → tests for the time typed back, the yes, the slide; the scroll and the focus are looked at in the browser; 4 a project's Trash lost a waiting date (low) → fixed, an archived project's not; 5 "a toast can name a step the user has just deleted" (low, very rare), 6 "`run()` has no answer to a rejected read" (low), 7 "a date can outlive a sign-out", into the same account alone (low) → left; 8 two rules missing in SPEC (low) → written.
 - Browser checks (second database, own test account; the order read from the database each time): the acceptance by pointer, key and touch at 1920×960 and 1024×640, one request for each date; a list scrolled to its end follows the row; a date waiting behind a slow delete goes after `Esc`, a press outside, Back and a typed time; the window has no `×`; two on their way with the first refused; a new step, a delete and a drag while one is on its way; a clear; Trash with a date waiting. The date's small window moves about 30px with its row while it fades out (low). Not compared with the old code side by side.
 - Review (Finish): nothing to fix now; about 32,000 random rounds on the real queue and store found no step wrong when its date was saved. Notes, all low: 1 the known limit is new with this task → said above; 2 with a project's Trash a second waiting date goes out after it, no harm found → left; 3 the same date given twice → mi-2; 4 "a date given during a promotion can be lost" → left; 5 the SPEC sentence too wide → corrected.
-- mi-2 [Open] (low, for Task 364): a date equal to one that is on its way is dropped by the queue, and the refusal of the first is then told to nobody. The task window cannot meet it (`choose()` takes back first); a drop on the Calendar needs the same guard. In Task 364's plan entry.
+- mi-2 [Closed in Task 364 (user, 2027-01-02)] (low): a date equal to one that is on its way is dropped by the queue, and the refusal of the first is then told to nobody. The task window cannot meet it (`choose()` takes back first); a drop on the Calendar needs the same guard. In Task 364's plan entry.
 - Decision: Task 377 accepted (user, 2027-01-01).
 
 ### Checkpoint
@@ -272,9 +272,9 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 364 — What a drop asks
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 364 acceptance
-- Open: mi-2 (Task 377's: done, for the user to close)
+- Status: Accepted
+- Next: Task 365 acceptance
+- Open: none
 
 ### Log
 - Work plan: two stages. User looks at or decides: none in either (the result at acceptance). Tests first.
@@ -309,6 +309,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Review (the fixes, first): the window opened again before the answer still showed the replaced date (medium, fix now) → fixed. Notes, low: a step's `×` lost after a save without an answer, a step dropped while a promotion waits for its task's date sent after it (older) → both fixed.
 - Review (the fixes, second): nothing to fix now; the fixes hold, on screen too. Three low notes → Unresolved.
 - Gate on `4c52585e`: all pass (6558 unit tests, lint, typecheck, build, diff check).
+- Decision: Task 364 accepted with the choices of the header's table, and mi-2 closed (user, 2027-01-02).
 
 ### Checkpoint
 - Changed: `use-calendar-drop.ts`, `drop-questions.tsx`, `calendar-focus.ts`, `give-step-date.ts` (new: the one way of a step's date to its queue, for the task window too), `step-queue.ts` (a date with a check; what every task's steps show), `waiting-due.ts`, `use-calendar-data.ts`, `calendar-drop.ts`, `use-calendar-actions.ts`, `bit-detail-popup.tsx`, `use-promote-bit.ts`, `state-switch.ts`; the older question window is gone; tests; SPEC, `Issues_Deferred.md`.
@@ -324,7 +325,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 365 acceptance, after Task 364's
+- Next: Task 365 acceptance
 - Open: none
 
 ### Log

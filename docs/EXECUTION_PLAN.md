@@ -2849,7 +2849,7 @@ window's dates, deletes, new steps and reorder before and after.
 
 **Commit message:** `feat(calendar): a drop gives the day itself, and says why it cannot`.
 
-### Task 364: [ ] What a drop asks
+### Task 364: [x] What a drop asks
 
 **Files and actions:**
 - `use-calendar-drop.ts`, `calendar/layout.tsx` and tests: the deadline question (`deadline-question.tsx`) for a task and, in its words, for a step; the pulling window (`pull-window.tsx`, `listPull()`, `pullOf()`); first the one, then the other; the answer as one call (`extendParent`, `pull`, a step's place) after `readAccountAgain()` where a parent moves.
