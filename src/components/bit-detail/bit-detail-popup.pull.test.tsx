@@ -27,6 +27,7 @@ vi.mock("@/lib/db/connection", async (original) => ({ ...(await original<object>
 vi.mock("@/lib/feedback/offline-write", async (original) => ({ ...(await original<object>()), reportOfflineWrite }));
 const { BitDetailPopup } = await import("./bit-detail-popup");
 const { promoteBit } = await import("@/hooks/use-promote-bit");
+const { getShownTasks, showTask, takeNewDue } = await import("@/hooks/waiting-due");
 
 // A Monday, whatever day the suite runs: on a Saturday the list has no 일주일 뒤 (SPEC, The date button).
 const NOW = new Date(2027, 0, 4, 10);
@@ -505,6 +506,69 @@ describe("a yes about the project's deadline", () => {
     await wait(20);
     expect(server.requests).toHaveLength(1);
     expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it("is given up for a drop on the Calendar, and shows no more in the window opened again", async () => {
+    const view = await askFirst({ task: due(0), project: due(0) });
+    const shown = dateButton().textContent;
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    takeNewDue(TASK, { deadline: at(5), deadlineAllDay: true });
+    await read();
+    await wait(20);
+    params.current = new URLSearchParams({ bit: TASK });
+    view.rerender(<BitDetailPopup />);
+    await wait();
+    expect(dateButton().textContent).not.toBe(shown);
+    expect([server.requests.length, showToast.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  it("shows no more, once it is answered, after a drop on the Calendar that came while it was on its way", async () => {
+    const view = await askFirst({ task: due(0), project: due(0) });
+    const shown = dateButton().textContent;
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    await read();
+    await wait(20);
+    expect(server.requests).toHaveLength(1);
+    takeNewDue(TASK, { deadline: at(5), deadlineAllDay: true });
+    await act(async () => server.requests[0].answer());
+    await elsewhere("bits", TASK, { deadline: at(5) });
+    params.current = new URLSearchParams({ bit: TASK });
+    view.rerender(<BitDetailPopup />);
+    await wait();
+    expect(dateButton().textContent).not.toBe(shown);
+  });
+
+  it.each(["the account is read", "the save is on its way"])("shows a drop on the Calendar in the window opened again while %s", async (when) => {
+    const view = await askFirst({ task: due(0), project: due(0) });
+    const shown = dateButton().textContent;
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    if (when !== "the account is read") await read();
+    await wait(20);
+    takeNewDue(TASK, { deadline: at(5), deadlineAllDay: true });
+    await act(async () => void server.store.updateBit(TASK, { deadline: at(5), deadlineAllDay: true }, { extendParent: true }));
+    params.current = new URLSearchParams({ bit: TASK });
+    view.rerender(<BitDetailPopup />);
+    await wait();
+    expect(dateButton().textContent === shown).toBe(false);
+    await leave(view);
+    if (when === "the account is read") await read();
+    for (let turn = 0; turn < server.requests.length; turn += 1) {
+      await act(async () => server.requests[turn].answer());
+      await wait(20);
+    }
+  });
+
+  it("ends what a drop on the Calendar still shows", async () => {
+    await show({ task: due(0), project: due(3) });
+    showTask(TASK, { deadline: at(2), deadlineAllDay: true });
+    await choose(/^내일/);
+    expect(getShownTasks().size).toBe(0);
   });
 
   it("is taken back by the stored date", async () => {

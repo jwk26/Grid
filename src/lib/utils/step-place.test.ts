@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderAfter, stepOrder } from "./step-place";
+import { neighbourByDate, orderAfter } from "./step-place";
 
 const at = (day: number, hour = 0) => new Date(2027, 0, day, hour).getTime();
 /** `16`: all day on the 16th; `16.1`: at 10:00 on it; `null`: no date. The name is the place it starts from. */
@@ -9,9 +9,13 @@ const list = (...days: (number | null)[]) =>
     time: day === null ? null : at(Math.floor(day), Number.isInteger(day) ? 0 : Math.round((day % 1) * 100)),
     timeAllDay: day !== null && Number.isInteger(day),
   }));
-const place = (days: (number | null)[], ...dated: string[]) => stepOrder(list(...days), dated)?.join("") ?? null;
+/** The order that the neighbour comes to; `null` when no row moves. */
+const place = (days: (number | null)[], id: string) => {
+  const to = neighbourByDate(list(...days), id, new Set());
+  return to && (orderAfter(list(...days), id, to.after)?.join("") ?? null);
+};
 
-describe("stepOrder", () => {
+describe("the place of a dated step", () => {
   it.each([
     ["between two", [14, 18, 16], "c", "acb"],
     ["before all", [14, 18, 12], "c", "cab"],
@@ -33,10 +37,22 @@ describe("stepOrder", () => {
   it("goes to the last not later one of a mixed list", () => {
     expect(place([31, 29, 25, 27, null], "b")).toBe("acdbe");
   });
+});
 
-  it("places steps that waited together as if one after the other", () => {
-    expect(place([16, 16, 14, 18], "a", "b")).toBe("cabd");
-    expect(place([16, 16, 14, 18], "b", "a")).toBe("cbad");
+describe("neighbourByDate: the step that one with a date belongs after", () => {
+  it.each([
+    ["the last that is not later", [25, 27, 26], "c", [], { after: "a" }],
+    ["first", [25, 27, 20], "c", [], { after: null }],
+    ["before the first dated one, after one without a date", [null, 25, 20], "c", [], { after: "a" }],
+    ["none when it stands right", [25, 27, 31], "c", [], null],
+    ["none without a date", [25, 27, null], "c", [], null],
+    ["none when it is not there", [25, 27], "h", [], null],
+    ["none when it is alone", [25], "a", [], null],
+    ["a waiting one counts as undated", [1, 3, 2], "c", ["b"], null],
+    ["and the next one sees it placed", [1, 2, 2], "b", [], null],
+    ["the waiting one itself does not stop its own place", [25, 27, 26], "c", ["c"], { after: "a" }],
+  ] as [string, (number | null)[], string, string[], unknown][])("%s", (_name, days, id, waiting, wanted) => {
+    expect(neighbourByDate(list(...days), id, new Set(waiting))).toEqual(wanted);
   });
 });
 

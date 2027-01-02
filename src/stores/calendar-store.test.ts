@@ -8,7 +8,7 @@ describe("useCalendarStore", () => {
     vi.setSystemTime(new Date(2026, 3, 15, 9, 0));
     useCalendarStore.setState({
       currentMonth: new Date(2026, 3, 1),
-      currentWeekStart: startOfWeek(new Date(2026, 3, 15), { weekStartsOn: 1 }),
+      currentWeekStart: startOfWeek(new Date(2026, 3, 15), { weekStartsOn: 0 }),
       drillDownPath: [],
       expandedDay: null,
       isPoolCollapsed: false,
@@ -19,7 +19,7 @@ describe("useCalendarStore", () => {
     vi.useRealTimers();
     useCalendarStore.setState({
       currentMonth: new Date(),
-      currentWeekStart: startOfWeek(new Date(), { weekStartsOn: 1 }),
+      currentWeekStart: startOfWeek(new Date(), { weekStartsOn: 0 }),
       drillDownPath: [],
       isPoolCollapsed: false,
     });
@@ -48,7 +48,7 @@ describe("useCalendarStore", () => {
     useCalendarStore.getState().goToToday();
 
     expect(useCalendarStore.getState().currentWeekStart).toEqual(
-      startOfWeek(startOfToday(), { weekStartsOn: 1 }),
+      startOfWeek(startOfToday(), { weekStartsOn: 0 }),
     );
     expect(useCalendarStore.getState().currentMonth).toEqual(startOfMonth(startOfToday()));
     expect(useCalendarStore.getState().expandedDay).toBeNull();

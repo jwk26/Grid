@@ -525,6 +525,8 @@ describe("ordinary writes (Task 231)", () => {
         "rejected",
         // A restore's refusal other than the full Grid (Phase 60, Task 286).
         ...(["restoreNode", "undoTrashNode", "undoArchiveNode", "restoreBit"].includes(method) ? ["rejected-not-found"] : []),
+        // A date later than the parent's (Phase 75, Task 364).
+        ...(["updateBit", "updateChunk"].includes(method) ? ["rejected-deadline"] : []),
         // A full Home has a sentence of its own, and the project went to Trash meanwhile (Phase 72, Task 336).
         ...(["unarchiveNode", "undoArchiveNode"].includes(method) ? ["rejected-home-full"] : []),
         ...(method === "undoArchiveNode" ? ["rejected-invalid-target"] : []),
@@ -587,6 +589,17 @@ describe("ordinary writes (Task 231)", () => {
       const other = (await client.rpc("restore_bit" as never, {} as never)) as unknown as { data: unknown };
       expect(full.data).toMatchObject({ status: "rejected", rejection: { code: "grid_full" } });
       expect(other.data).toMatchObject({ status: "rejected", rejection: { code: "not_found" } });
+      expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it("a date answers deadline_exceeds_parent with the parent's table, without sending", async () => {
+      const { rpc, client } = setup();
+      queue("updateBit", "rejected-deadline");
+      queue("updateChunk", "rejected-deadline");
+      for (const [name, table] of [["update_bit", "nodes"], ["update_chunk", "bits"]]) {
+        const { data } = (await client.rpc(name as never, {} as never)) as unknown as { data: unknown };
+        expect(data).toMatchObject({ status: "rejected", rejection: { code: "deadline_exceeds_parent", table } });
+      }
       expect(rpc).not.toHaveBeenCalled();
     });
 

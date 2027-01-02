@@ -3,33 +3,30 @@
 import { DndContext } from "@dnd-kit/core";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { DropQuestions } from "@/components/calendar/drop-questions";
 import { ItemsPool } from "@/components/calendar/items-pool";
 import { NodePool } from "@/components/calendar/node-pool";
 import { Sidebar } from "@/components/layout/sidebar";
-import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
-import { useDnd } from "@/hooks/use-dnd";
+import { CalendarDataProvider } from "@/hooks/use-calendar-data";
+import { useCalendarDrop } from "@/hooks/use-calendar-drop";
 import { calendarCollisionDetection } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
-export default function CalendarLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const {
-    conflictState,
-    handleConflictKeepChild,
-    handleConflictUpdateParent,
-    handleDragCancel,
-    handleDragEnd,
-    handleDragOver,
-    handleDragStart,
-    overTargetId,
-    sensors,
-  } = useDnd();
+export default function CalendarLayout({ children }: { children: ReactNode }) {
+  return (
+    <CalendarDataProvider>
+      <CalendarFrame>{children}</CalendarFrame>
+    </CalendarDataProvider>
+  );
+}
+
+function CalendarFrame({ children }: { children: ReactNode }) {
+  const { handleDragCancel, handleDragEnd, handleDragOver, overTargetId, questions, sensors } = useCalendarDrop();
+  const isMonth = usePathname() === "/calendar/monthly";
   const setToastDragActive = useToastAnchorStore((state) => state.setDragActive);
   const resetToastAnchor = useToastAnchorStore((state) => state.reset);
   const isPoolCollapsed = useCalendarStore((state) => state.isPoolCollapsed);
@@ -44,6 +41,9 @@ export default function CalendarLayout({
       <Sidebar />
       <main className="ml-sidebar flex min-w-0 flex-1 flex-col overflow-hidden">
         <DndContext
+          // In a low window the month scrolled under a pointer held near its edge, and another week took the drop.
+          // The week keeps it: a day out of sight is reached by it (Phase 75 mi-1).
+          autoScroll={!isMonth}
           collisionDetection={calendarCollisionDetection}
           onDragCancel={() => {
             setToastDragActive(false);
@@ -54,10 +54,7 @@ export default function CalendarLayout({
             return handleDragEnd(event);
           }}
           onDragOver={handleDragOver}
-          onDragStart={(event) => {
-            setToastDragActive(true);
-            handleDragStart(event);
-          }}
+          onDragStart={() => setToastDragActive(true)}
           sensors={sensors}
         >
           <div className="flex min-h-0 flex-1">
@@ -137,13 +134,7 @@ export default function CalendarLayout({
           </div>
         </DndContext>
 
-        <DeadlineConflictModal
-          open={conflictState.open}
-          parentDeadline={conflictState.parentDeadline}
-          parentDeadlineAllDay={conflictState.parentDeadlineAllDay}
-          onKeepChild={handleConflictKeepChild}
-          onUpdateParent={handleConflictUpdateParent}
-        />
+        <DropQuestions {...questions} />
       </main>
     </div>
   );

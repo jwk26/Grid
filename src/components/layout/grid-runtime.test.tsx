@@ -518,20 +518,10 @@ describe("GridRuntime", () => {
       handleDragStart: vi.fn(),
       handleDragEnd: vi.fn(),
       handleDragOver: vi.fn(),
-      handleConflictUpdateParent: vi.fn(),
-      handleConflictKeepChild: vi.fn(),
       handleMoveConfirm: vi.fn(),
       handleMoveCancel: vi.fn(),
       activeItem: null,
       overTargetId: null,
-      conflictState: {
-        open: false,
-        parentBitId: null,
-        parentDeadline: Date.now(),
-        parentDeadlineAllDay: false,
-        pendingChunkId: null,
-        pendingTimestamp: null,
-      },
       lateMove: null, pendingMove: null,
     });
   });
@@ -1162,8 +1152,6 @@ describe("GridRuntime", () => {
       handleDragStart: vi.fn(),
       handleDragEnd: vi.fn(),
       handleDragOver: vi.fn(),
-      handleConflictUpdateParent: vi.fn(),
-      handleConflictKeepChild: vi.fn(),
       handleMoveConfirm: vi.fn(),
       handleMoveCancel: vi.fn(),
       activeItem: {
@@ -1172,14 +1160,6 @@ describe("GridRuntime", () => {
         title: "Ship launch",
       },
       overTargetId: null,
-      conflictState: {
-        open: false,
-        parentBitId: null,
-        parentDeadline: Date.now(),
-        parentDeadlineAllDay: false,
-        pendingChunkId: null,
-        pendingTimestamp: null,
-      },
       lateMove: null, pendingMove: null,
     });
 
@@ -1207,20 +1187,10 @@ describe("GridRuntime", () => {
       handleDragStart: vi.fn(),
       handleDragEnd: vi.fn(),
       handleDragOver: vi.fn(),
-      handleConflictUpdateParent: vi.fn(),
-      handleConflictKeepChild: vi.fn(),
       handleMoveConfirm,
       handleMoveCancel,
       activeItem: null,
       overTargetId: null,
-      conflictState: {
-        open: false,
-        parentBitId: null,
-        parentDeadline: Date.now(),
-        parentDeadlineAllDay: false,
-        pendingChunkId: null,
-        pendingTimestamp: null,
-      },
       lateMove: null, pendingMove: { card: { id: "node-1", type: "node" }, title: "Roadmap", into: { id: "node-2", title: "Q2" } },
     });
 

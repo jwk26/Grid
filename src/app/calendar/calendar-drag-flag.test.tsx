@@ -9,8 +9,7 @@ const dndHandlers = vi.hoisted(() => ({
   onDragEnd: undefined as ((event: unknown) => unknown) | undefined,
   onDragCancel: undefined as (() => void) | undefined,
 }));
-const useDndHandlers = vi.hoisted(() => ({
-  handleDragStart: vi.fn(),
+const dropHandlers = vi.hoisted(() => ({
   handleDragEnd: vi.fn(),
   handleDragCancel: vi.fn(),
 }));
@@ -36,20 +35,18 @@ vi.mock("@dnd-kit/core", () => ({
     return props.children;
   },
 }));
-vi.mock("@/hooks/use-dnd", () => ({
-  useDnd: () => ({
-    conflictState: { open: false, parentDeadline: 0, parentDeadlineAllDay: false },
-    handleConflictKeepChild: vi.fn(),
-    handleConflictUpdateParent: vi.fn(),
+vi.mock("@/hooks/use-calendar-drop", () => ({
+  useCalendarDrop: () => ({
     handleDragOver: vi.fn(),
     overTargetId: null,
     sensors: [],
-    ...useDndHandlers,
+    ...dropHandlers,
   }),
 }));
+vi.mock("@/hooks/use-calendar-data", () => ({ CalendarDataProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/calendar/items-pool", () => ({ ItemsPool: () => null }));
 vi.mock("@/components/calendar/node-pool", () => ({ NodePool: () => null }));
-vi.mock("@/components/shared/deadline-conflict-modal", () => ({ DeadlineConflictModal: () => null }));
+vi.mock("@/components/calendar/drop-questions", () => ({ DropQuestions: () => null }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");
 
@@ -75,11 +72,10 @@ describe("CalendarLayout drag flag", () => {
     renderLayout();
     dndHandlers.onDragStart?.({ active: {} });
     expect(useToastAnchorStore.getState().dragActive).toBe(true);
-    expect(useDndHandlers.handleDragStart).toHaveBeenCalled();
 
     dndHandlers.onDragEnd?.({ active: {} });
     expect(useToastAnchorStore.getState().dragActive).toBe(false);
-    expect(useDndHandlers.handleDragEnd).toHaveBeenCalled();
+    expect(dropHandlers.handleDragEnd).toHaveBeenCalled();
   });
 
   it("clears the flag and the drag state on cancel", () => {
@@ -87,7 +83,7 @@ describe("CalendarLayout drag flag", () => {
     dndHandlers.onDragStart?.({ active: {} });
     dndHandlers.onDragCancel?.();
     expect(useToastAnchorStore.getState().dragActive).toBe(false);
-    expect(useDndHandlers.handleDragCancel).toHaveBeenCalled();
+    expect(dropHandlers.handleDragCancel).toHaveBeenCalled();
   });
 
   it("does not keep the flag when the Calendar unmounts mid-drag", () => {

@@ -9,8 +9,7 @@ const navigateWeekMock = vi.hoisted(() => vi.fn());
 const navigateMonthMock = vi.hoisted(() => vi.fn());
 const goToTodayMock = vi.hoisted(() => vi.fn());
 const setExpandedDayMock = vi.hoisted(() => vi.fn());
-const weeklyItemsMock = vi.hoisted(() => vi.fn(() => new Map()));
-const monthlyItemsMock = vi.hoisted(() => vi.fn(() => new Map()));
+const data = vi.hoisted(() => ({ days: new Map() }));
 const renderedDayColumns = vi.hoisted(
   () =>
     [] as Array<{
@@ -23,7 +22,7 @@ const renderedDayColumns = vi.hoisted(
 const calendarStoreState = vi.hoisted(() => ({
   expandedDay: null as number | null,
   currentMonth: new Date(2026, 3, 1),
-  currentWeekStart: new Date(2026, 3, 13),
+  currentWeekStart: new Date(2026, 3, 12),
   goToToday: goToTodayMock,
   navigateMonth: navigateMonthMock,
   navigateWeek: navigateWeekMock,
@@ -88,9 +87,8 @@ vi.mock("@/hooks/use-calendar-data", () => ({
   useCalendarData: () => ({
     bitMap: new Map(),
     colorMap: new Map(),
-    monthlyItems: monthlyItemsMock,
+    days: data.days,
     nodeMap: new Map(),
-    weeklyItems: weeklyItemsMock,
   }),
 }));
 
@@ -98,6 +96,10 @@ vi.mock("@/stores/calendar-store", () => ({
   useCalendarStore: (selector: (state: typeof calendarStoreState) => unknown) =>
     selector(calendarStoreState),
 }));
+
+// A month with room for every item of its days; what fits in a narrow one is in `month-grid.test.tsx`.
+vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ width: 300 } as DOMRect);
 
 const { MonthGrid } = await import("@/app/calendar/monthly/_components/month-grid");
 const { default: WeeklyCalendarPage } = await import("@/app/calendar/weekly/page");
@@ -165,10 +167,9 @@ beforeEach(() => {
   usePathnameMock.mockReturnValue("/calendar/weekly");
   calendarStoreState.expandedDay = null;
   calendarStoreState.currentMonth = new Date(2026, 3, 1);
-  calendarStoreState.currentWeekStart = new Date(2026, 3, 13);
+  calendarStoreState.currentWeekStart = new Date(2026, 3, 12);
   calendarStoreState.goToToday = goToTodayMock;
-  monthlyItemsMock.mockReturnValue(new Map());
-  weeklyItemsMock.mockReturnValue(new Map());
+  data.days = new Map();
   renderedDayColumns.length = 0;
 });
 
@@ -208,7 +209,7 @@ describe("calendar navigation rows", () => {
     render(<WeeklyCalendarPage />);
 
     expect(renderedDayColumns).toHaveLength(7);
-    expect(renderedDayColumns[2]).toMatchObject({
+    expect(renderedDayColumns[3]).toMatchObject({
       isExpanded: true,
       isToday: true,
     });
@@ -224,7 +225,7 @@ describe("calendar navigation rows", () => {
       isExpanded: true,
       isToday: false,
     });
-    expect(renderedDayColumns[2]).toMatchObject({
+    expect(renderedDayColumns[3]).toMatchObject({
       isExpanded: false,
       isToday: true,
     });
@@ -309,7 +310,7 @@ describe("calendar navigation rows", () => {
 
   it("monthly Today button closes an open day popover", () => {
     usePathnameMock.mockReturnValue("/calendar/monthly");
-    monthlyItemsMock.mockReturnValue(new Map([["2026-04-15", []]]));
+    data.days = new Map([["2026-04-15", []]]);
 
     const { container } = render(<MonthGrid />);
     const navRow = findNavRow(container);
@@ -388,7 +389,7 @@ describe("calendar navigation rows", () => {
 
   it("opens monthly day details when the cell area is clicked", () => {
     usePathnameMock.mockReturnValue("/calendar/monthly");
-    monthlyItemsMock.mockReturnValue(new Map([["2026-04-15", []]]));
+    data.days = new Map([["2026-04-15", []]]);
 
     render(<MonthGrid />);
 
@@ -405,7 +406,7 @@ describe("calendar navigation rows", () => {
 
   it("opens monthly day details when a node preview tile is clicked", () => {
     usePathnameMock.mockReturnValue("/calendar/monthly");
-    monthlyItemsMock.mockReturnValue(new Map([["2026-04-15", [createNode()]]]));
+    data.days = new Map([["2026-04-15", [createNode()]]]);
 
     render(<MonthGrid />);
 
@@ -420,7 +421,7 @@ describe("calendar navigation rows", () => {
 
   it("opens monthly day details when a bit preview dot is clicked", () => {
     usePathnameMock.mockReturnValue("/calendar/monthly");
-    monthlyItemsMock.mockReturnValue(new Map([["2026-04-15", [createBit()]]]));
+    data.days = new Map([["2026-04-15", [createBit()]]]);
 
     render(<MonthGrid />);
 

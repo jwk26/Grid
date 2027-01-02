@@ -8,6 +8,42 @@ export type WaitingDue = { due: Due; sent: Promise<boolean> };
 
 export const waitingDues = new Map<string, WaitingDue>();
 
+// What a task shows from a yes on the Calendar to the answer, which reads the account again before it is sent.
+let shownTasks: ReadonlyMap<string, Due> = new Map();
+const listeners = new Set<() => void>();
+export const getShownTasks = (): ReadonlyMap<string, Due> => shownTasks;
+export const subscribeShownTasks = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+function setShown(change: (next: Map<string, Due>) => void): void {
+  const next = new Map(shownTasks);
+  change(next);
+  shownTasks = next;
+  for (const listener of [...listeners]) listener();
+}
+export const showTask = (id: string, due: Due): void => setShown((next) => next.set(id, due));
+/** Ends what that very date shows, not a newer one. */
+export function unshowTask(id: string, due: Due): void {
+  if (shownTasks.get(id) === due) setShown((next) => next.delete(id));
+}
+/** What waits is not wanted any more: it is not sent, and shows no more on the Calendar. */
+export function dropWaitingDue(id: string): void {
+  waitingDues.delete(id);
+  if (shownTasks.has(id)) setShown((next) => next.delete(id));
+}
+
+/**
+ * The newest deadline sent for each project and task, by the task window or the Calendar: the refusal of an older one is
+ * no longer of use.
+ */
+export const newestDues = new Map<string, Due>();
+/** A newer one was chosen, or the deadline cleared. */
+export function takeNewDue(id: string, due: Due): void {
+  dropWaitingDue(id);
+  newestDues.set(id, due);
+}
+
 /** The deadlines that dates of its steps give a task from this tab: no newer choices of the task's own date. */
 const byStep = new Map<string, { due: Due; isAnswered: boolean }[]>();
 

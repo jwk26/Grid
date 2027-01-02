@@ -278,7 +278,8 @@ describe("a time typed beside the path", () => {
       cleanup();
       useQuickCaptureStore.setState({ activeOverlay: null });
     }
-  });
+    // Four ways to leave, each with its typing and its waits: 3.6 seconds alone, more beside other heavy work.
+  }, 20_000);
 
   it("is saved without its question once the task that its press opened shows late", async () => {
     const view = await show(due(12));

@@ -2297,7 +2297,7 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
 
    - The extension sets the parent's `deadline` and `deadline_all_day` to the child's, raises the parent's `version` by one, and its complete row is in `changes`. With `true` and a deadline that fits, the parent is left alone but for Hook 1. A Node on Home has no parent and the argument does nothing there. `update_node()`, whose field edit locks only its own row, locks the parent with it when the argument is given with a `deadline` or `deadline_all_day` key, in one statement ordered by id ([Locks](#locks)); a Node that moved while the call waited has its lock set settled again, and the first locks are let go before the next try (from Phase 66 `update_bit()` does the same). A refusal with `deadline_exceeds_parent` returns the parent's present row in `changes`, for a field edit too, since the question names its date. A trashed or archived parent of an item that stays in it is extended like any other, as `update_bit()` does.
    - Only the direct parent is extended. When that makes it later than its own parent, nothing is refused and nothing asks: that parent is not read (user, 2026-12-24).
-   - **Nodes** (user, 2026-12-24): a Node's deadline is held to its parent Node's when it is created, as before, and from Phase 65 when it is edited in its window. The breadcrumb's date, a move and a drop on a day of the Calendar do not check it.
+   - **Nodes** (user, 2026-12-24): a Node's deadline is held to its parent Node's when it is created, as before, and from Phase 65 when it is edited in its window. The breadcrumb's date, a move, a drop on a day of the Calendar and the 되돌리기 of a date cleared there do not check it.
    - **Bits on the Calendar** (from Phase 75; this rule from the start, until then only refused): a Bit dropped on a day later than its Node's deadline is asked about as in the windows, and yes is one call with `p_extend_parent`. What a drop does in every case: SPEC [Calendar](SPEC.md#calendar-from-phases-75-and-76), What a drop does.
    - The Calendar answer (`update_chunk()` extending the Bit) sets the Bit's `deadline_all_day` to the Chunk's `time_all_day` together with `deadline`. An extension that does not fit the Bit's Node is `rejected` with `deadline_exceeds_parent` (`table: "nodes"`), and nothing is written (user, 2026-10-25).
 
@@ -2353,8 +2353,8 @@ a hand-completed Bit to `"active"`; this replaces that behavior):
 #### A step's place with its date (Phase 71)
 
 User, 2026-12-27. A Chunk that gets a date takes its place by time in its Bit (SPEC Bit Detail
-Popup, "A step's place"). Until now that is two calls, `update_chunk()` and `reorder_chunks()`,
-and when the second fails the date is new and the place old. From Phase 71 `update_chunk()`
+Popup, "A step's place"). Until Phase 75 the app made two calls of it, `update_chunk()` and `reorder_chunks()`,
+and when the second failed the date was new and the place old. Since Phase 71 `update_chunk()`
 takes the place as its last argument, `p_place`, and writes both in one transaction or
 neither. Where a step belongs is the client's rule and is not judged here.
 
@@ -2378,9 +2378,10 @@ neither. Where a step belongs is the client's rule and is not judged here.
   takes; then, when the argument is given, the Bit's Chunks in one statement ordered by id, the
   Chunk itself among them.
 - **The client.** `updateChunk()` of the `DataStore` gets the place as an option, given only with a date.
-  The date and the new order show together and are taken back together, with one exception: of two places on their
-  way at once, when the first is refused its date goes back at once, its place only with the answer to the second
-  (user, 2026-12-28). After an unknown outcome the
+  From Phase 75 (Task 362) the option names the neighbour, or leaves it to the date (`{ by: "date", waiting }`): then it is
+  chosen from the rows below the write, for what shows at once and again as the request goes out, and where no row moves `p_place` is left out.
+  The date and the new order show together and are taken back together, also of two places on their
+  way at once. After an unknown outcome the
   Chunk's own date decides, since both are one transaction, and its place too when the date is the one it had. Its first callers are the task window and a drop
   on the Calendar, in Phase 75: from then on no date of a Chunk is followed by a call of its own for the order, and the client chooses the
   neighbour as SPEC [Bit Detail Popup](SPEC.md#bit-detail-popup-modal--not-a-route), "A step's place", says.

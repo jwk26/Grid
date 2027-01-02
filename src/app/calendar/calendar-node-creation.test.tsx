@@ -34,19 +34,16 @@ vi.mock("@dnd-kit/core", () => ({
   DndContext: ({ children }: { children: ReactNode }) => children,
 }));
 
-vi.mock("@/hooks/use-dnd", () => ({
-  useDnd: () => ({
-    conflictState: { open: false, parentDeadline: 0, parentDeadlineAllDay: false },
-    handleConflictKeepChild: vi.fn(),
-    handleConflictUpdateParent: vi.fn(),
+vi.mock("@/hooks/use-calendar-drop", () => ({
+  useCalendarDrop: () => ({
     handleDragEnd: vi.fn(),
     handleDragOver: vi.fn(),
-    handleDragStart: vi.fn(),
     overTargetId: null,
     sensors: [],
   }),
 }));
 
+vi.mock("@/hooks/use-calendar-data", () => ({ CalendarDataProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/calendar/items-pool", () => ({
   ItemsPool: () => null,
 }));
@@ -55,8 +52,8 @@ vi.mock("@/components/calendar/node-pool", () => ({
   NodePool: () => null,
 }));
 
-vi.mock("@/components/shared/deadline-conflict-modal", () => ({
-  DeadlineConflictModal: () => null,
+vi.mock("@/components/calendar/drop-questions", () => ({
+  DropQuestions: () => null,
 }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");

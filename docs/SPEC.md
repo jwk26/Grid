@@ -264,7 +264,8 @@ theme", "Trash, bundle 9") and the Korean-first
 its own, and the store judges a lost answer of every restore and delete (SCHEMA Hooks 5, 10 and 11). Phase 73 (app, after
 both): the [Archive screen](#archive-screen-from-phase-73) with its reading view, [archiving with a toast and
 Undo](#archiving-a-project-and-its-undo-from-phase-73), and the Ideas page without its Archive. Phase 74 (app, after 73): the
-[Trash screen](#trash-screen-from-phase-74). Whether Phase 73 or the Calendar's phase is built first is open. Until a
+[Trash screen](#trash-screen-from-phase-74). Phase 73 comes after Phase 75 began and before Phase 76
+(user, 2027-01-01). Until a
 task lands, the code keeps today's behavior.
 
 ## Visual Stage Amendment — Bundle 7, 2027-01-01
@@ -278,8 +279,8 @@ card menu and creating from Calendar", "Calendar weekly view") and the Korean-fi
 [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) ("Calendar design two"). It was planned after
 bundle 8. Phase 75 (app): the rules of the [Calendar](#calendar-from-phases-75-and-76) on today's screens, and a
 step's date with its place in one call, in the task window too. Phase 76 (app, after 75): the week, the month, the left list, dragging and
-the keys, and the balloon of a chip in the launcher and the task window. No database work. Whether the Archive's phase or the
-Calendar's comes first is open. Until a task lands, the code keeps today's behavior.
+the keys, and the balloon of a chip in the launcher and the task window. No database work. The Archive's phase (73) comes before
+Phase 76 (user, 2027-01-01). Until a task lands, the code keeps today's behavior.
 
 ## Visual Stage Amendment — Bundle 9, 2027-01-01
 
@@ -418,7 +419,7 @@ Until a task lands, the code keeps today's behavior.
 
 18. **Selected Inbox/Triage promotion supersedes the Phase 22 surface assumptions only in its declared scope** — The four-area ratios, system-node route dispatch, global search (the launcher's from Phase 61), Archive View, Direct Archive, Calendar behavior, current card foundations, and unrelated responsive scope are retained. The selected topic supersedes invisible developer-only section labels, compact Selected Scratch Context, UI-only candidates, active-column Explorer search, the combined generic placement dialog, the simple archive bar/global confirmation, consumed-row strike-through, Add-on-blur creation, and the claim that Inbox mutations need no pending/error states. The Pool still auto-collapses only on the first printable Breakdown key and honors the per-Scratch manual-reopen exception. Visual behavior is constrained by [Inbox/Triage Visual Decision Prerequisites](#inboxtriage-visual-decision-prerequisites); source absence never deletes selected behavior or authorizes a nearby fallback.
 
-19. **Account snapshot with a pending-write layer** — At session start the client loads the whole account with `get_snapshot()` into an in-memory snapshot; views, search and render-time compute run over it as today (S07, S19). The snapshot has two layers: the server-confirmed base and an ordered list of pending writes. The view is the base with the pending writes applied on top. Function results (SCHEMA §Result envelope) and refetches change only the base; a pending write leaves the list when it settles, applied or rolled back; writes to one record are sent in order (S31, S32). A refetch sent before a write settled is discarded and sent again, so an older read never overwrites a newer result. Results for different records can arrive out of commit order, so an envelope row whose `version` is lower than the base row's is ignored (tables with `version`; an equal version applies). A rejection whose reason depends on other rows (`not_found`, `cell_taken`, `parent_inactive`, `grid_full`, `invalid_target`) is followed by one refetch, since another device may have changed rows the envelope does not carry; `account_limit` and `invalid_input` are not (user, 2026-10-24). The snapshot is refetched when a tab becomes visible or focused and after reconnecting (S17), and dropped on reload and sign-out. It is not a per-query cache and not a sync engine; Realtime is deferred.
+19. **Account snapshot with a pending-write layer** — At session start the client loads the whole account with `get_snapshot()` into an in-memory snapshot; views, search and render-time compute run over it as today (S07, S19). The snapshot has two layers: the server-confirmed base and an ordered list of pending writes. The view is the base with the pending writes applied on top. Function results (SCHEMA §Result envelope) and refetches change only the base; a pending write leaves the list when it settles, applied or rolled back; writes to one record are sent in order (S31, S32). A refetch sent before a write settled is discarded and sent again, so an older read never overwrites a newer result. From Phase 75 an answer does not bring back a row that was there when its request went out and has left the base since (another tab made a project of the task); one read follows. Results for different records can arrive out of commit order, so an envelope row whose `version` is lower than the base row's is ignored (tables with `version`; an equal version applies). A rejection whose reason depends on other rows (`not_found`, `cell_taken`, `parent_inactive`, `grid_full`, `invalid_target`) is followed by one refetch, since another device may have changed rows the envelope does not carry; `account_limit` and `invalid_input` are not (user, 2026-10-24). The snapshot is refetched when a tab becomes visible or focused and after reconnecting (S17), and dropped on reload and sign-out. It is not a per-query cache and not a sync engine; Realtime is deferred.
 
 20. **Account entry without auth routes** — A visit without a session becomes an isolated guest through Supabase anonymous sign-in; GitHub or Google sign-in from the account modal gives an own account (S10, S23). There is no sign-in page and no new route. Tabs share the session: when another tab changes the signed-in user, this tab drops its snapshot and repeats entry behind the loading frame (user, 2026-10-22). See [Account Entry And App States](#account-entry-and-app-states).
 
@@ -1363,13 +1364,10 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
     it, if any, not earlier, or when a date or a time is cleared. So of 27일 and 31일 a new 29일 stands right
     under 27일, and in a list mixed by hand as 31, 25, 27 under 27일, the rest untouched.
     Afterwards it can be moved anywhere: a move never changes a date, and nothing stops it.
-  - **Until Phase 75** the date is saved first and the order after it, two calls (PLANNING_STANDARD §6). The order goes only once the
-    date is known to be saved by its answer, not after an unknown one, also when a later read finds it saved; when the order
-    fails the date stays, and the step where it was, and a toast says so. From Phase 71 one call can carry both (SCHEMA
-    Hook 3, "A step's place with its date"; user, 2026-12-27).
-  - **From Phase 75** the date and the place go in that one call, and both are saved or neither (user, 2026-12-27 and 2026-12-31).
+  - **From Phase 75** the date and the place go in one call (SCHEMA
+    Hook 3, "A step's place with its date"), and both are saved or neither (user, 2026-12-27 and 2026-12-31).
     - Whenever the row must not move, as below (a small window or a question open, a drag, a title being typed, a press in progress), the date waits with its place and
-      shows as chosen meanwhile. A date for which no row moves goes at once. Closing this window, in any way, saves what waits; with the browser's tab closed meanwhile it
+      shows as chosen meanwhile. A date for which no row moves goes at once, unless another date of the task waits, or a date, a delete or an order of its steps has no answer yet; a cleared one always does. Before the task goes to Trash or becomes a project, what waits goes without its place. Closing this window, in any way, saves what waits; with the browser's tab closed meanwhile it
       is not saved (user, 2026-12-31).
     - The neighbour is chosen as the call goes out, once every delete, new step and earlier place of the task has ended. Of several that waited each has a call of its own, in the order they were chosen, and those that still wait count as undated.
     - One choice waits for each step: a newer date or a clear takes its place. A date chosen where the task's window is not open, as by a drop on the Calendar, goes the same way.
@@ -1381,9 +1379,9 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
     (user, 2026-12-27). If the steps were reordered by hand meanwhile, no order is sent; during a
     drag it waits for the drop (user, 2026-12-27), and so it does while a step's small window or its question is open or a
     step's title is being typed, or a press is in progress, so that no row moves under what the user does; steps that waited together are placed
-    in the order they were chosen, until Phase 75 by one order, from then on each by its own call (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
-  - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order, and a step dated
-    by a drop on the Calendar keeps its place until Phase 75, and takes it by this rule from then on, by the same queue.
+    in the order they were chosen, each by its own call (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
+  - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order. A step dated
+    by a drop on the Calendar takes its place by it too, through the same queue (Phase 75).
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
@@ -1443,8 +1441,8 @@ press on a narrow month can change a day it was not meant for. Phase 76 brings e
 1월" (user, 2026-12-27). Each button has a balloon with its name and its key.
 - **Keys** (user, 2026-12-06): `T` today, `←` and `→` the week or month before and after, `W` and `M` the two views, `/` the search of the left list, which opens when it is closed. They do nothing in a text field, with a modifier, during
   a drag, or while a menu or a dialog layer is open; `←` and `→` move inside the days or the left list when the focus is there. The button of a pressed key looks pressed for a moment.
-- The two views keep the time that is looked at: from a week to the month that holds most of its days, and back to that week while the month is the same; to another month's first week, or today's when it holds today. What was
-  looked at stays until the app is loaded again, which begins with today. The sidebar opens the week.
+- The two views keep the time that is looked at: from a week to the month that holds most of its days, and back to that week while the month is the same; to another month's first week, or today's when it holds today. A week opened from a
+  month and not turned goes back to that month, whichever holds most of its days (user, 2027-01-01). What was looked at stays until the app is loaded again, which begins with today. The sidebar opens the week.
 - After midnight today's marks and the line of the present time move by themselves.
 
 **A week** has seven days from Sunday, and no hours.
@@ -1501,7 +1499,7 @@ One part with the chip (user, 2026-12-27): on the pointer, and when the card or 
 #### Dragging and moving by key
 
 - What is dragged floats under the pointer, upright, over everything, and leaves a pale empty place; the day under the pointer is tinted as a whole, the mark changes after the drop. What takes nothing dims, the rail as [Sidebar](#sidebar-from-phase-70) says.
-- **Where it lands:** on the day, or the left list, that shows under the pointer; beside them nothing happens (user, 2026-12-26). The days of the neighbouring months take it too. Nothing turns the week or the month during a drag. Nothing is dragged out of a day's list, and a Favorite let go on a day writes nothing.
+- **Where it lands:** on the day, or the left list, that shows under the pointer; beside them nothing happens (user, 2026-12-26). The days of the neighbouring months take it too. Nothing turns the week or the month during a drag. Nothing is dragged out of a day's list, and a Favorite let go on a day gives it no date: it leaves the Favorites, as anywhere outside the rail ([Favorites](#favorites-from-phase-70), Dragging; user, 2027-01-02).
 - **An item can be on screen several times** (on its day, in 마감지남, in its project): each is dragged as its own, and only one that came from a day can lose its date.
 - **By key:** `Space` lifts the focused card. In a week `←` and `→` move it a day, in a month the four arrows, and it stops at the edge of what is shown; one from the left list starts at today, or at the first day shown. `Space`, `Enter` or `Tab` puts it down, `Esc` and everything else that ends a drag on a Grid takes it back. The strip of
   keys stands below. A held key lifts and drops nothing twice (Phase 60 mi-16). Each step is spoken with the title and the day, in the device's language.
@@ -1514,7 +1512,7 @@ One rule for the pointer and the keys (from Phase 75). Let go on its own day, no
 | Dropped | On a day |
 |---|---|
 | Any item with a time | keeps its time on the new day (user, 2026-12-26) |
-| Any item without one | the day, all day (until Phase 75 a task and a step got its first minute) |
+| Any item without one | the day, all day |
 | A project | its parent's deadline is not looked at (user, 2026-12-24) |
 | A task later than its project's deadline | [the deadline question](#create-and-edit-windows-modal--not-a-route-from-phase-65) in its words, 취소 · 함께 조정; yes saves both in one call |
 | A step later than its task's deadline | the question about a step's date (할일창-70, 75); yes saves both in one call |
@@ -1524,14 +1522,16 @@ One rule for the pointer and the keys (from Phase 75). Let go on its own day, no
 
 - **All day ends later than a time:** a task without a time, dropped on the very day its project is due at 15:00, is later than it and asks, as the create window does, and so is a step without a time on the day its task is due at a time (user, 2027-01-01).
 - When both are needed, the question about the parent comes first. Until the answer the item stands where it was; 취소 leaves it there. The question closes with the press, not with the server's answer (Phase 67 mi-20), and draws its last words while it goes (Phase 60 mi-24).
+- From the answer on the item stands on its new day, also while the account is read and while a step's date waits for its place. Dropped back on the day it has stored, or on the left list when it has none, what waits is taken back.
+- A step back or forward in the history takes an open question away, and nothing is written. After a question the focus is on the card that was dragged, or on the item on its day.
 - A save that moves the parent's deadline reads the account again first, as in the edit window ([Editing](#create-and-edit-windows-modal--not-a-route-from-phase-65)): with a newer deadline the question comes again, and when the item is gone nothing is sent.
 - A card of a day let go on the left list, wherever in it, loses its date, as by its menu. One that came from the list keeps it (user, 2026-12-26).
 
 #### Clearing a date
 
 마감 지우기, 날짜 지우기 and a drop on the left list clear the date at once and ask nothing. Once the server has confirmed it a toast tells it, with 되돌리기 (use 5 of [Toasts](#toasts)): "'{이름}'의 마감을 지웠어요", for a step "'{이름}'의 날짜를 지웠어요".
-- **되돌리기** brings back the day, with its time when it had one. It moves no step, pulls nothing along and asks nothing. An item that was given a date meanwhile, on another device too, keeps that one: the account is read again before anything is sent.
-- **It can be refused** (user, 2026-12-31): a date may be later than its parent's, when the parent's was moved and the item was left, and the server compares again when it comes back. The toast says why: "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요", for a step "할 일 마감보다 늦어 '{이름}'의
+- **되돌리기** brings back the day, with its time when it had one. It moves no step, pulls nothing along and asks nothing. An item that was given a date meanwhile, on another device too, keeps that one: the account is read again before anything is sent. From the press on a task or a step stands on its day of the Calendar again, a project once it is sent (Phase 75 Task 365). Cleared, dated, trashed or gone meanwhile, nothing is sent and the toast goes.
+- **It can be refused** (user, 2026-12-31): a date may be later than its parent's, when the parent's was moved and the item was left, and the server compares again when it comes back; a project is not held to the one above it, as by a drop. The toast says why: "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요", for a step "할 일 마감보다 늦어 '{이름}'의
   날짜를 되돌리지 못했어요". Any other failure: "'{이름}'의 마감을 되돌리지 못했어요" (a step: 날짜를), with 재시도 as [Move to Trash](#move-to-trash-and-undo-from-phase-60) has it.
 
 #### Creating from a day
@@ -1566,15 +1566,15 @@ Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-f
   - Both Nodes and Bits are draggable to the schedule.
 - **Left panel — Items Pool (bottom, smaller section):**
   - Merged pool of all Bits and Chunks across the project.
-  - Sort: Deadline items first (sorted by priority rank, then time), no-deadline items below.
+  - From Phase 75 (Task 361) in the order of the left list (SCHEMA Key Queries, Left list): the tasks past their deadline, the other open ones, the finished, each with its open steps after it; a finished step only in a search. No idea and no built-in Node in either pool. In a project the Node pool shows its projects by row and column, then its tasks in the same order. When the open project is gone it shows the nearest one above that is there.
   - Scrollable with search input.
 - **Right — Weekly Schedule:**
-  - 7 vertical day columns (Mon–Sun), tall and scrollable.
+  - 7 vertical day columns (Sun–Sat), tall and scrollable.
   - "Drop items here" placeholder in empty columns.
-  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). A Node without a date gets the day all day; a Bit and a Chunk without one still get the start of the day as a time, until Phase 75 ([What a drop does](#what-a-drop-does)).
+  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). One without a time gets the day, all day, and a Chunk later than its Bit's deadline and its Node's too goes back with a toast (from Phase 75: [What a drop does](#what-a-drop-does), with its questions).
   - **1 item in a day:** Standard Bit component.
   - **2+ items:** Compact list (colored left border, title, time on right, date badge in corner).
-  - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest.
+  - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest; equal ones as the [Calendar](#calendar-from-phases-75-and-76) says.
   - **Overflow:** "+N more" indicator. Click → column expands vertically with vignette effect, hiding adjacent columns.
   - **Collapse expanded:** ESC key or click any area in the column except on Bits.
 - **Unschedule:** Drag item from its day to a pool, or ✗ button on hover. Clears deadline. An item dragged from a pool and let go on a pool keeps its date (user, 2026-12-26).
@@ -1589,14 +1589,15 @@ Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-f
 - **Header (Batch 2):** Same shared calendar view header as Weekly. Month title and year subtitle are displayed separately.
 - **Left panel:** Identical to Weekly — Node Pool (top) + Items Pool (bottom). Same drill-down, search, and drag behavior.
 - **Right — Monthly Grid:**
-  - Standard calendar grid: 7 columns (Mon–Sun), rows for weeks of the month.
+  - Standard calendar grid: 7 columns (Sun–Sat), rows for weeks of the month.
   - Batch 2 visual target uses tight `gap-px` calendar grid lines instead of separated card gaps.
   - Weekday header uses a theme-aware header background.
   - Date cells consume calendar theme variables for background, border, radius, and shadow.
   - Today is shown as a circular date badge.
   - The days of the neighbouring months that complete the first and the last week show their items too (user, 2026-12-26).
   - First-of-month labels use `MMM d` format (for example, `May 1`); other days use day number only.
-  - Items appear as compact Node tiles and Bit/Chunk dots on date cells with parent color indicators.
+  - Items appear as compact Node tiles and Bit/Chunk dots on date cells with parent color indicators. Of a day's items its foot shows as many as fit, four at most, projects first, and "+N" counts the others; nothing reaches over the day's edge (Phase 75, Task 360).
+  - During a drag the month does not scroll by itself; a week out of sight is reached with the wheel, by touch not in the same drag (user, 2027-01-01).
   - Drag items from pools to date cells (same deadline-setting behavior as Weekly).
   - Click a date cell → popover showing all items scheduled for that day in a list view. Items in the popover are clickable → navigates to item's grid location.
   - Popup item controls must have visible `focus-visible` styling.
@@ -1936,8 +1937,8 @@ comes again. What the question has not covered yet (the kind was switched, or th
 parent's deadline changed meanwhile and the server refused with
 `deadline_exceeds_parent`) it asks on 만들기 or 저장. Only the parent itself is moved.
 An item that was already later is asked about only when its date or its parent
-changes here. The task window asks it from Phase 68; the Calendar keeps the older
-question until Phase 75 ([What a drop does](#what-a-drop-does)). The breadcrumb's date is not held to the parent's.
+changes here. The task window asks it from Phase 68, and a drop on
+the Calendar from Phase 75 ([What a drop does](#what-a-drop-does)). The breadcrumb's date is not held to the parent's.
 
 **Creating and saving.** `Enter` in the title, `⌘Enter` anywhere in the window, or
 the button, each once for a held key; an `Enter` that ends a Hangul syllable does
@@ -3605,7 +3606,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
 |---|---|---|
 | 1. Immediate | Position moves (Grid drag, Calendar reschedule, Chunk order), parent-change moves (a drop on a Node, a breadcrumb drop), field edits (title, description, icon, color, deadline, priority), completion toggles, creating Nodes, Bits and Chunks, and from Phase 70 adding, removing and moving a [Favorite](#favorites-from-phase-70) | Shown at once through the pending-write layer; on failure rolled back with a failure toast |
 | 2. Immediate hide | Trash and archive | The target hides at once and comes back on failure; the cascade is not predicted on the client, since descendants are reached only through the target |
-| 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…", and from Phase 73 the Undo of an archive and of a restore), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
+| 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…", as it is for the Undo of a [cleared date](#clearing-a-date), itself a write of group 1, and from Phase 73 the Undo of an archive and of a restore), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
 | 4. Inbox/Triage commands | The SCHEMA atomic commands | Their pending/reconciling UI and reconcile contract, as built (S28); from Phase 78 the loader alone, and a toast when it was not done ([What became of a command](#what-became-of-a-command)) |
 
 - Ordinary writes stay last-write-wins: no expected version (S15).
@@ -3641,7 +3642,9 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   (user, 2026-10-26; Task 227).
   After an unknown outcome or a refusal of a Favorite write, or of a trash, an archive or the Undo of a restore that waits with them,
   the next of them also waits for the refetch that follows, for one `REQUEST_TIMEOUT_MS` at most, since its
-  place is counted from those rows. A move of a Favorite whose add failed is not sent and ends as a failed write (Phase 70).
+  place is counted from those rows. From Phase 75 a step's date that takes its place waits in the same way after an
+  earlier write of its task or of a step shown in it that ended without an answer, with a refusal that a read follows, or with an answer that named a row that has gone, and starts that read when none is on its way; but when no read comes, it is not sent and ends as a
+  failed write, since a step named from old rows would stand in the wrong place for good, with nothing told. A move of a Favorite whose add failed is not sent and ends as a failed write (Phase 70).
 - An Inbox command that would pass an account limit (Breakdown Add, a
   placement result) returns `rejected` with `account_limit`. The Inbox shows it
   as that command's existing rejected state, never as a toast (F11; from Phase 78 as a toast, by the table of [What became of a command](#what-became-of-a-command)), with the
@@ -3874,6 +3877,9 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | 알림-18, for Home 알림-29 | — (from Phase 67 a repeat shows the newest name) |
 | Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | 알림-19 | — |
 | Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | 알림-20; 알림-21 for a card with projects inside, whose target is not itself the deepest | — |
+| A step dropped on a day of the Calendar past its task's deadline and its project's too (from Phase 75, in the device language; user, 2027-01-01) | 알림-42 | — (a repeat shows the newest name) |
+| A date cleared on the Calendar, with 되돌리기 (from Phase 75, in the device language; user, 2027-01-01) | 알림-36, for a step 알림-37 | — (never merged: each names its item; a second clear of an item on the Calendar takes its older toast away) |
+| Its 되돌리기 refused for the parent's date; failed for another reason, with 재시도 (as above) | 알림-38, for a step 알림-39; 알림-40, for a step 알림-41 | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |
@@ -4364,7 +4370,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/db/supabase-client.ts` *(Phase 42)* | Browser Supabase client: project URL, publishable key, session persistence |
 | `src/lib/db/database.types.ts` *(Phase 42, generated)* | `supabase gen types typescript` output; types the row converter (S33) |
 | `src/lib/db/row-mapping.ts` *(Phase 42)* | snake_case database rows ↔ camelCase TypeScript types, at the snapshot loader and the function-result boundary only (S11) |
-| `src/lib/db/snapshot-store.ts` *(Phase 42)* | Account snapshot: base, pending-write layer, envelope application, refetch, subscriptions (Decision 19) |
+| `src/lib/db/snapshot-store.ts` *(Phase 42)* | Account snapshot: base, pending-write layer, envelope application, refetch, subscriptions (Decision 19); a write that waits for right rows (Phase 75) |
 | `src/lib/db/supabase-calls.ts` *(Phase 42)* | One typed wrapper per database function the snapshot store calls (`get_snapshot`, `ensure_account`, `update_node`; later tasks add theirs) |
 | `src/lib/db/boundary-cases.ts` *(Phase 42)* | One table of boundary values per field rule, run against the Zod schemas and the database CHECKs so both give the same verdict (S12, S33) |
 | `src/lib/db/supabase-store.ts` *(Phase 45)* | `DataStore` implementation: reads over the snapshot, one RPC per write |
@@ -4412,7 +4418,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
 | `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
 | `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
-| `src/lib/utils/calendar-items.ts`, `calendar-list.ts`, `calendar-drop.ts`; `src/hooks/use-calendar-drop.ts` *(Phase 75)* | What a day, a week and a month hold and the order of the left list; what a drop comes to; its one owner, with its questions ([Calendar](#calendar-from-phases-75-and-76)) |
+| `src/lib/utils/month-fit.ts` *(Phase 75)* | How many of a day's items fit at the foot of a day of the month, and what "+N" counts (Task 360; until Phase 76 draws the month) |
+| `src/lib/utils/calendar-items.ts`, `calendar-list.ts`, `calendar-drop.ts`; `src/hooks/use-calendar-drop.ts`, `src/components/calendar/drop-questions.tsx`, `src/lib/calendar-focus.ts` *(Phase 75)* | What a day, a week and a month hold and the order of the left list; what a drop comes to; its one owner, its questions, and the focus after them ([Calendar](#calendar-from-phases-75-and-76)) |
 | `src/components/calendar/row-card.tsx`, `src/components/calendar/left-list/`; `src/hooks/use-calendar-keys.ts`, `use-day-focus.ts`; `src/lib/copy/calendar.ts` *(Phase 76)* | The card of a project, a task and a step; the left list; the keys of the head and the focus over the days; the words |
 | `src/lib/utils/archive-contents.ts`, `src/lib/utils/item-place.ts`, `src/lib/utils/find-text.ts` *(Phase 73)* | Covers, contents, counts, order and search of the Archive; where an item stands ("홈 › …", "아카이브 › …", "아이디어") and what is with the project above it; a found word in a title. Pure, used by both screens |
 | `src/hooks/use-move-to-archive.ts`, `src/hooks/use-restore.ts` *(Phase 73)* | The one owner of an archive with its Undo, and of a restore with its toast and Undo; plain functions behind the hooks, so Undo works from any page |
@@ -4429,7 +4436,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-create-item.ts`, `src/lib/feedback/create-toast.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The one owner of every Node and Bit create: the cell, the one write and the create toast; a refusal goes back to its caller (`create-refusal.ts`). The three create toasts; the next colour of a project made without a dialog (Task 291) |
 | `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create window, mounted in `providers.tsx`: what is typed, where it goes, its questions and its answer; and the request a page makes to it (Task 291), an edit's too from Task 305 |
 | `src/components/item-window/`, `src/hooks/use-leave-window.ts`, `src/hooks/use-hold-focus.ts`, `src/lib/utils/deadline-question.ts` *(Phase 65)* | The create and edit window, its fields and rules; the ways out and the hold on the focus that it shares with the idea window; when a deadline later than the parent's is asked about |
-| `src/hooks/use-step-dates.ts`, `src/lib/step-queue.ts`, `src/lib/utils/step-place.ts`, `src/hooks/use-deadline-question.ts` *(Phase 68)* | The dates of a task's steps: what is typed, asked, sent and focused; the new order after a date, one queue for each task that outlives the window; the pure rule of a dated step's place; the task window's two questions about a later deadline (Task 316) |
+| `src/hooks/use-step-dates.ts`, `src/lib/step-queue.ts`, `src/lib/utils/step-place.ts`, `src/hooks/use-deadline-question.ts` *(Phase 68)* | The dates of a task's steps: what is typed, asked, sent and focused; the dates on their way with their place, one queue for each task that outlives the window (from Phase 75; until then the new order after a date); the pure rule of a dated step's place, which from Phase 75 the store asks as a date goes out; the task window's two questions about a later deadline (Task 316) |
 | `src/components/layout/favorites/` *(Phase 70)* | The Favorites on the rail: those that have a place, the dotted slots, the drawer with its button, how many places the window's height has (Task 327); the chooser of a dotted slot, and the project's menu on a Favorite and a row of the drawer (Task 333) |
 | `src/components/layout/rail-menu.tsx`, `src/lib/rail-stop.ts` *(Phase 70)* | The menu of an entry of the rail or a row of its drawer, and the focus once it has closed; the focus given back to a stop of the rail, or to what stands in its place (Task 333) |
 | `src/hooks/use-favorite-motion.ts` *(Phase 70)* | The motion of the Favorites on the rail and the drawer's rows as one comes, goes or moves, or the others make way (Task 333; the order from Task 328) |
@@ -4509,7 +4516,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/launcher-open.ts` *(Phase 61)* | The one way into the launcher, for `Cmd+K` and the sidebar: nothing during a drag or over a blocking layer (`src/lib/dialog-layer.ts`), small layers closed first, and what had the focus remembered; the `+` menu, and from Phase 70 the drawer and the chooser of the Favorites and the theme window, closed before a toast opens something; an editor that saves late leaves the focus to them |
 | `src/lib/open-window.ts` *(Phase 64)* | How a toast's 열기 or 보기 asks the open window that can hold text before it leads away: the idea window, and from Phase 65 the create and edit window |
 | `src/hooks/use-calendar-data.ts` | Calendar data — all items with deadlines, the left list, drill-down state (SCHEMA Key Queries) |
-| `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; general Grid/Calendar behavior stays separate |
+| `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; the general Grid drag (`useDnd()`) stays separate, and the Calendar's is `use-calendar-drop.ts` from Phase 75 |
+| `src/hooks/use-card-sensors.ts` *(Phase 75)* | How a card of a Grid and an item of the Calendar is lifted: the sensors of both drags |
 | `src/hooks/use-staged-candidates.ts` | Reactive `StagedCandidate` query and authoritative Breakdown-source join plus Stage and Unstage command dispatch/reconciliation (the confirmed-orphan dispatch was removed in Phase 46); pending UI is a projection, and unresolved source miss is never a card/orphan proof |
 | `src/hooks/use-grid-explorer-search.ts` *(proposed; absent today)* | Inbox-only full-hierarchy search subscription/request identity, cancellation, loading/error/stale result lifecycle |
 | `src/components/triage/grid-explorer-search-results.tsx` *(proposed; absent today)* | Dedicated Explorer search-mode result body; presentation only, with no reuse of the global search |

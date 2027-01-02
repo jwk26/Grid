@@ -12,12 +12,13 @@ type Deadline = { deadline: number; allDay: boolean };
 
 const NO_DEADLINES: readonly Deadline[] = [];
 
-/** The deadlines that can be urgent: not of a complete Bit, a built-in Node or a Node with everything done. */
+/** The deadlines that can be urgent: not of an idea, a complete Bit, a built-in Node or a Node with everything done. */
 function getOpenDeadlines(nodes: readonly Node[], bits: readonly Bit[]): Deadline[] {
   const counts = getNodeCounts(nodes, bits);
   const isActive = (item: Node | Bit) => item.deletedAt === null && item.archivedAt === null;
+  const inboxes = new Set(nodes.filter(({ systemRole }) => systemRole === "inbox").map(({ id }) => id));
   const open = [
-    ...bits.filter((bit) => isActive(bit) && bit.status !== "complete"),
+    ...bits.filter((bit) => isActive(bit) && !inboxes.has(bit.parentId) && bit.status !== "complete"),
     ...nodes.filter((node) => isActive(node) && node.systemRole === null && !counts.get(node.id)?.allDone),
   ];
   return open.flatMap(({ deadline, deadlineAllDay }) => (deadline === null ? [] : [{ deadline, allDay: deadlineAllDay }]));

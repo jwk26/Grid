@@ -2,12 +2,15 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
+import { stepQueue } from "@/lib/step-queue";
+import type { Chunk } from "@/types";
 import { useLocaleStore } from "@/stores/locale-store";
 import { promoteBit, useIsPromoting } from "./use-promote-bit";
 
 const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn() }));
 const showToastIn = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
+vi.mock("@/lib/auth/session", () => ({ getSessionController: () => ({ store: { getEpoch: () => 0 } }) }));
 vi.mock("@/lib/feedback/toast", () => ({ showToastIn }));
 
 const bit = { id: "b1", title: "보고서" };
@@ -17,7 +20,24 @@ beforeEach(() => {
   useLocaleStore.setState({ language: "ko" });
 });
 
+/** A date of a step that a hold keeps waiting. */
+function waitingDate(taskId: string, sent: string[]) {
+  const queue = stepQueue(taskId);
+  queue.hold();
+  const step = { id: "s", order: 0, time: null, timeAllDay: false } as Chunk;
+  const other = { id: "o", order: 1, time: 5, timeAllDay: false } as Chunk;
+  queue.give(queue.choose("s"), { due: { deadline: 9, deadlineAllDay: false }, takesPlace: true, read: async () => [step, other], write: async (place) => void sent.push(place ? "placed" : "date") });
+}
+
 describe("promoteBit", () => {
+  it("sends the dates of its steps that wait first, without their place", async () => {
+    const sent: string[] = [];
+    store.promoteBitToNode.mockImplementation(async () => void sent.push("promoted"));
+    waitingDate("b1", sent);
+    await act(async () => expect(await promoteBit(bit)).toBe(true));
+    expect(sent).toEqual(["date", "promoted"]);
+  });
+
   it("keeps the Bit busy until the answer and sends one request for two presses", async () => {
     let answer!: (value: unknown) => void;
     store.promoteBitToNode.mockReturnValue(new Promise((resolve) => (answer = resolve)));
