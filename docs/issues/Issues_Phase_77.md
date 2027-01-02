@@ -2,7 +2,7 @@
 
 Branch: phase-77/done-ideas · Started: 2027-01-01
 Session: `cd /Users/jwk/Documents/grid-phase-77 && claude --model opus --effort high`
-Side by side with Phase 75 (user, 2027-01-01): this phase is open beside Phase 75; its tasks and its close may run beside the tasks of Phase 75, and beside the close of Phase 75 too.
+Side by side with Phase 75 (user, 2027-01-01): this phase is open beside Phase 75; its tasks and its close may run beside the tasks of Phase 75, and beside the close of Phase 75 too. Since 2027-01-02 (user) its production close waits for the deploy of Phase 75 (Task 381, Log).
 Carried over (`Issues_Deferred.md`):
 - No row names this phase, so none closes here.
 - Phase 62 mi-3: some backup and restore tests build file dates from the current UTC day; a run across 00:00 UTC (09:00 in Korea) can fail. Run the suite again before looking for a cause.
@@ -76,6 +76,9 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 - Review (`expert`, stages 1 and 2): no Fix now, six low notes. Fixed: the store answers with the idea as the server has it, in every branch; the comment of the one-time step; the way the commands are counted. One became mi-1. Left, for the Checkpoint: a circle pressed on an idea whose answer is lost shows "not saved", while an answered one springs back without a word; `update_bit()` no longer refuses a `status` for an idea that is no status at all, which the app cannot send. That SCHEMA speaks of an idea in the Archive for `unstage_candidate()` too is Task 382's.
 - mi-1 [Open], for Task 382 and the close: a call of the old `update_bit()` or `restore_account()` that began before the migration and waits for its lock goes on with its old body afterwards, and can leave a complete idea that no screen reopens before Phase 79 (low, very unlikely, by reading) — fix, `[proposal]`: the migration of Task 382, later in the same push, runs the one-time step again, and the close reads the count once more a minute after the push. Written into the plan at both places.
 - Review (`expert`, Finish): no Fix now, six low notes; it agrees with mi-1 going to Task 382 and the close. Fixed after it: a wrong number in the migration's header, the check of the second run and what the close does when its late count is not 0, the plan's silence about a dated idea that is open again, the table above. Left: the button [Reopen] of today's Ideas page (Checkpoint).
+- Review (advisory, 2027-01-02, acceptance): approve, nothing to change in the code. Apply, both in the plan's Production close of Phase 77: (1) Phase 75 is deployed before this phase, so that an idea finished on today's Calendar does not count as overdue again; (2) when the count of step (3) is not 0, `pnpm check:restore` can report `bits.status` as different, without a fault in the backup, until the first backup after the deploy. Not applied: none.
+- Decision: the three rows of Task 381 in the header's table are accepted as they stand (user, 2027-01-02).
+- Decision: Phase 75 is deployed before Phase 77 (user, 2027-01-02).
 
 ### Checkpoint
 - Changed: the migration `20261063000000_done_scratch.sql`; `keepScratchDone()` and `reopenScratch()` in the store with `scratch-done-verdict.ts`; the state switch; two new database suites and the named places; SCHEMA and the plan. No screen.
