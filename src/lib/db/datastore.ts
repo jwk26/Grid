@@ -9,6 +9,7 @@ import type {
   UpdateBit,
   Chunk,
   ChunkPlace,
+  ChunkPlaceByDate,
   CreateChunk,
   PullInBit,
   PullInNode,
@@ -338,10 +339,14 @@ export type UpdateNodeOption = ReportOption & PullOption<PullInNode> & Readonly<
 
 /**
  * The place that a Chunk takes together with its new date, in the same call (SCHEMA Hook 3, "A step's place with its
- * date"): right after another Chunk of its Bit, or first with `null`. Both show at once and are rolled back together.
- * Only with a `time`. When the named Chunk is gone by then, the date is saved and the order stays, and it is no error.
+ * date"). Both show at once and are rolled back together. Only with a `time`.
+ * `{ by: "date" }`: where its date puts it, chosen as the request goes out, after the earlier writes of its Bit's
+ * Chunks; a Chunk in `waiting` counts as undated, and where no row moves no place is sent. While the rows may be behind
+ * what the server has, it waits for a read; when none comes, nothing is sent and the write fails.
+ * `{ after }`: right after that Chunk of its Bit, or first with `null`, always sent. When the named Chunk is gone by
+ * then, the date is saved and the order stays, and it is no error.
  */
-export type PlaceOption = Readonly<{ place?: ChunkPlace }>;
+export type PlaceOption = Readonly<{ place?: ChunkPlace | ChunkPlaceByDate }>;
 
 export interface DataStore {
   /**
@@ -521,7 +526,8 @@ export interface DataStore {
 
   // --- Queries ---
   getActiveGridContents(parentId: string | null): Promise<{ nodes: Node[]; bits: Bit[] }>;
-  getCalendarItems(): Promise<{ bits: Bit[]; chunks: Chunk[] }>;
+  /** Every active Node and Bit, system Nodes and Scratches too, and the Chunks of those Bits, by id. */
+  getCalendarItems(): Promise<{ nodes: Node[]; bits: Bit[]; chunks: Chunk[] }>;
   getTrashedItems(): Promise<{ nodes: Node[]; bits: Bit[] }>;
   getArchivedItems(): Promise<{ nodes: Node[]; bits: Bit[] }>;
   searchAll(query: string): Promise<Array<{

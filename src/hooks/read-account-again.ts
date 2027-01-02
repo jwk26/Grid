@@ -11,6 +11,13 @@ import type { Due } from "@/lib/utils/deadline-question";
 
 type Kind = "node" | "bit";
 
+/** Offline nothing is read or sent: told here, and what a save ends with. `null` while there is a connection. */
+export function whyOffline(language: Language): Error | null {
+  if (!getConnectionMonitor().isOffline()) return null;
+  reportOfflineWrite(language);
+  return markReported(new WriteOfflineError());
+}
+
 /** Reads the account again. `null`: it is known now. Otherwise why nothing can be sent. */
 export async function readAccountAgain(language: Language): Promise<Error | null> {
   const { store: account } = getSessionController();
@@ -21,9 +28,7 @@ export async function readAccountAgain(language: Language): Promise<Error | null
   if (read === "applied") return null;
   // The account's own screen tells it.
   if (read === "rejected") return markReported(new Error("The account was refused"));
-  if (!getConnectionMonitor().isOffline()) return new Error("The account could not be read again");
-  reportOfflineWrite(language);
-  return markReported(new WriteOfflineError());
+  return whyOffline(language) ?? new Error("The account could not be read again");
 }
 
 /** The item as the server holds it, without what this tab still waits for. */
@@ -41,6 +46,29 @@ export function placeToName<Parent extends string | null>(
   { id, parentId, x, y }: { id: string; parentId: Parent; x: number; y: number },
 ): { parentId?: Parent; x?: number; y?: number } {
   return storedRow(kind, id)?.parentId === parentId ? {} : { parentId, x, y };
+}
+
+/**
+ * Sends a clear. What it took: the last date that the server held until then. What shows can be one on its way, which the
+ * server may still refuse.
+ */
+export async function whileClearing(table: "nodes" | "bits" | "chunks", id: string, send: () => Promise<void>): Promise<{ error: unknown; taken: Due | null }> {
+  const { store } = getSessionController();
+  let taken: Due | null = null;
+  const note = () => {
+    const row = store.getBase()[table].get(id);
+    if (row === undefined) return;
+    const due = "time" in row ? { deadline: row.time, deadlineAllDay: row.timeAllDay } : { deadline: row.deadline, deadlineAllDay: row.deadlineAllDay };
+    if (due.deadline !== null) taken = due;
+  };
+  note();
+  const unsubscribe = store.subscribe(note);
+  const error = await send().then(
+    () => null,
+    (refusal: unknown) => refusal,
+  );
+  unsubscribe();
+  return { error, taken };
 }
 
 /** The item's date as the server holds it. */

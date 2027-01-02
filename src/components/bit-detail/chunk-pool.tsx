@@ -97,9 +97,10 @@ export function ChunkPool({ chunks, task, project, pressOver }: ChunkPoolProps) 
   const waiting = useRef<readonly string[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const { queue, hold, asked, answer, isStill, markDeleting, stepProps } = useStepDates({ task, project, chunks, language, viewportRef, pressOver });
+  const { queue, hold, asked, answer, isStill, see, markDeleting, stepProps } = useStepDates({ task, project, chunks, language, viewportRef, pressOver });
   /** New steps that wait for an order on its way. */
   const [queued, setQueued] = useState<readonly Chunk[]>([]);
+  const queuedCount = useRef(0);
 
   const stored = chunks.slice().sort((a, b) => a.order - b.order);
   const steps = waitingOrder === null ? stored : inOrder(stored, waitingOrder);
@@ -141,28 +142,33 @@ export function ChunkPool({ chunks, task, project, pressOver }: ChunkPoolProps) 
   const slide = useRef<{ tops: Map<string, number>; follow: string | null } | null>(null);
   const [placed, setPlaced] = useState<readonly string[]>([]);
   const rowsOf = () => [...(viewportRef.current?.querySelectorAll<HTMLElement>("[data-step-row]") ?? [])];
-  const onPlacing = useEffectEvent((moved: readonly string[]) => {
-    const rows = rowsOf();
+  const onPlacing = useEffectEvent((stepId: string) => {
     const at = document.activeElement;
-    // After `Enter` in the time's small window the focus is in it until it has faded out.
-    const isLeaving = at?.closest('[data-slot="popover-content"][data-state="closed"]') != null;
-    const focusedRow = isLeaving ? (moved.at(-1) ?? null) : (at?.closest<HTMLElement>("[data-step-row]")?.dataset.stepRow ?? null);
+    // After a choice the focus is in the small window or the question of it until that has faded out.
+    const isHere = isFocusFree() || at?.closest('[data-state="closed"]:is([data-slot="popover-content"], [data-slot="alert-dialog-content"])') != null || at?.closest<HTMLElement>("[data-step-row]")?.dataset.stepRow === stepId;
     slide.current = {
-      tops: new Map(rows.map((row) => [row.dataset.stepRow ?? "", row.offsetTop])),
-      follow: focusedRow !== null && moved.includes(focusedRow) && isStill() ? focusedRow : null,
+      // Several can move before they are drawn: from where they all stood.
+      tops: slide.current?.tops ?? new Map(rowsOf().map((row) => [row.dataset.stepRow ?? "", row.offsetTop])),
+      follow: isHere && isStill() ? stepId : (slide.current?.follow ?? null),
     };
-    setPlaced(moved);
-    setTimeout(() => setPlaced((now) => (now === moved ? [] : now)), MARK_MS);
+    setPlaced((now) => [...now, stepId]);
+    setTimeout(() => setPlaced((now) => now.toSpliced(now.indexOf(stepId), now.includes(stepId) ? 1 : 0)), MARK_MS);
   });
-  // No row moves under a press: its click would be lost.
-  useEffect(() => queue.open({ read: (id) => pressOver().then(() => readChunks(id)), reorder: reorderChunks, onPlacing: (moved) => onPlacing(moved) }), [queue, readChunks, reorderChunks, pressOver]);
+  const onRefused = useEffectEvent((stepId: string) => {
+    slide.current = null;
+    setPlaced((now) => (now.includes(stepId) ? now.filter((id) => id !== stepId) : now));
+  });
+  const scrolled = useEffectEvent(see);
+  useEffect(() => queue.open({ pressOver, onPlacing: (stepId) => onPlacing(stepId), onRefused: (stepId) => onRefused(stepId) }), [queue, pressOver]);
   useLayoutEffect(() => {
     const from = slide.current;
     slide.current = null;
     if (from === null) return;
     const rows = rowsOf();
     // Before they slide: drawn at its old place, the row would count as in view.
-    rows.find((row) => row.dataset.stepRow === from.follow)?.scrollIntoView?.({ block: "nearest" });
+    const followed = rows.find((row) => row.dataset.stepRow === from.follow);
+    followed?.scrollIntoView?.({ block: "nearest" });
+    if (followed !== undefined) scrolled();
     for (const row of rows) {
       const before = from.tops.get(row.dataset.stepRow ?? "");
       const by = before === undefined ? 0 : before - row.offsetTop;
@@ -195,12 +201,11 @@ export function ChunkPool({ chunks, task, project, pressOver }: ChunkPoolProps) 
     if (title === "") return;
     type("");
     added.current = "now";
-    const order = queue.placeAfter(stored.map((chunk) => chunk.order));
-    const step = { title, description: "", time: null, timeAllDay: false, order, parentId: bitId };
-    const shown: Chunk = { ...step, id: `queued-${order}`, status: "incomplete" };
+    const step = { title, description: "", time: null, timeAllDay: false, parentId: bitId };
+    const shown: Chunk = { ...step, order: 0, id: `queued-${(queuedCount.current += 1)}`, status: "incomplete" };
     if (queue.reordering !== null) setQueued((now) => [...now, shown]);
-    const error = await queue.follow(() => {
-      const sent = createChunk(step, { report: false, language });
+    const error = await queue.add(() => readChunks(bitId), (order) => {
+      const sent = createChunk({ ...step, order }, { report: false, language });
       setQueued((now) => now.filter((waits) => waits !== shown));
       return sent;
     });
@@ -251,8 +256,7 @@ export function ChunkPool({ chunks, task, project, pressOver }: ChunkPoolProps) 
     // It shows from here on; a step on its way must be there, or be known not to be, before the order names it.
     waiting.current = order;
     setWaitingOrder(order);
-    queue.movedByHand();
-    const release = queue.hold();
+    const release = queue.movedByHand();
     await queue.arrived();
     const there = (await readChunks(bitId)).map(({ id }) => id);
     // Moved once more meanwhile: that order goes.

@@ -30,18 +30,16 @@ vi.mock("@/lib/db/datastore", () => ({
 vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), ...toasts }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => null }));
 vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => "hsl(16, 65%, 65%)" }));
-vi.mock("@/hooks/use-calendar-data", () => ({
-  useCalendarData: () => ({ nodes: [{ ...baseEntities.node, id: "parent-123", title: "Plans" }] }),
-}));
+vi.mock("@/hooks/use-calendar-data", () => ({ CalendarDataProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, getGridOccupancy: () => Promise.resolve(new Set()) }),
 }));
 vi.mock("motion/react", () => ({ motion: { aside: "div" }, AnimatePresence: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@dnd-kit/core", () => ({ DndContext: ({ children }: { children: ReactNode }) => children }));
-vi.mock("@/hooks/use-dnd", () => ({ useDnd: () => ({ conflictState: { open: false }, overTargetId: null, sensors: [] }) }));
+vi.mock("@/hooks/use-calendar-drop", () => ({ useCalendarDrop: () => ({ overTargetId: null, sensors: [] }) }));
 vi.mock("@/components/calendar/items-pool", () => ({ ItemsPool: () => null }));
 vi.mock("@/components/calendar/node-pool", () => ({ NodePool: () => null }));
-vi.mock("@/components/shared/deadline-conflict-modal", () => ({ DeadlineConflictModal: () => null }));
+vi.mock("@/components/calendar/drop-questions", () => ({ DropQuestions: () => null }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");
 const { EntrySurface } = await import("@/components/quick-capture/entry-surface");

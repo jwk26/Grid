@@ -2,12 +2,14 @@
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { useCalendarStore } from "@/stores/calendar-store";
+import { getCalendarDragId } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
+import { holdsText, projectsOf, tasksOf } from "@/lib/utils/calendar-list";
 import { Input } from "../ui/input";
 import {
   Tooltip,
@@ -25,7 +27,7 @@ function DraggableNodeIcon({
   onClick: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: node.id,
+    id: getCalendarDragId("node-pool", node.id),
     data: { id: node.id, type: "node" },
   });
   const Icon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP.Box;
@@ -35,6 +37,7 @@ function DraggableNodeIcon({
       <TooltipTrigger asChild>
         <button
           ref={setNodeRef}
+          data-drag-id={getCalendarDragId("node-pool", node.id)}
           type="button"
           className={cn(
             "flex h-14 w-14 items-center justify-center rounded-2xl transition-transform hover:scale-105",
@@ -63,8 +66,8 @@ function DraggableRow({
   subtitle,
   color,
   iconName,
-  dragType,
-  dragId,
+  itemType,
+  itemId,
   onClick,
   trailing,
 }: {
@@ -72,20 +75,21 @@ function DraggableRow({
   subtitle?: string;
   color?: string;
   iconName: string;
-  dragType: "node" | "bit";
-  dragId: string;
+  itemType: "node" | "bit";
+  itemId: string;
   onClick?: () => void;
   trailing?: ReactNode;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: dragId,
-    data: { id: dragId, type: dragType },
+    id: getCalendarDragId("node-pool", itemId),
+    data: { id: itemId, type: itemType },
   });
   const Icon = NODE_ICON_MAP[iconName] ?? NODE_ICON_MAP.Box;
 
   return (
     <button
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("node-pool", itemId)}
       type="button"
       className={cn(
         "flex w-full items-center gap-3 rounded-xl border border-transparent bg-background/60 px-3 py-2 text-left transition-colors hover:border-border hover:bg-accent/60",
@@ -122,38 +126,19 @@ function DraggableRow({
 
 export function NodePool() {
   const [query, setQuery] = useState("");
-  const { bits, isLoading, nodes, nodeMap } = useCalendarData();
+  const { isLoading, nodeMap, rows } = useCalendarData();
   const drillDownPath = useCalendarStore((state) => state.drillDownPath);
-  const popDrillDown = useCalendarStore((state) => state.popDrillDown);
-  const pushDrillDown = useCalendarStore((state) => state.pushDrillDown);
-  const currentNodeId = drillDownPath.at(-1) ?? null;
+  const setDrillDownPath = useCalendarStore((state) => state.setDrillDownPath);
+  // A project that is gone is left for the nearest one above that is there.
+  const path = drillDownPath.slice(0, drillDownPath.findLastIndex((id) => nodeMap.has(id)) + 1);
+  const currentNodeId = path.at(-1) ?? null;
   const currentNode = currentNodeId ? nodeMap.get(currentNodeId) : undefined;
   const { isOver, setNodeRef } = useDroppable({
     id: "calendar-unschedule:nodes",
     data: { kind: "calendar-unschedule" },
   });
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const childNodes = useMemo(
-    () =>
-      nodes.filter(
-        (node) =>
-          node.parentId === currentNodeId &&
-          node.title.toLowerCase().includes(normalizedQuery),
-      ),
-    [currentNodeId, nodes, normalizedQuery],
-  );
-  const childBits = useMemo(
-    () =>
-      currentNodeId
-        ? bits.filter(
-            (bit) =>
-              bit.parentId === currentNodeId &&
-              bit.title.toLowerCase().includes(normalizedQuery),
-          )
-        : [],
-    [bits, currentNodeId, normalizedQuery],
-  );
+  const childNodes = projectsOf(rows, currentNodeId).filter((node) => holdsText(node, query));
+  const childBits = currentNodeId ? tasksOf(rows, currentNodeId).filter((bit) => holdsText(bit, query)) : [];
 
   return (
     <TooltipProvider>
@@ -168,7 +153,7 @@ export function NodePool() {
               <button
                 type="button"
                 className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                onClick={popDrillDown}
+                onClick={() => setDrillDownPath(path.slice(0, -1))}
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Back
@@ -199,7 +184,7 @@ export function NodePool() {
               <DraggableNodeIcon
                 key={node.id}
                 node={node}
-                onClick={() => pushDrillDown(node.id)}
+                onClick={() => setDrillDownPath([...path, node.id])}
               />
             ))}
           </div>
@@ -214,10 +199,10 @@ export function NodePool() {
               <DraggableRow
                 key={node.id}
                 color={node.color}
-                dragId={node.id}
-                dragType="node"
+                itemId={node.id}
+                itemType="node"
                 iconName={node.icon}
-                onClick={() => pushDrillDown(node.id)}
+                onClick={() => setDrillDownPath([...path, node.id])}
                 title={node.title}
                 trailing={<ChevronRight className="h-4 w-4 text-muted-foreground" />}
               />
@@ -226,8 +211,8 @@ export function NodePool() {
               <DraggableRow
                 key={bit.id}
                 color={currentNode.color}
-                dragId={bit.id}
-                dragType="bit"
+                itemId={bit.id}
+                itemType="bit"
                 iconName={bit.icon}
                 subtitle={bit.deadline ? "Scheduled" : "Unscheduled"}
                 title={bit.title}

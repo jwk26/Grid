@@ -3,6 +3,7 @@
 import { useDraggable } from "@dnd-kit/core";
 import { format } from "date-fns";
 import { Trash2, X } from "lucide-react";
+import { getCalendarDragId } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
 import type { Bit, Chunk } from "@/types";
 
@@ -30,7 +31,7 @@ export function CompactBitItem({
   variant,
 }: CompactBitItemProps) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: variant === "placed" ? `placed:${item.id}` : item.id,
+    id: getCalendarDragId(variant, item.id),
     data: {
       id: item.id,
       type: "deadline" in item ? "bit" : "chunk",
@@ -44,6 +45,7 @@ export function CompactBitItem({
   return (
     <div
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId(variant, item.id)}
       {...attributes}
       {...listeners}
       className={cn(

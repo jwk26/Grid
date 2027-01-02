@@ -1,247 +1,91 @@
 "use client";
 
-import { addDays, endOfMonth, format, startOfMonth, startOfWeek } from "date-fns";
-import { useEffect, useState } from "react";
-import { type DataStore, liveRead } from "@/lib/db/datastore";
-import type { Bit, Chunk, Node } from "@/types";
+import { createContext, createElement, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useNow } from "@/hooks/use-now";
+import { getShownTasks, subscribeShownTasks } from "@/hooks/waiting-due";
+import { liveRead } from "@/lib/db/datastore";
+import { getShownSteps, subscribeShownSteps } from "@/lib/step-queue";
+import { itemsByDay, type CalendarItem } from "@/lib/utils/calendar-items";
+import { calendarRows, countPast, dueItems, leftList, withShown, type CalendarRows, type LeftList } from "@/lib/utils/calendar-list";
+import type { Bit, Node } from "@/types";
 
-type CalendarItem = Node | Bit | Chunk;
-type PoolItem = Bit | Chunk;
-
-type CalendarDataState = {
-  nodes: Node[];
-  bits: Bit[];
-  chunks: Chunk[];
-  isLoading: boolean;
-};
-
-const INITIAL_CALENDAR_DATA: CalendarDataState = {
-  nodes: [],
-  bits: [],
-  chunks: [],
-  isLoading: true,
-};
-
-async function loadCalendarSnapshot(dataStore: DataStore) {
-  const rootNodes = await dataStore.getNodes(null);
-  const nodes: Node[] = [...rootNodes];
-  const bits: Bit[] = [];
-  const queue = [...rootNodes];
-
-  for (let index = 0; index < queue.length; index += 1) {
-    const parentNode = queue[index];
-    const [childNodes, childBits] = await Promise.all([
-      dataStore.getNodes(parentNode.id),
-      dataStore.getBits(parentNode.id),
-    ]);
-
-    nodes.push(...childNodes);
-    bits.push(...childBits);
-    queue.push(...childNodes);
-  }
-
-  const chunkGroups = await Promise.all(bits.map((bit) => dataStore.getChunks(bit.id)));
-
-  return {
-    nodes,
-    bits,
-    chunks: chunkGroups.flat(),
-  };
-}
-
-function getCalendarTimestamp(item: CalendarItem): number | null {
-  if ("deadline" in item) {
-    return item.deadline;
-  }
-
-  return item.time;
-}
-
-function getPoolTimestamp(item: PoolItem): number | null {
-  if ("deadline" in item) {
-    return item.deadline;
-  }
-
-  return item.time;
-}
-
-function getPriorityRank(item: PoolItem): number {
-  if (!("priority" in item) || item.priority === null) {
-    return 4;
-  }
-
-  switch (item.priority) {
-    case "high":
-      return 1;
-    case "mid":
-      return 2;
-    case "low":
-      return 3;
-  }
-}
-
-function groupItemsByDay(
-  items: CalendarItem[],
-  predicate: (timestamp: number) => boolean,
-): Map<string, CalendarItem[]> {
-  const grouped = new Map<string, CalendarItem[]>();
-
-  const visibleItems = items
-    .filter((item) => {
-      const timestamp = getCalendarTimestamp(item);
-      return timestamp !== null && predicate(timestamp);
-    })
-    .toSorted((left, right) => {
-      const leftTimestamp = getCalendarTimestamp(left) ?? 0;
-      const rightTimestamp = getCalendarTimestamp(right) ?? 0;
-      return leftTimestamp - rightTimestamp;
-    });
-
-  for (const item of visibleItems) {
-    const timestamp = getCalendarTimestamp(item);
-
-    if (timestamp === null) {
-      continue;
-    }
-
-    const key = format(timestamp, "yyyy-MM-dd");
-    const dayItems = grouped.get(key) ?? [];
-    dayItems.push(item);
-    grouped.set(key, dayItems);
-  }
-
-  return grouped;
-}
-
-export function useCalendarData(): {
-  nodes: Node[];
-  bits: Bit[];
-  chunks: Chunk[];
+export type CalendarData = {
+  /** What the Calendar shows, in the list's order; for a place and for the search. A chosen date shows before it is stored. */
+  rows: CalendarRows;
+  /** The same as it is stored: what a drop is judged by. */
+  stored: CalendarRows;
   nodeMap: Map<string, Node>;
   bitMap: Map<string, Bit>;
+  /** The colour of a project, by it and by each task and step in it. */
   colorMap: Map<string, string>;
-  weeklyItems: (weekStart: Date) => Map<string, (Node | Bit | Chunk)[]>;
-  monthlyItems: (month: Date) => Map<string, (Node | Bit | Chunk)[]>;
-  poolItems: (Bit | Chunk)[];
+  /** The items of every day, by `dayKey()`. */
+  days: Map<string, CalendarItem[]>;
+  list: LeftList;
   isLoading: boolean;
-} {
-  const [state, setState] = useState<CalendarDataState>(INITIAL_CALENDAR_DATA);
+};
+
+const NO_ROWS: CalendarRows = { nodes: [], bits: [], chunks: [] };
+
+/** Field by field: each fetch makes every row a new object, and an optimistic change raises no version. */
+function isSameRow(a: object, b: object): boolean {
+  if (a === b) return true;
+  const fields = Object.entries(a);
+  return fields.length === Object.keys(b).length && fields.every(([field, value]) => Object.is(value, (b as Record<string, unknown>)[field]));
+}
+const isSameList = (a: readonly object[], b: readonly object[]) => a.length === b.length && a.every((row, index) => isSameRow(row, b[index]));
+const isSame = (a: CalendarRows, b: CalendarRows) => isSameList(a.nodes, b.nodes) && isSameList(a.bits, b.bits) && isSameList(a.chunks, b.chunks);
+
+function colorsOf({ nodes, bits, chunks }: CalendarRows): Map<string, string> {
+  const colors = new Map(nodes.map(({ id, color }) => [id, color]));
+  for (const { id, parentId } of [...bits, ...chunks]) {
+    const color = colors.get(parentId);
+    if (color !== undefined) colors.set(id, color);
+  }
+  return colors;
+}
+
+/** One read for the page. What it gives stays the same object until a row, or what is past, changes. */
+function useCalendarRead(): CalendarData {
+  const [read, setRead] = useState<CalendarRows | null>(null);
 
   useEffect(() => {
-    const subscription = liveRead(loadCalendarSnapshot).subscribe({
-      next: ({ bits, chunks, nodes }) => {
-        setState({
-          nodes,
-          bits,
-          chunks,
-          isLoading: false,
-        });
-      },
-      error: (error) => {
-        console.error("liveQuery error:", error);
-      },
+    const subscription = liveRead(async (dataStore) => calendarRows(await dataStore.getCalendarItems())).subscribe({
+      next: (rows) => setRead((last) => (last !== null && isSame(last, rows) ? last : rows)),
+      error: (error) => console.error("useCalendarData liveQuery error:", error),
     });
-
     return () => subscription.unsubscribe();
   }, []);
 
-  const activeNodes = state.nodes.filter(
-    (node) => node.deletedAt === null && node.archivedAt === null,
+  const stored = read ?? NO_ROWS;
+  const tasks = useSyncExternalStore(subscribeShownTasks, getShownTasks, getShownTasks);
+  const steps = useSyncExternalStore(subscribeShownSteps, getShownSteps, getShownSteps);
+  const rows = useMemo(() => withShown(stored, tasks, steps), [stored, tasks, steps]);
+  const made = useMemo(
+    () => ({
+      nodeMap: new Map(rows.nodes.map((node) => [node.id, node])),
+      bitMap: new Map(rows.bits.map((bit) => [bit.id, bit])),
+      colorMap: colorsOf(rows),
+      days: itemsByDay(rows),
+    }),
+    [rows],
   );
-  const activeBits = state.bits.filter((bit) => bit.deletedAt === null && bit.archivedAt === null);
-  const activeBitIds = new Set(activeBits.map((bit) => bit.id));
-  const activeChunks = state.chunks.filter((chunk) => activeBitIds.has(chunk.parentId));
-  const nodeMap = new Map(activeNodes.map((node) => [node.id, node]));
-  const bitMap = new Map(activeBits.map((bit) => [bit.id, bit]));
-  const colorMap = new Map<string, string>();
+  const due = useMemo(() => dueItems(rows), [rows]);
+  const moments = useMemo(() => due.map(({ moment }) => moment), [due]);
+  const pastCount = countPast(due, useNow(moments));
+  const list = useMemo(() => leftList(rows, due, pastCount), [rows, due, pastCount]);
+  const isLoading = read === null;
+  return useMemo(() => ({ rows, stored, ...made, list, isLoading }), [rows, stored, made, list, isLoading]);
+}
 
-  for (const node of activeNodes) {
-    colorMap.set(node.id, node.color);
-  }
+const CalendarDataContext = createContext<CalendarData | null>(null);
 
-  for (const bit of activeBits) {
-    const parentNode = nodeMap.get(bit.parentId);
+/** Around the Calendar's left list and its days, which all read it with `useCalendarData()`. */
+export function CalendarDataProvider({ children }: { children: ReactNode }) {
+  return createElement(CalendarDataContext.Provider, { value: useCalendarRead() }, children);
+}
 
-    if (parentNode) {
-      colorMap.set(bit.id, parentNode.color);
-    }
-  }
-
-  for (const chunk of activeChunks) {
-    const parentBit = bitMap.get(chunk.parentId);
-    if (parentBit) {
-      const grandparentNode = nodeMap.get(parentBit.parentId);
-      if (grandparentNode) {
-        colorMap.set(chunk.id, grandparentNode.color);
-      }
-    }
-  }
-
-  const calendarItems: CalendarItem[] = [
-    ...activeNodes.filter((node) => node.deadline !== null && node.systemRole === null),
-    ...activeBits.filter((bit) => bit.deadline !== null),
-    ...activeChunks.filter((chunk) => chunk.time !== null),
-  ];
-
-  const weeklyItems = (weekStart: Date) => {
-    const weekStartTime = new Date(
-      weekStart.getFullYear(),
-      weekStart.getMonth(),
-      weekStart.getDate(),
-    ).getTime();
-    const weekEndTime = addDays(weekStart, 7).setHours(0, 0, 0, 0);
-
-    return groupItemsByDay(
-      calendarItems,
-      (timestamp) => timestamp >= weekStartTime && timestamp < weekEndTime,
-    );
-  };
-
-  const monthlyItems = (month: Date) => {
-    // Whole weeks from Monday, as the month is drawn: the days of its neighbours too.
-    const from = startOfWeek(startOfMonth(month), { weekStartsOn: 1 }).getTime();
-    const until = addDays(startOfWeek(endOfMonth(month), { weekStartsOn: 1 }), 7).getTime();
-
-    return groupItemsByDay(calendarItems, (timestamp) => timestamp >= from && timestamp < until);
-  };
-
-  const poolItems = [...activeBits, ...activeChunks].toSorted(
-    (left, right) => {
-      const leftTimestamp = getPoolTimestamp(left);
-      const rightTimestamp = getPoolTimestamp(right);
-
-      if (leftTimestamp === null && rightTimestamp !== null) {
-        return 1;
-      }
-
-      if (leftTimestamp !== null && rightTimestamp === null) {
-        return -1;
-      }
-
-      if (leftTimestamp !== null && rightTimestamp !== null) {
-        const priorityDifference = getPriorityRank(left) - getPriorityRank(right);
-
-        if (priorityDifference !== 0) {
-          return priorityDifference;
-        }
-
-        return leftTimestamp - rightTimestamp;
-      }
-
-      return 0;
-    },
-  );
-
-  return {
-    nodes: activeNodes,
-    bits: activeBits,
-    chunks: activeChunks,
-    nodeMap,
-    bitMap,
-    colorMap,
-    weeklyItems,
-    monthlyItems,
-    poolItems,
-    isLoading: state.isLoading,
-  };
+export function useCalendarData(): CalendarData {
+  const data = useContext(CalendarDataContext);
+  if (data === null) throw new Error("useCalendarData must be used within CalendarDataProvider");
+  return data;
 }

@@ -1,3 +1,4 @@
+import type { ChunkPlace } from "@/lib/db/schema";
 import { normalizeDeadlineForComparison } from "@/lib/utils/deadline";
 import type { Chunk } from "@/types";
 
@@ -6,8 +7,13 @@ type Step = Pick<Chunk, "id" | "time" | "timeAllDay">;
 /** A day without a time counts as its end. */
 const momentOf = ({ time, timeAllDay }: Step): number | null => (time === null ? null : normalizeDeadlineForComparison(time, timeAllDay));
 
-/** The list with one step in its place by time, or `null` when it stands right already. */
-function placeOne(steps: readonly Step[], id: string, waiting: ReadonlySet<string>): Step[] | null {
+/**
+ * The step that one with a date belongs right after by time, or first with `null` (SPEC Bit Detail Popup, "A step's
+ * place"): after the last one that is not later, else right before the first. `steps`: in their order, the step with
+ * its new date among them. `waiting`: steps whose own date still waits; they count as undated. No neighbour at all:
+ * it stands right already, has no date or is not there, and no row moves.
+ */
+export function neighbourByDate(steps: readonly Step[], id: string, waiting: ReadonlySet<string>): ChunkPlace | null {
   const from = steps.findIndex((step) => step.id === id);
   const at = from === -1 ? null : momentOf(steps[from]);
   if (at === null) return null;
@@ -21,22 +27,7 @@ function placeOne(steps: readonly Step[], id: string, waiting: ReadonlySet<strin
   if ((above === undefined || above.moment <= at) && (below === undefined || below.moment >= at)) return null;
   const last = dated.findLast(({ moment }) => moment <= at);
   const to = last === undefined ? dated[0].index : last.index + 1;
-  return others.toSpliced(to, 0, steps[from]);
-}
-
-/**
- * The order of a task's steps once those that were given a date stand in their place by time (SPEC Bit Detail Popup,
- * "A step's place"): right after the last one that is not later, else right before the first. `dated`: in the order
- * they were chosen; one that is not placed yet does not count for those before it. `null`: nothing moves.
- */
-export function stepOrder(steps: readonly Step[], dated: readonly string[]): string[] | null {
-  const waiting = new Set(dated);
-  let order: Step[] | null = null;
-  for (const id of dated) {
-    waiting.delete(id);
-    order = placeOne(order ?? steps, id, waiting) ?? order;
-  }
-  return order === null || order.every(({ id }, index) => id === steps[index].id) ? null : order.map(({ id }) => id);
+  return { after: to === 0 ? null : others[to - 1].id };
 }
 
 /**

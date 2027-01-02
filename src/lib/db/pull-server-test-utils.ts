@@ -55,6 +55,11 @@ export async function setup(options: { requestTimeoutMs?: number; offline?: () =
     if (isLate && !args.p_extend_parent) {
       return { status: "rejected", result: null, changes: { nodes: { upserted: [above], deleted: [] } }, rejection: { code: "deadline_exceeds_parent", table: "nodes" } } as unknown as Envelope;
     }
+    // A step's date is held to its task's.
+    const taskOf = own === "chunks" && next.time !== null && (next.time !== row.time || next.time_all_day !== row.time_all_day) ? rows.bits.get(row.parent_id as string) : undefined;
+    if (taskOf && taskOf.deadline !== null && !args.p_extend_parent && isDeadlineAfter(next.time as number, next.time_all_day as boolean, taskOf.deadline as number, taskOf.deadline_all_day as boolean)) {
+      return { status: "rejected", result: null, changes: { bits: { upserted: [taskOf], deleted: [] } }, rejection: { code: "deadline_exceeds_parent", table: "bits" } } as unknown as Envelope;
+    }
     const item: ServerRow = put(own, row, values);
     changed[own].push(item);
     const project = isLate ? above : undefined;

@@ -99,7 +99,7 @@ describe("CompactBitItem", () => {
     const unscheduleButton = screen.getByRole("button", { name: "Unschedule Pool Bit" });
 
     expect(useDraggableMock).toHaveBeenCalledWith({
-      id: "bit-1",
+      id: "pool:bit-1",
       data: {
         id: "bit-1",
         type: "bit",

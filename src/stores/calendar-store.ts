@@ -1,7 +1,8 @@
 "use client";
 
-import { addMonths, addWeeks, startOfMonth, startOfToday, startOfWeek } from "date-fns";
+import { addMonths, addWeeks, startOfMonth, startOfToday } from "date-fns";
 import { create } from "zustand";
+import { weekStartOf } from "@/lib/utils/calendar-items";
 
 interface CalendarState {
   drillDownPath: string[];
@@ -9,8 +10,7 @@ interface CalendarState {
   currentMonth: Date;
   expandedDay: number | null;
   isPoolCollapsed: boolean;
-  pushDrillDown: (nodeId: string) => void;
-  popDrillDown: () => void;
+  setDrillDownPath: (path: string[]) => void;
   resetDrillDown: () => void;
   goToToday: () => void;
   navigateWeek: (direction: 1 | -1) => void;
@@ -22,18 +22,15 @@ interface CalendarState {
 
 export const useCalendarStore = create<CalendarState>((set) => ({
   drillDownPath: [],
-  currentWeekStart: startOfWeek(new Date(), { weekStartsOn: 1 }),
+  currentWeekStart: weekStartOf(new Date()),
   currentMonth: startOfMonth(new Date()),
   expandedDay: null,
   isPoolCollapsed: false,
-  pushDrillDown: (nodeId) =>
-    set((state) => ({ drillDownPath: [...state.drillDownPath, nodeId] })),
-  popDrillDown: () =>
-    set((state) => ({ drillDownPath: state.drillDownPath.slice(0, -1) })),
+  setDrillDownPath: (path) => set({ drillDownPath: path }),
   resetDrillDown: () => set({ drillDownPath: [] }),
   goToToday: () =>
     set({
-      currentWeekStart: startOfWeek(startOfToday(), { weekStartsOn: 1 }),
+      currentWeekStart: weekStartOf(startOfToday()),
       currentMonth: startOfMonth(startOfToday()),
       expandedDay: null,
     }),

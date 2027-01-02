@@ -6,13 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { toastCopy } from "@/lib/copy/feedback";
+import { neighbourByDate, orderAfter } from "@/lib/utils/step-place";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import type { Bit, Chunk, Node } from "@/types";
 import { ChunkPool } from "./chunk-pool";
 
 // The dates of the steps with the real small windows over a small account (SPEC Bit Detail Popup, "A step's date and time").
 
-type Options = { extendParent?: boolean; report?: boolean };
+type Options = { extendParent?: boolean; report?: boolean; place?: { by: "date"; waiting: readonly string[] } };
 type Account = { task: Bit; project: Node; steps: Chunk[] };
 const store = vi.hoisted(() => ({ account: null as unknown, draw: () => {} }));
 const account = () => store.account as Account;
@@ -21,6 +22,14 @@ const change = (next: Partial<Account>) => {
   store.draw();
 };
 const patch = (id: string, data: Partial<Chunk>) => change({ steps: account().steps.map((step) => (step.id === id ? { ...step, ...data } : step)) });
+/** A date with its place, as the store shows both at once. */
+const date = (id: string, data: Partial<Chunk>, options?: Options) => {
+  patch(id, data);
+  const steps = account().steps.toSorted((a, b) => a.order - b.order);
+  const to = options?.place ? neighbourByDate(steps, id, new Set(options.place.waiting)) : null;
+  const order = to && orderAfter(steps, id, to.after);
+  if (order) change({ steps: steps.map((one) => ({ ...one, order: order.indexOf(one.id) })) });
+};
 const actions = vi.hoisted(() => ({
   readChunks: vi.fn(),
   readParents: vi.fn(),
@@ -59,6 +68,12 @@ function has(steps: Chunk[], task: Partial<Bit> = {}, project: Partial<Node> = {
     steps: steps.map((one, order) => ({ ...one, order })),
   };
 }
+/** The next date is refused, as another tab has moved a deadline: read then, the parents are these. */
+const refuseWith = (parents: { task: Bit; project: Node }) =>
+  actions.updateChunk.mockImplementationOnce(async () => {
+    actions.readParents.mockResolvedValueOnce(parents);
+    throw conflict("bits");
+  });
 const conflict = (table: string) => new WriteRejectedError("late", { code: "deadline_exceeds_parent", table } as never);
 
 function Window() {
@@ -80,7 +95,7 @@ beforeEach(() => {
   actions.readChunks.mockImplementation(async () => account().steps);
   actions.readParents.mockImplementation(async () => ({ task: account().task, project: account().project }));
   actions.updateChunk.mockReset().mockImplementation(async (id: string, data: Partial<Chunk>, options?: Options) => {
-    patch(id, data);
+    date(id, data, options);
     if (options?.extendParent) change({ task: { ...account().task, deadline: data.time ?? null, deadlineAllDay: data.timeAllDay ?? false } });
   });
   actions.reorderChunks.mockReset().mockImplementation(async (_bit: string, ids: string[]) => change({ steps: account().steps.map((one) => ({ ...one, order: ids.indexOf(one.id) })) }));
@@ -103,6 +118,21 @@ const endTime = () => act(async () => void fireEvent.keyDown(screen.getByRole("t
 const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 20))));
 const order = () => [...document.querySelectorAll<HTMLElement>("[data-step-row]")].map((row) => row.dataset.stepRow).join("");
 const saved = () => actions.updateChunk.mock.calls.map(([id, data, options]) => [id, data.time, data.timeAllDay, (options as Options)?.extendParent ?? false]);
+const places = () => actions.updateChunk.mock.calls.map(([, , options]) => (options as Options)?.place ?? null);
+const byDate = { by: "date", waiting: [] };
+/** A delete that is on its way until the returned function is called: a date with a place waits behind it. */
+async function deleteSlowly(title: string) {
+  let end!: () => void;
+  actions.deleteChunk.mockImplementationOnce((id: string) => new Promise<void>((resolve) => (end = () => {
+    change({ steps: account().steps.filter((one) => one.id !== id) });
+    resolve();
+  })));
+  await press(`'${title}' 삭제`);
+  return async () => {
+    await act(async () => end());
+    await settle();
+  };
+}
 const [tomorrow, week] = [/^내일/, /^일주일 뒤/];
 
 describe("a step's date", () => {
@@ -242,8 +272,7 @@ describe("a step's date later than its task's deadline", () => {
     has([step("a", null)]);
     const { task, project } = account();
     const dueIn = (own: number, above: number) => ({ task: { ...task, deadline: at(own) }, project: { ...project, deadline: at(above) } });
-    actions.readParents.mockResolvedValueOnce(dueIn(0, 0));
-    actions.updateChunk.mockRejectedValueOnce(conflict("bits"));
+    refuseWith(dueIn(0, 0));
     render(<Window />);
     await openDate("a");
     await choose(tomorrow);
@@ -271,8 +300,7 @@ describe("a step's date later than its task's deadline", () => {
   ])("brings the %s when another tab moved a deadline, with no toast and no second call", async (_what, projectDay, shown) => {
     has([step("a", null)]);
     // The news of it reaches the window after the refusal.
-    actions.readParents.mockResolvedValueOnce({ task: { ...account().task, deadline: at(0) }, project: { ...account().project, deadline: at(projectDay) } });
-    actions.updateChunk.mockRejectedValueOnce(conflict("bits"));
+    refuseWith({ task: { ...account().task, deadline: at(0) }, project: { ...account().project, deadline: at(projectDay) } });
     render(<Window />);
     await openDate("a");
     await choose(tomorrow);
@@ -321,27 +349,29 @@ describe("a step's date that is not saved", () => {
 /** The next date shows at once and is saved when the returned function is called. */
 function slowly() {
   let answer!: () => void;
-  actions.updateChunk.mockImplementationOnce(async (id: string, data: Partial<Chunk>) => {
-    patch(id, data);
+  actions.updateChunk.mockImplementationOnce(async (id: string, data: Partial<Chunk>, options?: Options) => {
+    date(id, data, options);
     await new Promise<void>((resolve) => (answer = resolve));
   });
   return () => answer();
 }
 
 describe("a step's place", () => {
-  it("is taken once the date is saved, with the focus still on its 시간", async () => {
+  it("shows at once and goes with the date, with the focus on its 시간", async () => {
     has([step("a", 2), step("b", 5), step("c", null)]);
     const answer = slowly();
     render(<Window />);
     await openDate("c");
     await choose(tomorrow);
     await settle();
-    expect(order()).toBe("abc");
+    expect(order()).toBe("cab");
+    expect(timeOf("c")).toHaveFocus();
+    expect(document.querySelector('[data-step-row="c"]')).toHaveAttribute("data-placed");
     await act(async () => answer());
     await settle();
-    expect(order()).toBe("cab");
-    expect(actions.reorderChunks).toHaveBeenCalledOnce();
-    expect(timeOf("c")).toHaveFocus();
+    expect(saved()).toEqual([["c", at(1), true, false]]);
+    expect(places()).toEqual([byDate]);
+    expect(actions.reorderChunks).not.toHaveBeenCalled();
   });
 
   it("is not taken when a date or a time is cleared", async () => {
@@ -350,55 +380,154 @@ describe("a step's place", () => {
     await press("'A' 시간 지우기");
     await press("'B' 날짜 지우기");
     await settle();
-    expect(actions.reorderChunks).not.toHaveBeenCalled();
+    expect(places()).toEqual([null, null]);
   });
 
-  it("waits while the step's time is being typed, and then goes by that time, once", async () => {
+  it("waits while the step's time is being typed, and then goes by that time", async () => {
     has([step("a", 1, { time: at(1, 9), timeAllDay: false }), step("b", 5), step("c", null)]);
-    const answer = slowly();
     render(<Window />);
     await openDate("c");
     await choose(tomorrow);
+    await settle();
     await openTime("c");
-    await act(async () => answer());
     await typeHour("8");
     await settle();
-    expect(order()).toBe("abc");
+    expect(order()).toBe("acb");
     await endTime();
     await settle();
     expect(order()).toBe("cab");
-    expect(actions.reorderChunks).toHaveBeenCalledOnce();
+    expect(saved()).toEqual([["c", at(1), true, false], ["c", at(1, 8), false, false]]);
   });
 
-  it("waits while a title is being typed", async () => {
-    has([step("a", 2), step("b", 5), step("c", null)]);
-    const answer = slowly();
+  it("with its time's small window open the row stays until that closes; then date, time and place are one call", async () => {
+    has([step("a", 1, { time: at(1, 9), timeAllDay: false }), step("b", 5), step("c", null), step("x", null)]);
     render(<Window />);
-    await openDate("c");
-    await choose(tomorrow);
-    await settle();
-    await act(async () => void fireEvent.click(screen.getByText("A")));
-    await act(async () => answer());
-    await settle();
-    expect(order()).toBe("abc");
-    await act(async () => void fireEvent.keyDown(screen.getByRole("textbox", { name: "제목" }), { key: "Escape" }));
-    await settle();
-    expect(order()).toBe("cab");
-  });
-
-  it("is still taken after the window has closed over an open small window", async () => {
-    has([step("a", 2), step("b", 5), step("c", null)]);
-    const answer = slowly();
-    const { unmount } = render(<Window />);
+    const end = await deleteSlowly("X");
     await openDate("c");
     await choose(tomorrow);
     await openTime("c");
-    await act(async () => answer());
+    await end();
+    await typeHour("8");
     await settle();
-    expect(actions.reorderChunks).not.toHaveBeenCalled();
+    expect([order(), saved()]).toEqual(["abc", []]);
+    expect(dateOf("c")).toHaveAttribute("data-slot", "deadline-pill");
+    await endTime();
+    await settle();
+    expect([order(), saved(), places()]).toEqual(["cab", [["c", at(1, 8), false, false]], [byDate]]);
+  });
+
+  it("waits while a title is being typed, and the date shows", async () => {
+    has([step("a", 2), step("b", 5), step("c", null)]);
+    render(<Window />);
+    await act(async () => void fireEvent.click(screen.getByText("A")));
+    // Over its limit it stays open when it is left.
+    await act(async () => void fireEvent.change(screen.getByRole("textbox", { name: "제목" }), { target: { value: "가".repeat(201) } }));
+    await openDate("c");
+    await choose(tomorrow);
+    await settle();
+    expect([order(), saved()]).toEqual(["abc", []]);
+    expect(dateOf("c")).toHaveAttribute("data-slot", "deadline-pill");
+    await act(async () => void fireEvent.keyDown(screen.getByRole("textbox", { name: "제목" }), { key: "Escape" }));
+    await settle();
+    expect([order(), saved().length]).toEqual(["cab", 1]);
+  });
+
+  it("goes as the window closes over what held it, and shows in the window opened again until then", async () => {
+    has([step("a", 2), step("b", 5), step("c", null), step("x", null)]);
+    const { unmount } = render(<Window />);
+    const end = await deleteSlowly("X");
+    await openTime("a");
+    await openDate("c");
+    await choose(tomorrow);
+    await settle();
     unmount();
     await settle();
-    expect(actions.reorderChunks).toHaveBeenCalledExactlyOnceWith(account().task.id, ["c", "a", "b"], { report: false });
+    render(<Window />);
+    expect(dateOf("c")).toHaveAttribute("data-slot", "deadline-pill");
+    expect(saved()).toEqual([]);
+    await end();
+    expect([order(), saved().length, places()]).toEqual(["cab", 1, [byDate]]);
+  });
+
+  it("is taken with the task's deadline in one call", async () => {
+    has([step("a", 2), step("b", 3)]);
+    render(<Window />);
+    await openDate("a");
+    await choose(week);
+    await press("함께 조정");
+    await settle();
+    expect([saved(), places(), order()]).toEqual([[["a", at(7), true, true]], [byDate], "ba"]);
+  });
+
+  it("the yes counts by the deadline that the question showed, and after another step has moved it", async () => {
+    has([step("a", 2), step("b", 3), step("x", null)]);
+    render(<Window />);
+    const end = await deleteSlowly("X");
+    await openDate("a");
+    await choose(week);
+    act(() => change({ task: { ...account().task, deadline: at(5) } }));
+    await press("함께 조정");
+    await openDate("b");
+    await choose(week);
+    await press("함께 조정");
+    await settle();
+    await end();
+    expect(saved()).toEqual([["a", at(7), true, true], ["b", at(7), true, true]]);
+  });
+
+  it("slides each of several rows from where it stood", async () => {
+    has([step("a", 2), step("b", 5), step("c", null), step("d", null), step("x", null)]);
+    const top = vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+      return [...document.querySelectorAll("[data-step-row]")].indexOf(this) * 40;
+    });
+    const slid: Record<string, number> = {};
+    Element.prototype.animate = function (this: Element, frames: Keyframe[]) {
+      const id = (this as HTMLElement).dataset.stepRow!;
+      slid[id] = (slid[id] ?? 0) + Number.parseFloat(String(frames[0].transform).slice("translateY(".length));
+    } as never;
+    onTestFinished(() => {
+      top.mockRestore();
+      // @ts-expect-error jsdom has none
+      delete Element.prototype.animate;
+    });
+    render(<Window />);
+    const end = await deleteSlowly("X");
+    for (const id of ["c", "d"]) {
+      await openDate(id);
+      await choose(tomorrow);
+      await settle();
+    }
+    await end();
+    // By one drawing or by two.
+    expect(slid).toEqual({ a: -80, b: -80, c: 80, d: 80 });
+  });
+
+  it("the yes no longer counts once the task's deadline was moved otherwise", async () => {
+    has([step("a", 2), step("x", null)]);
+    render(<Window />);
+    const end = await deleteSlowly("X");
+    await openDate("a");
+    await choose(week);
+    await press("함께 조정");
+    await settle();
+    expect(saved()).toEqual([]);
+    act(() => change({ task: { ...account().task, deadline: at(3) } }));
+    await end();
+    expect(saved()).toEqual([["a", at(7), true, false]]);
+  });
+
+  it.each([["취소", week, "취소"], ["the stored date again", /^오늘/, null]] as const)("an older date that waits, after %s for a newer one", async (_what, day, answerWith) => {
+    has([step("a", 0), step("x", null)]);
+    render(<Window />);
+    const end = await deleteSlowly("X");
+    await openDate("a");
+    await choose(tomorrow);
+    await settle();
+    await openDate("a");
+    await choose(day);
+    if (answerWith !== null) await press(answerWith);
+    await end();
+    expect(saved()).toEqual(answerWith === null ? [] : [["a", at(1), true, false]]);
   });
 });
 
@@ -414,7 +543,33 @@ describe("a time in its open small window as the window closes", () => {
   };
   it("is saved once", async () => {
     await close(() => {});
-    expect(actions.updateChunk.mock.calls).toEqual([["a", { time: at(2, 10), timeAllDay: false }, { report: false, language: "ko" }]]);
+    expect(actions.updateChunk.mock.calls).toEqual([["a", { time: at(2, 10), timeAllDay: false }, { report: false, language: "ko", place: byDate }]]);
+  });
+  it.each([["as the window closes", true], ["as its small window closes", false]])("typed back to the stored one %s, it takes back the one that waits", async (_when, isClosed) => {
+    has([step("a", 1, { time: at(1, 9), timeAllDay: false }), step("x", null)]);
+    const { unmount } = render(<Window />);
+    const end = await deleteSlowly("X");
+    await openTime("a");
+    await typeHour("8");
+    await endTime();
+    await settle();
+    expect(timeOf("a")).toHaveTextContent("오전 8:00");
+    await openTime("a");
+    await typeHour("9");
+    if (isClosed) unmount();
+    else await endTime();
+    await settle();
+    await end();
+    expect(saved()).toEqual([]);
+  });
+  it("emptied, it is a day without a time and takes no place", async () => {
+    has([step("a", 2, { time: at(2, 9), timeAllDay: false }), step("b", 1)]);
+    const { unmount } = render(<Window />);
+    await openTime("a");
+    await typeHour("");
+    unmount();
+    await settle();
+    expect([saved(), places()]).toEqual([[["a", at(2), true, false]], [null]]);
   });
   it.each([
     ["the task", () => actions.readParents.mockResolvedValueOnce(null)],
@@ -455,20 +610,16 @@ async function lift(id: string) {
 }
 
 describe("what meets a date on its way", () => {
+  /** It waits behind a delete. */
   const dated = async () => {
-    has([step("a", 2), step("b", 5), step("c", null)]);
-    const answer = slowly();
+    has([step("a", 2), step("b", 5), step("c", null), step("x", null)]);
     const view = render(<Window />);
+    const end = await deleteSlowly("X");
     await openDate("c");
     await choose(tomorrow);
     await settle();
-    return {
-      ...view,
-      answer: async () => {
-        await act(async () => answer());
-        await settle();
-      },
-    };
+    expect(order()).toBe("abcx");
+    return { ...view, answer: end };
   };
   afterEach(() => vi.restoreAllMocks());
 
@@ -481,6 +632,25 @@ describe("what meets a date on its way", () => {
     await drag.end("Space");
     await settle();
     expect(actions.reorderChunks.mock.calls.map(([, ids]) => ids.join(""))).toEqual(["bac"]);
+    expect([saved().length, places()]).toEqual([1, [null]]);
+  });
+
+  it("is a drag that closed the small window of its time: the date keeps to where it was dropped", async () => {
+    has([step("a", 2), step("b", 5), step("c", 4)]);
+    render(<Window />);
+    await openTime("c");
+    await typeHour("8");
+    let over!: () => void;
+    pressing.over = new Promise((resolve) => (over = resolve));
+    await endTime();
+    const drag = await lift("a");
+    await drag.move();
+    await drag.end("Space");
+    await act(async () => over());
+    pressing.over = Promise.resolve();
+    await settle();
+    expect(actions.reorderChunks.mock.calls.map(([, ids]) => ids.join(""))).toEqual(["bac"]);
+    expect([saved(), places()]).toEqual([[["c", at(4, 8), false, false]], [null]]);
   });
 
   it("is a drag that ends where it began: the place is taken then", async () => {
@@ -494,17 +664,14 @@ describe("what meets a date on its way", () => {
   });
 
   it("is a question: no row moves behind it", async () => {
-    has([step("a", 2), step("b", 5), step("c", null), step("d", null)]);
-    const answer = slowly();
+    has([step("a", 2), step("b", 5), step("c", null), step("d", null), step("x", null)]);
     render(<Window />);
+    const end = await deleteSlowly("X");
     await openDate("c");
     await choose(tomorrow);
-    await settle();
     await openDate("d");
     await choose(week);
-    await settle();
-    await act(async () => answer());
-    await settle();
+    await end();
     expect(order()).toBe("abcd");
     await press("취소");
     await settle();
@@ -527,21 +694,34 @@ describe("what meets a date on its way", () => {
     delete Element.prototype.scrollIntoView;
   });
 
-  it("is an unknown outcome of a later time: no order, though the date was saved", async () => {
+  it("is a list that was scrolled before the choice: the row is followed from there", async () => {
     has([step("a", 2), step("b", 5), step("c", null)]);
-    const answer = slowly();
-    const { unmount } = render(<Window />);
+    render(<Window />);
+    const followed: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      followed.push(`${(this as HTMLElement).dataset.stepRow} in ${order()}`);
+    };
+    document.querySelector('[data-slot="step-scroll"] [data-slot="scroll-viewport"]')!.scrollTop = 90;
     await openDate("c");
     await choose(tomorrow);
     await settle();
-    await openTime("c");
-    await act(async () => answer());
-    await typeHour("8");
-    actions.updateChunk.mockRejectedValueOnce(new WriteOutcomeUnknownError(null));
-    unmount();
+    expect(followed).toContain("c in cab");
+    // @ts-expect-error jsdom has none
+    delete Element.prototype.scrollIntoView;
+  });
+
+  it("is a refusal: the row is marked no more", async () => {
+    has([step("a", 2), step("b", 5), step("c", null)]);
+    let refuse!: (error: Error) => void;
+    actions.updateChunk.mockReturnValueOnce(new Promise((_resolve, reject) => (refuse = reject)));
+    render(<Window />);
+    await openDate("c");
+    await choose(tomorrow);
     await settle();
-    expect(actions.reorderChunks).not.toHaveBeenCalled();
-    expect(toasts.showToast).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-placed]")).not.toBeNull();
+    await act(async () => refuse(new WriteRejectedError("no", { code: "invalid_input" } as never)));
+    await settle();
+    expect(document.querySelector("[data-placed]")).toBeNull();
   });
 });
 
@@ -651,14 +831,12 @@ describe("a refusal that comes late", () => {
 
 it("moves no row under a press", async () => {
   has([step("a", 2), step("b", 5), step("c", null)]);
-  const answer = slowly();
   render(<Window />);
-  await openDate("c");
-  await choose(tomorrow);
-  await settle();
   let over!: () => void;
   pressing.over = new Promise((resolve) => (over = resolve));
-  await act(async () => answer());
+  onTestFinished(() => void (pressing.over = Promise.resolve()));
+  await openDate("c");
+  await choose(tomorrow);
   await settle();
   expect(order()).toBe("abc");
   await act(async () => over());
@@ -668,36 +846,20 @@ it("moves no row under a press", async () => {
 });
 
 describe("dates on their way together", () => {
-  it("are placed by one order, once the last has its answer", async () => {
-    has([step("a", 2), step("b", 5), step("c", null), step("d", null)]);
-    const answer = slowly();
+  it("that waited take their places by a call each, in the order they were chosen, both marked", async () => {
+    has([step("a", 2), step("b", 5), step("c", null), step("d", null), step("x", null)]);
     render(<Window />);
+    const end = await deleteSlowly("X");
     for (const id of ["c", "d"]) {
       await openDate(id);
       await choose(tomorrow);
       await settle();
     }
-    expect(actions.reorderChunks).not.toHaveBeenCalled();
-    await act(async () => answer());
-    await settle();
+    expect(saved()).toEqual([]);
+    await end();
     expect(order()).toBe("cdab");
-    expect(actions.reorderChunks).toHaveBeenCalledOnce();
-  });
-
-  it("send no order for a step whose later time is unknown", async () => {
-    has([step("a", 2), step("b", 5), step("c", null)]);
-    const answer = slowly();
-    render(<Window />);
-    await openDate("c");
-    await choose(tomorrow);
-    await settle();
-    await openTime("c");
-    await act(async () => answer());
-    await typeHour("8");
-    actions.updateChunk.mockRejectedValueOnce(new WriteOutcomeUnknownError(null));
-    await endTime();
-    await settle();
-    expect(actions.reorderChunks).not.toHaveBeenCalled();
+    expect(places()).toEqual([{ by: "date", waiting: ["d"] }, byDate]);
+    expect([...document.querySelectorAll<HTMLElement>("[data-placed]")].map((row) => row.dataset.stepRow)).toEqual(["c", "d"]);
   });
 
   it("do not take an open question's place with a refusal", async () => {

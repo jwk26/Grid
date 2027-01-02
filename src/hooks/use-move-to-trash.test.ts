@@ -5,7 +5,8 @@ import type { DataStore } from "@/lib/db/datastore";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
 import type { ActionToast } from "@/lib/feedback/toast";
-import type { Bit, Node } from "@/types";
+import { stepQueue } from "@/lib/step-queue";
+import type { Bit, Chunk, Node } from "@/types";
 import { useLocaleStore } from "@/stores/locale-store";
 import { markNew, useNewItemsStore } from "@/stores/new-items-store";
 
@@ -389,4 +390,16 @@ describe("a new item", () => {
     await moveToTrash()({ id: "n", type: "node" });
     expect(useNewItemsStore.getState().items).toEqual({});
   });
+});
+
+it.each([["the task", "bit", "b"], ["the project it is in", "node", "n"]] as const)("sends the dates of a task's steps that wait before %s goes", async (_what, type, id) => {
+  const sent: string[] = [];
+  for (const write of [store.softDeleteBit, store.softDeleteNode]) write.mockImplementation(async () => void sent.push("trash"));
+  const queue = stepQueue("b");
+  const release = queue.hold();
+  const steps = [{ id: "s", order: 0, time: null }, { id: "o", order: 1, time: 5 }] as Chunk[];
+  queue.give(queue.choose("s"), { due: { deadline: 9, deadlineAllDay: false }, takesPlace: true, read: async () => steps, write: async (place) => void sent.push(place ? "placed" : "date") });
+  await moveToTrash()({ id, type });
+  release();
+  expect(sent).toEqual(["date", "trash"]);
 });

@@ -10,9 +10,9 @@ import type { Bit, Chunk } from "@/types";
 import { ChunkPool } from "./chunk-pool";
 
 /** What the account holds, by id. */
-const there = vi.hoisted(() => ({ ids: [] as string[] }));
+const there = vi.hoisted(() => ({ ids: [] as string[], orders: [] as number[] }));
 const actions = vi.hoisted(() => ({
-  readChunks: vi.fn(async () => there.ids.map((id, order) => ({ id, order }))),
+  readChunks: vi.fn(async () => there.ids.map((id, index) => ({ id, order: there.orders[index] ?? index }))),
   readParents: vi.fn(async () => null),
   createChunk: vi.fn<(data: unknown, options?: unknown) => Promise<void>>(async () => undefined),
   updateChunk: vi.fn(async () => undefined),
@@ -54,6 +54,7 @@ beforeEach(() => {
 });
 const pool = (chunks: Chunk[]) => {
   there.ids = chunks.map(({ id }) => id);
+  there.orders = chunks.map(({ order }) => order);
   return <ChunkPool chunks={chunks} pressOver={async () => {}} project={null} task={{ ...baseEntities.bit, id: bitId } as Bit} />;
 };
 const field = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Add step…" });

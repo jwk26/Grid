@@ -1961,6 +1961,7 @@ Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with
     plan says nothing of it beforehand.
   - The Calendar's code starts after Phase 70 has closed and is merged, and the plan is matched with it first.
   - The plan is right whether Phase 73 comes before or after; what differs is written for both cases.
+- **Phase 75 is the next app phase after 70** (user, 2027-01-01), then 73, then 76 (user, later that day).
 - **Two phases** (user, 2027-01-01): first the rules, which have no new look (the month in which a date can change comes
   first; user, 2026-12-26), then the screens. In between, today's screens ask the new questions.
 - **What is past its deadline** stands in a group of its own at the top of the left list, called 마감지남, in the week and the month
@@ -2022,7 +2023,7 @@ Example: the idea 주말 여행 아이디어 has six rows, four of them staged.
   - Only the plan is made now. "Two screen phases are never open together" (user, 2026-12-27) stays.
   - The code of its screens starts after Phase 73 has closed, since the page's Archive has to leave the same files first, and the plan is matched with the
     code then, as a step of its own.
-  - The order of 75, 73 and 76 is open and the plan presumes none.
+  - The order of 75, 73 and 76 is open and the plan presumes none. (Settled later that day: 75, 73, 76; "Visual stage bundle 8".)
 - **Three phases** (user, 2027-01-01): a DB phase (77), then the upper half of the page, writing and splitting (78, 37 scenes), then the lower half, placing
   and finishing (79, 28 scenes).
   - **77 holds only keeping an idea as done, reopening it, and the candidates that stay, and waits for Phase 72 alone** (user). Nothing was found that

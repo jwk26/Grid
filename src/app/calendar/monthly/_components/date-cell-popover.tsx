@@ -22,14 +22,6 @@ function getParentLabel(
   return bitMap.get(item.parentId)?.title ?? null;
 }
 
-function getTimestamp(item: Node | Bit | Chunk) {
-  if ("deadline" in item) {
-    return item.deadline;
-  }
-
-  return item.time;
-}
-
 function getTimeLabel(item: Node | Bit | Chunk) {
   if ("deadlineAllDay" in item) {
     return item.deadlineAllDay || item.deadline === null
@@ -52,15 +44,13 @@ export function DateCellPopover({
   bitMap: Map<string, Bit>;
   children: ReactNode;
   date: Date;
+  /** In the order they are drawn in (`itemsByDay()`). */
   items: (Node | Bit | Chunk)[];
   nodeMap: Map<string, Node>;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
   const router = useRouter();
-  const sortedItems = items.toSorted(
-    (left, right) => (getTimestamp(left) ?? 0) - (getTimestamp(right) ?? 0),
-  );
 
   function navigate(item: Node | Bit | Chunk) {
     onOpenChange(false);
@@ -105,7 +95,7 @@ export function DateCellPopover({
           </button>
         </div>
         <div className="min-h-0 space-y-1 overflow-y-auto">
-          {sortedItems.map((item) => {
+          {items.map((item) => {
             const Icon = "color" in item ? FolderKanban : "priority" in item ? CalendarRange : ListTodo;
             const parentLabel = getParentLabel(item, nodeMap, bitMap);
 

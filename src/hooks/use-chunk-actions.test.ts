@@ -31,4 +31,13 @@ describe("useChunkActions", () => {
     expect(dataStore.reorderChunks).toHaveBeenCalledWith("bit-1", ["c2", "c1", "c3"]);
     expect(dataStore.updateChunk).not.toHaveBeenCalled();
   });
+
+  it("updateChunk passes the place on", async () => {
+    const { result } = renderHook(() => useChunkActions());
+    const options = { place: { by: "date", waiting: ["c2"] } } as const;
+    await act(async () => {
+      await result.current.updateChunk("c1", { time: 5 }, options);
+    });
+    expect(dataStore.updateChunk).toHaveBeenCalledExactlyOnceWith("c1", { time: 5 }, options);
+  });
 });

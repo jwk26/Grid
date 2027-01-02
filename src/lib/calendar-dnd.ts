@@ -17,8 +17,18 @@ export function getCalendarDateDropId(dateKey: string) {
   return `calendar-date:${dateKey}`;
 }
 
-/** What lies on a day is dragged as `placed:<id>`, what lies in a pool by its id alone. */
-export const isDraggedFromDay = (dragId: string | number): boolean => String(dragId).startsWith("placed:");
+/** Where an item is dragged from: a day, the Items pool or the Node pool. */
+export type CalendarDragPlace = "placed" | "pool" | "node-pool";
+
+/**
+ * One item can be in several places at once, and the library keeps one card for each id, so each place has its
+ * own. What is dropped is read from the card's `data`, never from this id.
+ */
+export const getCalendarDragId = (place: CalendarDragPlace, itemId: string) => `${place}:${itemId}`;
+
+/** Only what comes from a day can lose its date. */
+export const isDraggedFromDay = (dragId: string | number): boolean =>
+  String(dragId).startsWith(getCalendarDragId("placed", ""));
 
 export function isCalendarDropData(value: unknown): value is CalendarDropData {
   if (typeof value !== "object" || value === null || !("kind" in value)) {

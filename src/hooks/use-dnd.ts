@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import {
-  KeyboardCode,
   MouseSensor,
   TouchSensor,
   pointerWithin,
@@ -14,13 +13,12 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { useCardSensors } from "@/hooks/use-card-sensors";
 import { readDropFacts } from "@/hooks/use-drop-answer";
 import { moveToastRows, toastCopy } from "@/lib/copy/feedback";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { showToast, showToastIn } from "@/lib/feedback/toast";
-import { isCalendarDropData, isDraggedFromDay } from "@/lib/calendar-dnd";
-import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
 import {
   getDataStore,
   type DataStore,
@@ -30,7 +28,6 @@ import {
   type UnstageCandidateResult,
 } from "@/lib/db/datastore";
 import {
-  gridKeyboardCoordinates,
   getTriageBitZoneDropId,
   getTriageNodeZoneDropId,
   getTriageRemoveDropId,
@@ -41,7 +38,6 @@ import {
 } from "@/lib/grid-dnd";
 import { getSessionController } from "@/lib/auth/session";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
-import { isDeadlineAfter } from "@/lib/utils/deadline";
 import { agree, isLaterThanParent, mustAsk } from "@/lib/utils/deadline-question";
 import { dropAnswer, type DropCard, type DropPlace, type DropRefusal } from "@/lib/utils/drop-answer";
 import { useCardLandingStore } from "@/stores/card-landing-store";
@@ -149,37 +145,12 @@ export const triageInteractionCollisionDetection: CollisionDetection = (args) =>
   ];
 };
 
-/** The day an item was dropped on, at the time it has; its own day gives back its own moment. */
-function onDroppedDay(day: number, stored: number | null | undefined, isAllDay: boolean | undefined): number {
-  if (stored === null || stored === undefined || isAllDay) return day;
-  const time = new Date(stored);
-  return new Date(day).setHours(time.getHours(), time.getMinutes(), time.getSeconds(), time.getMilliseconds());
-}
-
 /** A move into another project, or to Home, that waits for the user's answer. */
 export type PendingMove = { card: DropCard; title: string; into: DropPlace } | null;
 
 type Due = { deadline: number; deadlineAllDay: boolean };
 /** A task whose move was confirmed and that is due after its new project: the server would refuse it alone (mi-19). */
 export type LateMove = { id: string; title: string; into: DropPlace; item: Due; parent: Due & { title: string } } | null;
-
-type ConflictState = {
-  open: boolean;
-  parentBitId: string | null;
-  parentDeadline: number;
-  parentDeadlineAllDay: boolean;
-  pendingChunkId: string | null;
-  pendingTimestamp: number | null;
-};
-
-const CLOSED_CONFLICT_STATE: ConflictState = {
-  open: false,
-  parentBitId: null,
-  parentDeadline: Date.now(),
-  parentDeadlineAllDay: false,
-  pendingChunkId: null,
-  pendingTimestamp: null,
-};
 
 function isTriageDragKind(value: unknown): value is TriageDragKind {
   return (
@@ -1038,42 +1009,22 @@ export function useDnd(): {
   handleDragEnd: (event: DragEndEvent) => Promise<void>;
   handleDragCancel: () => void;
   handleDragOver: (event: DragOverEvent) => void;
-  handleConflictUpdateParent: () => Promise<void>;
-  handleConflictKeepChild: () => void;
   handleMoveConfirm: () => Promise<void>;
   handleMoveCancel: () => void;
   handleMoveExtend: () => Promise<void>;
   activeItem: DragActiveItem;
   overTargetId: string | null;
-  conflictState: ConflictState;
   pendingMove: PendingMove;
   lateMove: LateMove;
 } {
   const [activeItem, setActiveItem] = useState<DragActiveItem>(null);
   const [overTargetId, setOverTargetId] = useState<string | null>(null);
-  const [conflictState, setConflictState] = useState<ConflictState>(CLOSED_CONFLICT_STATE);
   const [pendingMove, setPendingMove] = useState<PendingMove>(null);
   const [lateMove, setLateMove] = useState<LateMove>(null);
   // The question whose answer is on its way: it is sent once, and closes no question but its own.
   const answered = useRef<object | null>(null);
 
-  const sensors = useSensors(
-    useSensor(GridMouseSensor, {
-      activationConstraint: { distance: 8 },
-    }),
-    useSensor(HoldTouchSensor, {
-      activationConstraint: TOUCH_HOLD,
-    }),
-    useSensor(GridKeyboardSensor, {
-      // `Enter` opens the focused card, so only `Space` lifts it (SPEC Architecture Decision 12).
-      keyboardCodes: {
-        start: [KeyboardCode.Space],
-        cancel: [KeyboardCode.Esc],
-        end: [KeyboardCode.Space, KeyboardCode.Enter, KeyboardCode.Tab],
-      },
-      coordinateGetter: gridKeyboardCoordinates,
-    }),
-  );
+  const sensors = useCardSensors();
 
   const handleDragStart = (event: DragStartEvent) => {
     const current = event.active.data.current as Partial<NonNullable<DragActiveItem>> | null;
@@ -1130,18 +1081,20 @@ export function useDnd(): {
   const endDrag = async (event: DragEndEvent) => {
     const dragged = event.active.data.current as Partial<NonNullable<DragActiveItem>> | undefined;
     const dropData = event.over?.data.current;
-    // The library gives an empty record for a card that has left the page during the drag. On a Grid the answer
-    // judges what was lifted; on the Calendar such a drop writes nothing.
-    const dragItem = dragged?.id ? (dragged as DragActiveItem) : isGridDropData(dropData) ? activeItem : null;
+    if (!isGridDropData(dropData)) {
+      setOverTargetId(null);
+      setActiveItem(null);
+      return;
+    }
+    // The library gives an empty record for a card that has left the page during the drag: the answer judges what was lifted.
+    const dragItem = dragged?.id ? (dragged as DragActiveItem) : activeItem;
 
     setOverTargetId(null);
     setActiveItem(null);
 
-    if (!dragItem || !dropData) {
-      return;
-    }
+    if (!dragItem) return;
 
-    if (isGridDropData(dropData) && dropData.kind === "grid-favorite-drop" && dragItem.type === "node") {
+    if (dropData.kind === "grid-favorite-drop" && dragItem.type === "node") {
       const landing = { id: dragItem.id, place: dropData.place };
       useCardLandingStore.setState({ landing });
       try {
@@ -1152,117 +1105,7 @@ export function useDnd(): {
       return;
     }
 
-    const dataStore = await getDataStore();
-
-    if (isGridDropData(dropData)) return dropCard(dragItem, dropData);
-
-    if (!isCalendarDropData(dropData)) {
-      return;
-    }
-
-    if (dropData.kind === "calendar-unschedule") {
-      // Let go in a pool it came from, or in the other one, an item keeps its date.
-      if (!isDraggedFromDay(event.active.id)) return;
-
-      if (dragItem.type === "node") {
-        await dataStore.updateNode(dragItem.id, {
-          deadline: null,
-          deadlineAllDay: false,
-        });
-      }
-
-      if (dragItem.type === "bit") {
-        await dataStore.updateBit(dragItem.id, {
-          deadline: null,
-          deadlineAllDay: false,
-        });
-      }
-
-      if (dragItem.type === "chunk") {
-        await dataStore.updateChunk(dragItem.id, { time: null });
-      }
-
-      return;
-    }
-
-    if (dragItem.type === "node") {
-      const stored = await dataStore.getNode(dragItem.id);
-      const deadline = onDroppedDay(dropData.timestamp, stored?.deadline, stored?.deadlineAllDay);
-      if (deadline === stored?.deadline) return;
-      // Without a time it gets the day itself, not its first minute.
-      const isTimed = stored !== undefined && stored.deadline !== null && !stored.deadlineAllDay;
-      await dataStore.updateNode(dragItem.id, { deadline, deadlineAllDay: !isTimed });
-      return;
-    }
-
-    if (dragItem.type === "bit") {
-      const stored = await dataStore.getBit(dragItem.id);
-      const deadline = onDroppedDay(dropData.timestamp, stored?.deadline, stored?.deadlineAllDay);
-      if (deadline === stored?.deadline) return;
-      await dataStore.updateBit(dragItem.id, { deadline });
-      return;
-    }
-
-    if (!dragItem.parentId) {
-      return;
-    }
-
-    const parentBit = await dataStore.getBit(dragItem.parentId);
-    if (!parentBit) {
-      return;
-    }
-
-    const stored = (await dataStore.getChunks(parentBit.id)).find((chunk) => chunk.id === dragItem.id);
-    const time = onDroppedDay(dropData.timestamp, stored?.time, stored?.timeAllDay);
-    if (time === stored?.time) return;
-
-    if (
-      parentBit.deadline !== null &&
-      isDeadlineAfter(time, stored?.timeAllDay ?? false, parentBit.deadline, parentBit.deadlineAllDay)
-    ) {
-      setConflictState({
-        open: true,
-        parentBitId: parentBit.id,
-        parentDeadline: parentBit.deadline,
-        parentDeadlineAllDay: parentBit.deadlineAllDay,
-        pendingChunkId: dragItem.id,
-        pendingTimestamp: time,
-      });
-      return;
-    }
-
-    await dataStore.updateChunk(dragItem.id, { time });
-  };
-
-  const handleConflictUpdateParent = async () => {
-    if (
-      !conflictState.parentBitId ||
-      !conflictState.pendingChunkId ||
-      conflictState.pendingTimestamp === null
-    ) {
-      setConflictState(CLOSED_CONFLICT_STATE);
-      return;
-    }
-    if (answered.current === conflictState) return;
-    answered.current = conflictState;
-
-    try {
-      const dataStore = await getDataStore();
-      await dataStore.updateChunk(
-        conflictState.pendingChunkId,
-        { time: conflictState.pendingTimestamp },
-        { extendParent: true },
-      );
-    } catch (error) {
-      // The store reported a refused or rolled-back extension. The dialog closes either way.
-      dropReportedFailure(error);
-    } finally {
-      setConflictState((now) => (now === conflictState ? CLOSED_CONFLICT_STATE : now));
-    }
-  };
-
-  const handleConflictKeepChild = () => {
-    setConflictState(CLOSED_CONFLICT_STATE);
+    return dropCard(dragItem, dropData);
   };
 
   /**
@@ -1373,14 +1216,11 @@ export function useDnd(): {
     handleDragEnd,
     handleDragCancel,
     handleDragOver,
-    handleConflictUpdateParent,
-    handleConflictKeepChild,
     handleMoveConfirm,
     handleMoveCancel,
     handleMoveExtend,
     activeItem,
     overTargetId,
-    conflictState,
     pendingMove,
     lateMove,
   };

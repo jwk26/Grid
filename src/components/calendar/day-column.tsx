@@ -8,45 +8,10 @@ import { useRouter } from "next/navigation";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import { dayColumnExpandVariants } from "@/lib/animations/calendar";
 import { useCalendarActions } from "@/hooks/use-calendar-actions";
-import { getCalendarDateDropId } from "@/lib/calendar-dnd";
+import { getCalendarDateDropId, getCalendarDragId } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
 import { CompactBitItem } from "./compact-bit-item";
 import type { Bit, Chunk, Node } from "@/types";
-
-function getItemTimestamp(item: Node | Bit | Chunk) {
-  if ("deadline" in item) {
-    return item.deadline;
-  }
-
-  return item.time;
-}
-
-function isAllDayItem(item: Node | Bit | Chunk) {
-  if ("deadlineAllDay" in item) {
-    return item.deadlineAllDay;
-  }
-
-  return item.timeAllDay;
-}
-
-function sortCalendarItems(items: (Node | Bit | Chunk)[]) {
-  return items.toSorted((left, right) => {
-    const leftTimestamp = getItemTimestamp(left);
-    const rightTimestamp = getItemTimestamp(right);
-    const leftAllDay = leftTimestamp === null || isAllDayItem(left);
-    const rightAllDay = rightTimestamp === null || isAllDayItem(right);
-
-    if (leftAllDay && !rightAllDay) {
-      return -1;
-    }
-
-    if (!leftAllDay && rightAllDay) {
-      return 1;
-    }
-
-    return (leftTimestamp ?? 0) - (rightTimestamp ?? 0);
-  });
-}
 
 function resolveItemColor(item: Node | Bit | Chunk, parentColorMap: Map<string, string>) {
   if ("color" in item) {
@@ -66,7 +31,7 @@ function CompactNodeItem({
   onUnschedule: () => void;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `placed:${node.id}`,
+    id: getCalendarDragId("placed", node.id),
     data: { id: node.id, type: "node", title: node.title },
   });
   const Icon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP.Box;
@@ -74,6 +39,7 @@ function CompactNodeItem({
   return (
     <div
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("placed", node.id)}
       {...attributes}
       {...listeners}
       className={cn(
@@ -127,7 +93,7 @@ function PlacedNodeCard({
   onUnschedule: () => void;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `placed:${node.id}`,
+    id: getCalendarDragId("placed", node.id),
     data: { id: node.id, type: "node", title: node.title },
   });
   const Icon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP.Box;
@@ -135,6 +101,7 @@ function PlacedNodeCard({
   return (
     <div
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("placed", node.id)}
       {...attributes}
       {...listeners}
       className={cn(
@@ -192,7 +159,7 @@ function PlacedBitCard({
   onUnschedule: () => void;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `placed:${item.id}`,
+    id: getCalendarDragId("placed", item.id),
     data: { id: item.id, type: "bit", title: item.title, parentId: item.parentId },
   });
   const itemTime =
@@ -203,6 +170,7 @@ function PlacedBitCard({
   return (
     <div
       ref={setNodeRef}
+      data-drag-id={getCalendarDragId("placed", item.id)}
       {...attributes}
       {...listeners}
       className={cn(
@@ -277,6 +245,7 @@ export function DayColumn({
   date: Date;
   isExpanded: boolean;
   isToday: boolean;
+  /** In the order they are drawn in (`itemsByDay()`). */
   items: (Node | Bit | Chunk)[];
   onExpand: () => void;
   parentColorMap: Map<string, string>;
@@ -293,7 +262,6 @@ export function DayColumn({
       dateKey,
     },
   });
-  const sortedItems = sortCalendarItems(items);
 
   function openBit(bitId: string) {
     const next = new URLSearchParams(window.location.search);
@@ -329,7 +297,7 @@ export function DayColumn({
       <CompactBitItem
         item={item}
         onClick={() => openBit(item.parentId)}
-        onUnschedule={() => unscheduleChunk(item.id)}
+        onUnschedule={() => unscheduleChunk(item)}
         parentColor={resolveItemColor(item, parentColorMap)}
         variant="placed"
       />
@@ -365,6 +333,7 @@ export function DayColumn({
     >
       <button
         type="button"
+        data-calendar-day={dateKey}
         className={cn(
           "mb-3 flex w-full items-baseline justify-between gap-2 px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
           !isExpanded && "cursor-pointer hover:bg-accent/80",
@@ -398,11 +367,11 @@ export function DayColumn({
           </p>
         </div>
         <span className={cn("text-xs", isExpanded ? "text-foreground" : "text-muted-foreground")}>
-          {sortedItems.length} items
+          {items.length} items
         </span>
       </button>
 
-      {sortedItems.length === 0 ? (
+      {items.length === 0 ? (
         <div className="flex min-h-40 flex-1 items-center justify-center rounded-2xl border border-dashed border-border text-center text-sm text-muted-foreground">
           Drop items here
         </div>
@@ -414,9 +383,9 @@ export function DayColumn({
             initial={false}
             variants={dayColumnExpandVariants}
           >
-            {sortedItems.map((item) => (
+            {items.map((item) => (
               <div key={item.id}>
-                {"color" in item && sortedItems.length > 1 ? (
+                {"color" in item && items.length > 1 ? (
                   <CompactNodeItem
                     node={item}
                     onClick={() => router.push(`/grid/${item.id}`)}

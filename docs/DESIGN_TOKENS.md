@@ -381,7 +381,7 @@ measurement.
   gives, quick add's own question included, the button that stays always 취소 (proposal
   `options/b4-discard`, `create/edit-node-esc`); the deadline question (Phase 65) an alert
   (`data-tone="caution"`, 480px, a box with both dates; probe `create/due-conflict`). The
-  Calendar alone keeps the older one until Phase 75, which removes it (Phase 57 mi-9).
+  Calendar asks with it too since Phase 75 (Phase 57 mi-9).
 - **The idea window:** `data-surface="window"` in the launcher's place and width,
   with a veil, which the launcher does not have (probe `create/scratch`).
 - **A project's edit window:** the create window's fields for a project in the same order,

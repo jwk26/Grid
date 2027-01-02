@@ -926,3 +926,147 @@ describe("SnapshotStore: account rejections (Task 235)", () => {
     expect(onAccountRejection).not.toHaveBeenCalled();
   });
 });
+
+describe("a write whose request is made from the rows below it", () => {
+  const key = `nodes:${NODE_ID}`;
+  const write = (store: SnapshotStore, send: () => Promise<Envelope>, needsRows = true, own = key) =>
+    store.write({ key: own, effects: [move(NODE_ID, 7)], send, needsRows });
+  const lost = () => Promise.reject(new UnknownOutcomeError("lost"));
+
+  it("goes out at once while the rows are right", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    const send = vi.fn(async () => applied([]));
+    void write(store, send);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("with no write before it, but rows that are behind: it is queued, starts a read and waits for it", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    fetchSnapshot.mockRejectedValueOnce(new Error("offline"));
+    await store.write({ key, effects: [move(NODE_ID, 3)], send: lost });
+    await flush();
+    const read = deferred<ReturnType<typeof snapshotOf>>();
+    fetchSnapshot.mockReturnValueOnce(read.promise);
+    const send = vi.fn(async () => applied([]));
+    void write(store, send);
+    await flush();
+    expect(store.getState().pending).toMatchObject([{ state: "queued" }]);
+    expect(nodeX(store)).toBe(7);
+    expect(send).not.toHaveBeenCalled();
+    read.resolve(snapshotOf([nodeRow(NODE_ID, { x: 3, y: 0 })]));
+    await flush();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("an account that was left is not read for it", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    fetchSnapshot.mockReturnValueOnce(new Promise(() => {}));
+    void store.write({ key, effects: [move(NODE_ID, 3)], send: lost });
+    await flush();
+    const send = vi.fn(async () => applied([]));
+    store.reset();
+    const settled = write(store, send);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect((await settled).outcome).toBe("applied");
+    expect(fetchSnapshot).toHaveBeenCalledTimes(2);
+  });
+
+  it("waits only for its own chains, and only when it asks for it", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    fetchSnapshot.mockRejectedValue(new Error("offline"));
+    await store.write({ key, effects: [move(NODE_ID, 3)], send: lost });
+    await flush();
+    const send = vi.fn(async () => applied([]));
+    void write(store, send, false);
+    void write(store, send, true, `nodes:${OTHER_ID}`);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("waits for the read after a lost write that had its chain beside others", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    const read = deferred<ReturnType<typeof snapshotOf>>();
+    fetchSnapshot.mockReturnValueOnce(read.promise);
+    await store.write({ key: [`nodes:${OTHER_ID}`, key], effects: [move(NODE_ID, 3)], send: lost });
+    const send = vi.fn(async () => applied([]));
+    void write(store, send);
+    await flush();
+    expect(send).not.toHaveBeenCalled();
+    read.resolve(snapshotOf([nodeRow(NODE_ID)]));
+    await flush();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for the read after an answer that left a row out", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    const answer = deferred<Envelope>();
+    void store.write({ key: [key, `nodes:${OTHER_ID}`], effects: [move(OTHER_ID, 3)], send: () => answer.promise });
+    const send = vi.fn(async () => applied([]));
+    void write(store, send);
+    fetchSnapshot.mockResolvedValueOnce(snapshotOf([nodeRow(NODE_ID)]));
+    await store.refetch();
+    const read = deferred<ReturnType<typeof snapshotOf>>();
+    fetchSnapshot.mockReturnValueOnce(read.promise);
+    answer.resolve(applied([nodeRow(OTHER_ID)]));
+    await flush();
+    expect(send).not.toHaveBeenCalled();
+    read.resolve(snapshotOf([nodeRow(NODE_ID)]));
+    await flush();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for the read after a refusal that says other rows have changed", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    const read = deferred<ReturnType<typeof snapshotOf>>();
+    fetchSnapshot.mockReturnValueOnce(read.promise);
+    await store.write({ key, effects: [move(NODE_ID, 3)], send: async () => ({ status: "rejected", result: null, changes: {}, rejection: { code: "cell_taken" } }) });
+    const send = vi.fn(async () => applied([]));
+    void write(store, send);
+    await flush();
+    expect(send).not.toHaveBeenCalled();
+    read.resolve(snapshotOf([nodeRow(NODE_ID)]));
+    await flush();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("an answer and a row that has gone meanwhile", () => {
+  it("does not bring it back, and reads once more", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    const answer = deferred<Envelope>();
+    const settled = store.write({ effect: move(NODE_ID, 2), send: () => answer.promise });
+    fetchSnapshot.mockResolvedValue(snapshotOf([nodeRow(OTHER_ID, { x: 5, y: 5 })]));
+    await store.refetch();
+    fetchSnapshot.mockReturnValueOnce(new Promise(() => {}));
+    answer.resolve(applied([nodeRow(NODE_ID, { x: 2 }), nodeRow(OTHER_ID, { x: 6, y: 5 })]));
+    expect((await settled).outcome).toBe("applied");
+    expect(nodeX(store)).toBeUndefined();
+    expect(nodeX(store, OTHER_ID)).toBe(6);
+    await flush();
+    expect(fetchSnapshot).toHaveBeenCalledTimes(3);
+  });
+
+  it("brings one back that was not there as the request went out, as an Undo makes its candidate again, and reads nothing", async () => {
+    const { store, fetchSnapshot } = await loaded([nodeRow(OTHER_ID)]);
+    const answer = deferred<Envelope>();
+    const settled = store.command({ key: "undo", send: () => answer.promise });
+    await store.refetch();
+    answer.resolve(applied([nodeRow(NODE_ID, { x: 2 })]));
+    await settled;
+    expect(nodeX(store)).toBe(2);
+    await flush();
+    expect(fetchSnapshot).toHaveBeenCalledTimes(2);
+  });
+
+  it("goes by the rows at the sending, not at the call", async () => {
+    const { store, fetchSnapshot } = await loaded();
+    const first = deferred<Envelope>();
+    void store.write({ effect: move(NODE_ID, 1), send: () => first.promise });
+    const settled = store.write({ effect: move(NODE_ID, 2), send: async () => applied([nodeRow(NODE_ID, { x: 2 })]) });
+    fetchSnapshot.mockResolvedValue(snapshotOf([]));
+    await store.refetch();
+    first.resolve(applied([]));
+    await settled;
+    expect(nodeX(store)).toBe(2);
+  });
+});

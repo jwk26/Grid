@@ -221,6 +221,9 @@ export type CreateChunk = z.infer<typeof createChunkSchema>;
 /** Where a Chunk goes in its Bit: right after another one, or first with `null` (SCHEMA Hook 3, Phase 71). */
 export const chunkPlaceSchema = z.object({ after: idSchema.nullable() }).strict();
 export type ChunkPlace = z.infer<typeof chunkPlaceSchema>;
+/** Its place by its new date, chosen as the request goes out. `waiting`: Chunks whose own date still waits. */
+export const chunkPlaceByDateSchema = z.object({ by: z.literal("date"), waiting: z.array(idSchema).readonly() }).strict();
+export type ChunkPlaceByDate = z.infer<typeof chunkPlaceByDateSchema>;
 
 // --- What a deadline takes along (SCHEMA Hook 2, scenario 2) ---
 

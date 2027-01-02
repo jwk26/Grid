@@ -1,12 +1,14 @@
 "use client";
 
-import { addDays, format, startOfToday } from "date-fns";
+import { format } from "date-fns";
 import { LayoutGroup } from "motion/react";
 import { useMemo } from "react";
 import { CalendarViewHeader } from "@/components/calendar/calendar-view-header";
 import { DayColumn } from "@/components/calendar/day-column";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+import { useNow } from "@/hooks/use-now";
+import { dayKey, weekDays } from "@/lib/utils/calendar-items";
 import { useCalendarStore } from "@/stores/calendar-store";
 
 export default function WeeklyCalendarPage() {
@@ -16,19 +18,12 @@ export default function WeeklyCalendarPage() {
   const goToToday = useCalendarStore((state) => state.goToToday);
   const navigateWeek = useCalendarStore((state) => state.navigateWeek);
   const setExpandedDay = useCalendarStore((state) => state.setExpandedDay);
-  const { colorMap, weeklyItems } = useCalendarData();
-  const todayKey = format(startOfToday(), "yyyy-MM-dd");
-  const itemsByDay = weeklyItems(currentWeekStart);
+  const { colorMap, days: itemsByDay } = useCalendarData();
+  // Today moves at midnight though nothing is read again.
+  const todayKey = dayKey(useNow([]));
 
   const days = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, index) => {
-        const date = addDays(currentWeekStart, index);
-        return {
-          date,
-          key: format(date, "yyyy-MM-dd"),
-        };
-      }),
+    () => weekDays(currentWeekStart).map((date) => ({ date, key: dayKey(date) })),
     [currentWeekStart],
   );
   const todayDayIndex = days.findIndex(({ key }) => key === todayKey);

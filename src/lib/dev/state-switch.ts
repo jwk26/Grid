@@ -102,6 +102,7 @@ export type InjectionOutcome =
   | "not_applied"
   | "rejected"
   | "rejected-not-found"
+  | "rejected-deadline"
   | "rejected-home-full"
   | "rejected-invalid-target"
   | "conflict";
@@ -113,6 +114,7 @@ export const INJECTION_OUTCOME_LABELS: Record<InjectionOutcome, string> = {
   not_applied: "Not applied",
   rejected: "Rejected",
   "rejected-not-found": "Rejected — another reason (not_found)",
+  "rejected-deadline": "Rejected — later than the parent's deadline",
   "rejected-home-full": "Rejected — Home is full (grid_full)",
   "rejected-invalid-target": "Rejected — in Trash by then (invalid_target)",
   conflict: "Conflict",
@@ -173,6 +175,8 @@ const WRITE_OUTCOMES = [
 // A restore answers a full Grid with `rejected`; any other refusal is forced on its own (Phase 60).
 const RESTORE_OUTCOMES = [...WRITE_OUTCOMES, "rejected-not-found"] as const;
 
+// A date later than the parent's is refused with a code of its own (Phase 75).
+const DATED_OUTCOMES = [...WRITE_OUTCOMES, "rejected-deadline"] as const;
 // What comes out of the Archive can need a cell of Home, and for its Undo the project went to Trash meanwhile
 // (Phase 72).
 const UNARCHIVE_OUTCOMES = [...WRITE_OUTCOMES, "rejected-home-full"] as const;
@@ -299,7 +303,7 @@ const SPECS: Record<InjectableMethod, InjectableMethodSpec> = {
   unarchiveNode: writeSpec("Unarchive Node", UNARCHIVE_OUTCOMES),
   hardDeleteNode: writeSpec("Delete Node for good"),
   createBit: writeSpec("Create Bit"),
-  updateBit: writeSpec("Edit or move Bit"),
+  updateBit: writeSpec("Edit or move Bit", DATED_OUTCOMES),
   softDeleteBit: writeSpec("Trash Bit"),
   archiveBit: writeSpec("Archive Bit"),
   restoreBit: writeSpec("Restore Bit", RESTORE_OUTCOMES),
@@ -308,7 +312,7 @@ const SPECS: Record<InjectableMethod, InjectableMethodSpec> = {
   promoteBitToNode: writeSpec("Promote Bit to Node"),
   emptyTrash: writeSpec("Empty Trash"),
   createChunk: writeSpec("Create Chunk"),
-  updateChunk: writeSpec("Edit Chunk"),
+  updateChunk: writeSpec("Edit Chunk", DATED_OUTCOMES),
   reorderChunks: writeSpec("Reorder Chunks"),
   deleteChunk: writeSpec("Delete Chunk"),
   setFavorite: writeSpec("Add, move or remove a Favorite"),
@@ -509,6 +513,7 @@ async function runWithInjection(
       await real.call(store, command);
       throw new Error(`${STATE_SWITCH_MARKER}: injected unknown outcome (${method}, answer lost)`);
     case "rejected-not-found":
+    case "rejected-deadline":
     case "rejected-home-full":
     case "rejected-invalid-target":
       throw new Error(`${STATE_SWITCH_MARKER}: ${injection.outcome} is forced at the client only`);
@@ -575,6 +580,17 @@ async function injectedRpc(real: RpcCall, name: string, args: Record<string, unk
           result: null,
           changes: {},
           rejection: FORCED_REJECTION[injection.outcome] ?? { code: WRITE_REJECTION[method] ?? "not_found" },
+        },
+        error: null,
+        status: 200,
+      };
+    case "rejected-deadline":
+      return {
+        data: {
+          status: "rejected",
+          result: null,
+          changes: {},
+          rejection: { code: "deadline_exceeds_parent", table: method === "updateChunk" ? "bits" : "nodes" },
         },
         error: null,
         status: 200,

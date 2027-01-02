@@ -1,6 +1,6 @@
-import { startOfDay } from "date-fns";
 import type { PullInNode } from "@/lib/db/schema";
 import { getNodeCompletions } from "@/lib/utils/completion";
+import { onDay } from "@/lib/utils/deadline";
 import { sameDue, type Due } from "@/lib/utils/deadline-question";
 import type { Bit, Chunk, Node } from "@/types";
 
@@ -40,11 +40,7 @@ const dueOf = (row: Node | Bit | Chunk) => ("time" in row ? setDue(row.time, row
 
 /** The new day with the row's own time, or the deadline right above it when that is earlier. */
 function pulled(from: SetDue, day: number, above: SetDue): SetDue {
-  const to = { deadline: startOfDay(day).getTime(), deadlineAllDay: from.deadlineAllDay };
-  if (!from.deadlineAllDay) {
-    const time = new Date(from.deadline);
-    to.deadline = new Date(day).setHours(time.getHours(), time.getMinutes(), time.getSeconds(), time.getMilliseconds());
-  }
+  const to = onDay(day, from);
   return isLater(to, above) ? above : to;
 }
 

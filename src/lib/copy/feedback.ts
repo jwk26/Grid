@@ -468,6 +468,63 @@ export function moveToastRows(language: Language) {
   } satisfies Record<string, ToastRow<[string, string | null]>>;
 }
 
+// A step dropped on a day of the Calendar past its project's deadline too (Phase 75, Task 363): it goes back.
+// A cleared date and its Undo (Task 365): a project and a task have a deadline, a step has a date.
+interface CalendarToastCopy {
+  stepPastProject: string;
+  cleared: string;
+  stepCleared: string;
+  late: string;
+  stepLate: string;
+  notBack: string;
+  stepNotBack: string;
+}
+
+export const CALENDAR_TOAST_COPY = defineCopy<CalendarToastCopy>({
+  stepPastProject: {
+    ko: "프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요",
+    en: "Couldn't move the date of '{name}' past the project's due date",
+  },
+  cleared: { ko: "'{이름}'의 마감을 지웠어요", en: "Cleared the due date of '{name}'" },
+  stepCleared: { ko: "'{이름}'의 날짜를 지웠어요", en: "Cleared the date of '{name}'" },
+  late: {
+    ko: "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요",
+    en: "Couldn't bring back the due date of '{name}', as it's past the project's due date",
+  },
+  stepLate: {
+    ko: "할 일 마감보다 늦어 '{이름}'의 날짜를 되돌리지 못했어요",
+    en: "Couldn't bring back the date of '{name}', as it's past the task's due date",
+  },
+  notBack: { ko: "'{이름}'의 마감을 되돌리지 못했어요", en: "Couldn't bring back the due date of '{name}'" },
+  stepNotBack: { ko: "'{이름}'의 날짜를 되돌리지 못했어요", en: "Couldn't bring back the date of '{name}'" },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const CALENDAR_TOAST_ROWS: Readonly<Record<string, keyof CalendarToastCopy>> = {
+  "알림-36": "cleared",
+  "알림-37": "stepCleared",
+  "알림-38": "late",
+  "알림-39": "stepLate",
+  "알림-40": "notBack",
+  "알림-41": "stepNotBack",
+  "알림-42": "stepPastProject",
+};
+
+export function stepPastProjectRow(language: Language) {
+  const { stepPastProject } = pickCopy(CALENDAR_TOAST_COPY, language);
+  return { key: "step-past-project", tone: "failure", single: (title: string) => fillName(stepPastProject, title) } satisfies ToastRow<[string]>;
+}
+
+/** The toasts of a cleared date and of its Undo; each names its item and never merges. */
+export function clearedDateRows(language: Language) {
+  const copy = pickCopy(CALENDAR_TOAST_COPY, language);
+  const row = (key: string, tone: ToastTone, text: string) => ({ key, tone, single: (title: string) => fillName(text, title) }) satisfies ToastRow<[string]>;
+  return {
+    item: { cleared: row("date-cleared", "success", copy.cleared), late: row("undo-date-late", "failure", copy.late), failed: row("undo-date-failed", "failure", copy.notBack) },
+    step: { cleared: row("step-date-cleared", "success", copy.stepCleared), late: row("undo-step-date-late", "failure", copy.stepLate), failed: row("undo-step-date-failed", "failure", copy.stepNotBack) },
+  };
+}
+
 // A Favorite whose write failed (Phase 70, Task 323), in the device language.
 interface FavoriteToastCopy {
   notAdded: string;
@@ -532,7 +589,6 @@ export interface CreateToastCopy {
   taskLimit: string;
   projectLimit: string;
   stepLimit: string;
-  stepNotPlaced: string;
   pullNotSaved: string;
   offline: string;
 }
@@ -558,10 +614,6 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
     ko: "'{이름}'을(를) 만들지 못했어요. 단계가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
     en: "Couldn't create '{name}'. You're out of room for steps. Delete some and empty the Trash.",
   },
-  stepNotPlaced: {
-    ko: "'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요. 직접 끌어서 옮겨 주세요.",
-    en: "Saved the date of '{name}', but couldn't change its place. Drag it where you want it.",
-  },
   pullNotSaved: {
     ko: "'{이름}' 마감일과 함께 조정한 날짜는 저장하지 못했어요. 안에 있는 항목의 날짜를 확인해 주세요.",
     en: "Couldn't save the dates adjusted with the due date of '{name}'. Check the dates inside it.",
@@ -585,7 +637,6 @@ export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> 
   "상태-42": "taskLimit",
   "알림-15": "projectLimit",
   "알림-22": "stepLimit",
-  "알림-23": "stepNotPlaced",
   "알림-24": "pullNotSaved",
   "상태-41": "offline",
 };
@@ -621,8 +672,6 @@ export function createToastRows(language: Language) {
       single: (title: string, kind: "node" | "bit" | "step") =>
         fillName({ node: copy.projectLimit, bit: copy.taskLimit, step: copy.stepLimit }[kind], title),
     },
-    /** A date of a step, whose new order failed after it. */
-    stepNotPlaced: { key: "step-not-placed", tone: "warning", single: (title: string) => fillName(copy.stepNotPlaced, title) },
     /** A deadline that pulled others along failed after a newer one had taken its place. */
     pullNotSaved: { key: "pull-not-saved", tone: "failure", single: (title: string) => fillName(copy.pullNotSaved, title) },
     offline: { key: "create-offline", tone: "warning", glyph: "wifi-off", single: () => copy.offline },
