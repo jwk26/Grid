@@ -565,12 +565,12 @@ proposals (2027-01-01): `grid-final-board@a63d4b3`, branch `proposals/bundle-9`,
 measures the values there and writes them as rows of the token table below.
 - **The frame** is the alert part, `data-surface="alert"`, for every use: 440px wide, the title 18px, the text 14.5px, two buttons 42px high that
   share the width. `--confirm-width` becomes 440px, and `--grid-confirm-width` with `data-width="grid"` goes. The deletion of an account and the restore of a backup, which
-  read `--confirm-width` today, get a width of their own of today's 480px, and the account window's 560px in the account phase.
+  read `--confirm-width` today, get a width of their own of today's 480px, and the account window's 560px in Phase 82.
 - **The button that answers** is black (`primary`); it is red (`danger`) only for what cannot be brought back. `data-tone` follows it: `stop` with red, otherwise `caution`.
 - **The list** `data-slot="question-list"`: one box with a thin edge; a row with the project's drawing on its colour, a task's circle or an idea's bulb, its name, and at the right
   a number or a date; what is inside a project hangs on a line under it; "외 {n}개" pale. A date that changes: the old one pale, an arrow, the new one bold.
 - **A word that matters** in the text is bold; a date that decides has the lime line (`mark`), as the pulling window's title.
-- The two ways (`#/options/b9-existing/b`) are drawn by the account phase.
+- The two ways (`#/options/b9-existing/b`) are drawn by Phase 82 ("Parts (Phases 81 and 82)").
 
 **Parts (Phases 78 and 79, the Ideas page).** SPEC [Ideas page](SPEC.md#ideas-page-from-phases-78-and-79). What the board does not draw, or draws in an older form, follows the proposals that the
 user chose (2027-01-01): `grid-final-board@a63d4b3`, branch `proposals/bundle-9`, named "proposal" below. As before, the task that builds each part measures its values on the named scenes and writes them
@@ -589,6 +589,24 @@ as rows of the token table below; nothing is guessed ahead of the measurement. F
 - **By key:** the token above its place and the strip of keys (proposal `options/b9-keys/a`, `b`).
 - The light bulb of the sidebar stands wherever the page draws the tray (Phase 70 mi-7).
 - **Narrow:** the head's buttons and a candidate's card by container queries on their own area; the list folds by the window's width (probes `rest` at 1024, `title-over` at 1024).
+
+**Parts (Phases 81 and 82, the state screens, the path, the account).** SPEC [State screens](SPEC.md#state-screens-from-phase-81), [The path's current project](SPEC.md#the-paths-current-project-from-phase-81),
+[Account window](SPEC.md#account-window-from-phase-82), [Signing in from a guest](SPEC.md#signing-in-from-a-guest-from-phase-82). What the board does not draw, or draws in an older form, follows the proposals that the user
+chose (2027-01-01): `grid-final-board@a63d4b3`, branch `proposals/bundle-9`, named "proposal" below. As before, the task that builds each part measures its values on the named scenes and writes them as rows
+of the token table below; nothing is guessed ahead of the measurement. From then on [SaaS App-State Surfaces](#saas-app-state-surfaces) (`DP-SAAS-01`: SA-3 to SA-6; `DP-BACKUP-01`: BK-4 to BK-7) no longer describes that part.
+- **The state frame** `data-surface="state"`: the faint cells, the 52px tile with its icon or the loader, the title, the reason, the buttons (probes `states/loading`, `load-net`, `deleted`, `cand-error`, `cand-404`, `unav`); the Turnstile widget in its place (`states/security`).
+- **The sign-in buttons,** one part for the frame and the guest's window: one under the other, GitHub first, the icon at the left, the loader at the right; 280px wide in the frame (probes `states/exp-account`, `exp-guest`, `account/guest`, `guest-leaving`). General icons until R22.
+- **개인정보 처리방침** in small grey, and its balloon (probes `account/guest-info-*`, `states/exp-info-*`).
+- **The narrow notice:** the picture, the text, the button over the whole width, the language under it (probes `narrow/pic-*`, `pic-shared-*`, `pic-copied-*`; proposal `options/b9-lang/narrow`).
+- **Wide cells:** a fourth form of the cards ([Responsive Grid Node Tokens](#responsive-grid-node-tokens)).
+- **The path's current project** `data-part="crumb"`, `aria-expanded`: icon, name, `▾` (probes `grid/project-crumb`, `project-crumb-drag` for the path around it). The board does not draw it; the user chose it on a sketch (2026-12-26) and sees it at its stage.
+- **The account window** `data-surface="dialog"`, `data-kind="account"`: 560px wide and 120px from the top, closer in a low window, its title and `×` fixed while the steps change (probes `account/signed`, `bk-*`, `rs-*`, `del-*`, `key-focus`).
+  The lamp breathes while a backup is read or runs, and stands still under reduced motion. The last line with the globe and the segmented choice (proposal `options/b9-lang/signed`, `guest`).
+- **Its two questions** take the list, the buttons and the words of "Parts (Phase 74, the questions)" at 560px (proposal `options/b9-account/delete`, `restore`); they win over `del-confirm` and `rs-confirm`. The width of 480px that Task 379 leaves them goes.
+- **The list of backups** (probes `account/rs-list`, `rs-loading`, `rs-failed`, `rs-empty`), without a time on a daily row.
+- **The two ways** `data-slot="question-ways"`: 440px, two rows with an icon in a tile, a name, a line under it and `›`; no red (proposal `options/b9-existing/b`). The second window, about an account never used, has the same look.
+- **The deletion-grace dialog and the restoring screen** (probes `states/grace*`, `restoring*`): the count in a box of fixed height.
+- Not compared: `account/dot-red`, `dot-yellow` (the marks of Phase 70), `states/toast-limit` (an older sentence); `states/unav-plus` without its menu.
 
 **Project icons (from Phase 64).** The default theme draws its own 37 icons, taken
 from the board as assets (`CLAUDE.md` References; mockup DECISION "Node icons"), and
@@ -2685,6 +2703,8 @@ windows").
   keeps its size. A step changes values of `--card-*`, `--task-*`, `--new-*`, `--due-mark-*` and the ground of the `…`, never what
   the card says. The values are rows of the token table.
 - **A card fills its cell**, so it has no size of its own.
+- **A wide form** (from Phase 81): in a cell at least 120px wide the contents are 1.25 times the full form, a project's drawing 62.5px and its title 15px, a task's text alike. How many cells a task covers and the
+  sidebar stay (user, 2026-11-17; probes `grid/home-w2560`, `project-w2560`). In a cell too low for it the height's steps win.
 
 The cards of the Ideas page's maps stand in no cell. They keep the fixed `--grid-node-*`
 (card 6.15rem, icon 2rem, title 1.4rem and its paddings) until that page's phase.

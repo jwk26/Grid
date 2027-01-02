@@ -54,6 +54,34 @@ export function buildBoardUrl(
   return { url: root, viewport: { width: 1920, height: 960 }, at1920: true };
 }
 
+/** The board's items that a guest can have: `VARIANTS` of board-data.js. */
+export const VARIANTS = ["rest", "long", "sep-child", "parent-arch", "days"];
+/** What local Supabase allows in an hour (`supabase/config.toml`). */
+const MAX_GUESTS = 30;
+export type Guest = { variant: string | null };
+type Planned = { label: string; scene: { variant?: string; ownGuest?: boolean } };
+
+/**
+ * The guests that a run needs and which one each job opens (`guestOf`, by the job's place): one for the plain
+ * demo, one for each variant of the board's items, and one of its own, at each width, for a scene that writes.
+ */
+export function planGuests(jobs: readonly Planned[]): { guests: Guest[]; guestOf: number[] } {
+  const keys: string[] = [];
+  const guests: Guest[] = [];
+  const guestOf = jobs.map(({ label, scene: { variant = null, ownGuest = false } }) => {
+    if (variant !== null && !VARIANTS.includes(variant)) throw new Error(`${label}: no variant "${variant}" (${VARIANTS.join(", ")})`);
+    if (typeof ownGuest !== "boolean") throw new Error(`${label}: \`ownGuest\` is true or false`);
+    const key = JSON.stringify([variant, ownGuest ? label : null]);
+    if (!keys.includes(key)) {
+      keys.push(key);
+      guests.push({ variant });
+    }
+    return keys.indexOf(key);
+  });
+  if (guests.length > MAX_GUESTS) throw new Error(`${guests.length} guests in one run; local Supabase allows ${MAX_GUESTS} an hour. Name fewer scenes`);
+  return { guests, guestOf };
+}
+
 /** `{<title path>}` placeholders take the fixture's ids (board-data.js `ids`). */
 export function expandMainPath(template: string, ids: Record<string, string>): string {
   return template.replace(/\{([^}]+)\}/g, (_, key: string) => {

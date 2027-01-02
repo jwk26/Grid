@@ -4,7 +4,7 @@ import { connect, withActor } from "./helpers/db";
 import {
   TABLE_KEYS, abortRestore, ageRestore, authedUser, beginRestore, commitAs, exportOf, fingerprintOf, owner, restoreAs, stageRestore, stagingRow, verdictOf,
 } from "./helpers/restore";
-import { account, call, grow, pass } from "./helpers/lifecycle";
+import { account, addBit, addNode, call, grow, pass } from "./helpers/lifecycle";
 import { seedAccount, type SeededAccount } from "./helpers/seed";
 import { createTestUser, signedInClient, type TestUser } from "./helpers/users";
 
@@ -114,6 +114,46 @@ describe("restore_account()", () => {
       const after = await live(u.id);
       for (const key of TABLE_KEYS) expect(withoutVersion(after[key]), key).toEqual(withoutVersion(backup[key]));
       expect(await fingerprintOf(u.id)).toBe(backup.fingerprint);
+    } finally {
+      await db.end();
+    }
+  });
+
+  // Task 337 (SCHEMA Hook 10): an old file brings no task and no idea back that was archived on its own.
+  it("leaves out what a file holds archived on its own, corrects what of it is in Trash, and leaves another account's alone", async () => {
+    const [{ u, seed }, other] = [await freshUser("ra-lone"), await freshUser("ra-lone-other")];
+    await owner("update app.bits set archived_at = 5 where user_id = $1", [other.u.id]);
+    const theirs = await live(other.u.id);
+    const db = await connect();
+    try {
+      const i = await grow(db, u.id, [["filed", null], ["paper", "filed", "bit"], ["early", "filed", "bit"], ["tray", "filed", "bit"], ["home", null], ["bin", "home", "bit"]]);
+      const inbox = await addNode(db, u.id, { systemRole: "inbox", x: 17, y: 8 });
+      const idea = await addBit(db, u.id, { parentId: inbox, x: 0, y: 0, archivedAt: 9_000 });
+      const at = (id: string, table: string, archived: number, deleted: number | null) => db.query(`update app.${table} set archived_at = $2, deleted_at = $3 where id = $1`, [id, archived, deleted]);
+      await at(i.filed, "nodes", 100_000, null);
+      await at(i.paper, "bits", 100_000, null);
+      await at(i.early, "bits", 94_999, null);
+      await at(i.tray, "bits", 94_999, 200_000);
+      await at(i.bin, "bits", 9_000, 200_000);
+      // The seeded task, with its step, its row and its candidate, in a live project.
+      await at(seed.bitId, "bits", 9_000, null);
+      const file = await exportOf(u.id);
+      for (const _again of [1, 2]) {
+        const id = await stageFor(u, file);
+        expect((await restoreAs(u, id, await fingerprintOf(u.id))).status).toBe("applied");
+        await ageRestore(u.id, id, 11 * 60_000);
+        const after = await live(u.id);
+        const bits = withoutVersion(file.bits).filter((b) => ![i.early, idea, seed.bitId].includes(b.id as string))
+          .map((b) => ({ ...b, archived_at: b.id === i.tray ? 100_000 : b.id === i.bin ? null : b.archived_at }));
+        expect(withoutVersion(after.bits)).toEqual(bits);
+        expect(withoutVersion(after.nodes)).toEqual(withoutVersion(file.nodes));
+        for (const key of ["chunks", "scratch_breakdowns", "staged_candidates"] as const) expect(after[key], key).toEqual([]);
+        expect(await fingerprintOf(u.id)).not.toBe(file.fingerprint);
+        // Once for the restore, and once for the correction.
+        const version = (id: string) => after.bits.find((b: Payload) => b.id === id).version;
+        expect(version(i.tray) - version(i.paper)).toBe(_again);
+      }
+      expect(await live(other.u.id)).toEqual(theirs);
     } finally {
       await db.end();
     }

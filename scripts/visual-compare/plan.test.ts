@@ -233,3 +233,28 @@ describe("fillSnapshot (Task 326)", () => {
     expect([cellsOf(home, null).length, new Set(cellsOf(home, null)).size, home.bits]).toEqual([162, 162, snapshot.bits]);
   });
 });
+
+describe("planGuests (Task 339)", () => {
+  const job = (label: string, scene: { variant?: string; ownGuest?: boolean } = {}) => ({ label, scene });
+  it("gives the scenes of one variant one guest, in the order of first use, and none a variant's that names none", async () => {
+    const { planGuests } = await import("./plan.ts");
+    const plan = planGuests([job("home@1"), job("rest@1", { variant: "rest" }), job("home@2"), job("long@1", { variant: "long" }), job("menu@1", { variant: "rest" })]);
+    expect(plan.guests.map((guest) => guest.variant)).toEqual([null, "rest", "long"]);
+    expect(plan.guestOf).toEqual([0, 1, 0, 2, 1]);
+  });
+  it("gives a scene that writes a guest that no other one sees, at each width, with or without a variant", async () => {
+    const { planGuests } = await import("./plan.ts");
+    const writes = { variant: "rest", ownGuest: true };
+    const plan = planGuests([job("rest@1", { variant: "rest" }), job("restored@1", writes), job("restored@2", writes), job("rest@2", { variant: "rest" }), job("trash@1", { ownGuest: true }), job("home@1")]);
+    expect(plan.guests.map((guest) => guest.variant)).toEqual(["rest", "rest", "rest", null, null]);
+    expect(plan.guestOf).toEqual([0, 1, 2, 0, 3, 4]);
+  });
+  it("refuses an unknown variant, an `ownGuest` that is no yes or no and more guests than an hour allows, before anything is made", async () => {
+    const { planGuests } = await import("./plan.ts");
+    for (const variant of ["", "Rest"]) expect(() => planGuests([job("a@1", { variant })])).toThrow("a@1");
+    const own = (n: number) => Array.from({ length: n }, (_, i) => job(`s${i}@1`, { ownGuest: true }));
+    expect(planGuests(own(30)).guests).toHaveLength(30);
+    expect(() => planGuests(own(31))).toThrow("31 guests");
+    expect(() => planGuests([job("a@1", { ownGuest: "yes" as never })])).toThrow("a@1");
+  });
+});

@@ -87,6 +87,9 @@ const CALLS: Record<string, () => string> = {
   restore_account: () => `public.restore_account(${uuid()}, 'x')`,
   restore_node: () => `public.restore_node(${uuid()}, ${RESERVED})`,
   undo_trash_node: () => `public.undo_trash_node(${uuid()}, 1)`,
+  undo_restore: () =>
+    `public.undo_restore('${JSON.stringify(((id) => ({ state: "trash", id, nodes: [{ id, parent_id: null, x: 0, y: 0, deleted_at: 1, archived_at: null }], bits: [] }))(randomUUID()))}'::jsonb)`,
+  undo_archive_node: () => `public.undo_archive_node(${uuid()}, 1)`,
   set_favorite: () => `public.set_favorite(${uuid()}, 0)`,
   save_breakdown: () => `public.save_breakdown(${uuid()}, 1, 'a', 1, 'b', 1)`,
   save_scratch_title: () => `public.save_scratch_title(${uuid()}, 1, 'a', 'b')`,

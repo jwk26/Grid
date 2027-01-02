@@ -46,6 +46,8 @@ export type Rejection = {
   code: string;
   table?: string;
   limit?: number;
+  /** With `grid_full` from `unarchive_node()` and `undo_archive_node()`: the full Grid is Home. */
+  home?: true;
   deletion_requested_at?: number;
   server_now?: number;
 };
@@ -408,9 +410,9 @@ export class SnapshotStore {
   // A write with no pending effect: the view stays at the base until the answer's `changes` reach
   // it (server-confirmed, Phase 45). Same send chain, timeout, unknown outcome and refetch rules
   // as `write`. `key` names the chain: the target record, the Scratch of an Inbox command, or one
-  // account key.
-  command(args: { key: string; send: SendRequest }): Promise<WriteOutcome> {
-    return this.enqueue([args.key], [], args.send);
+  // account key. Several keys and `holds` are as in `write`.
+  command(args: { key: string | readonly string[]; send: SendRequest; holds?: string }): Promise<WriteOutcome> {
+    return this.enqueue(typeof args.key === "string" ? [args.key] : args.key, [], args.send, args.holds);
   }
 
   private enqueue(

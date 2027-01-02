@@ -83,7 +83,7 @@ Execution plan mode: scaled
 > passes), closed on 2027-01-01 and 2026-12-29, side by side, both after Phase 68; planned while 68 was open, an exception
 > (user), and matched with it once it had closed (2026-12-28). See
 > [Visual Stage Bundle 6 — Phases 70–71](#visual-stage-bundle-6--phases-7071).
-> Bundle 8 (2026-12-31) is Phases 72 (Tasks 335–340, db lane: undoing a restore, nothing archived on its own), beside
+> Bundle 8 (2026-12-31) is Phases 72 (Tasks 335–340, db lane: undoing a restore, nothing archived on its own; closed on 2027-01-01), beside
 > Phase 70, then 73 (Tasks 341–349 and 359, app lane: the Archive screen) and 74 (Tasks 350–358, app lane: the Trash screen); planned
 > while Phase 70 was open and before the Calendar, the third exception (user). See
 > [Visual Stage Bundle 8 — Phases 72–74](#visual-stage-bundle-8--phases-7274).
@@ -95,6 +95,9 @@ Execution plan mode: scaled
 > Ideas page, writing and splitting, with 403 and 404; after 73 and 74) and 79 (Tasks 395–402 and 405, app lane: placing and finishing; after 77 and 78); planned before bundles 7 and 8 were built, the
 > fifth exception (user). With it Phase 74 got Tasks 379 and 380, the question windows of the whole app. See
 > [Visual Stage Bundle 9 — Phases 77–79](#visual-stage-bundle-9--phases-7779).
+> Bundle 10 (2027-01-01) is Phases 80 (Tasks 406–409, 427 and 428, db lane: the demo items at a first sign-up, what a backup holds, what waited for Phase 73; after the deploy of 73), 81 (Tasks 410–416, app lane: the state screens, the narrow and the
+> wide window, the path; after 73) and 82 (Tasks 417–426 and 429, app lane: the account; after 74, 80 and 81); planned before bundles 7 to 9 were built, the sixth exception (user). See
+> [Visual Stage Bundle 10 — Phases 80–82](#visual-stage-bundle-10--phases-8082).
 > **Phase 41 hotfix (2026-10-15):** Scratch Trash and post-Phase-34 Inbox
 > corrections, Tasks 209–212, from
 > [DECISION](brainstorming/2026-10-15-scratch-trash-hotfix/DECISION.md). It
@@ -215,9 +218,10 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 5 | `COMPLETED` (2026-12-28) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) ran side by side, both closed and archived (2026-12-26); Phase 68 (Tasks 315–318, 321, 322 and 334, app lane), which waited for both, closed and archived (2026-12-28). Bundle 6 follows. |
 | Trash and Archive side line | `COMPLETED` (2026-12-27) | Phase 69 (Tasks 319–320, db lane), beside Phase 68, closed and archived (2026-12-27). |
 | Visual stage bundle 6 | Completed (planned 2026-12-27; matched with Phase 68 as it closed, 2026-12-28) | Phase 70 (Tasks 323–329, 332 and 333, app lane) and Phase 71 (Tasks 330–331, db lane) ran side by side. Phase 68, for which both waited, is closed. Phase 71 closed and archived (2026-12-29), Phase 70 too (2027-01-01). |
-| Visual stage bundle 8 | Planned (2026-12-31) | Phase 72 (Tasks 335–340, db lane) is open since 2027-01-01; Phase 70, beside it, has closed. Phase 73 (Tasks 341–349 and 359, app lane) waits for 70 and 72 and is matched with them first; Phase 74 (Tasks 350–358, app lane) waits for 73. Phase 75 is the next app phase after 70 (user, 2027-01-01); the order of 73 and 76 is open. |
+| Visual stage bundle 8 | Planned (2026-12-31) | Phase 72 (Tasks 335–340, db lane) closed and archived (2027-01-01), after Phase 70, which ran beside it. Phase 73 (Tasks 341–349 and 359, app lane) waited for both and is matched with them first; Phase 74 (Tasks 350–358, app lane) waits for 73. Phase 75 (bundle 7) is the next app phase after 70 (user, 2027-01-01); whether 73 or 76 comes after it the user decides. |
 | Visual stage bundle 7 | Planned (2027-01-01) | Phase 75 (Tasks 360–365 and 377, app lane), which waited for Phase 70 alone and was matched with it first, is open since 2027-01-01, beside Phase 72. Phase 76 (Tasks 366–376 and 378, app lane) waits for 75. Neither needs Phase 73, nor does 73 need them. |
 | Visual stage bundle 9 | Planned (2027-01-01) | Phase 77 (Tasks 381–382, db lane) waits for Phase 72 alone. Phase 78 (Tasks 383–394, 403 and 404, app lane) waits for 73 and 74 and is matched with them first; its Tasks 394 and 404 wait for 77 too. Phase 79 (Tasks 395–402 and 405, app lane) waits for 77 and 78. |
+| Visual stage bundle 10 | Planned (2027-01-01) | Phase 80 (Tasks 406–409, 427 and 428, db lane) waits for the deploy of Phase 73 and for 72 and 77. Phase 81 (Tasks 410–416, app lane) waits for 73. Phase 82 (Tasks 417–426 and 429, app lane) waits for 74, 80 and 81. Each app phase is matched with the code first. Task 426, and 425 with 429 and 426, can be left out. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -334,7 +338,7 @@ Visual stage bundle 6, side by side, both after [Phase 68 Final Close]:
   330, 331  Phase 71 (db lane; completed 2026-12-29)
 
 Visual stage bundle 8, 72 beside 70, then 73, then 74:
-  335→336, 337, 338, 339, 340  Phase 72 (db lane; in this order; 339 also after 337)
+  335→336, 337, 338, 339, 340  Phase 72 (db lane; completed 2027-01-01)
   [Phase 70 Final Close]+[Phase 72 Final Close]→341→342→343, 342→344, 341→359, 343+344→346→347, 347+359→348→349, 345  Phase 73 (app lane)
   →379, 350, 351, 379+350→380, 350+351+380→352→353→354→355→356→357→358  Phase 74 (app lane)
 
@@ -346,6 +350,11 @@ Visual stage bundle 9, 77 after 72 beside any app phase; 78 after 73 and 74, the
   [Phase 72 Final Close]→381, 382  Phase 77 (db lane; in this order)
   [Phase 73 Final Close]+[Phase 74 Final Close]→383→384→403→385→386→404→387, 386→390, 388, 389, 387+388+389+390→391→392→393→394  Phase 78 (app lane; 394 and 404 also after [Phase 77 Final Close]; without it 387 goes on after 386, and 404 comes last)
   [Phase 77 Final Close]+[Phase 78 Final Close]→395→396→397→398→399→405→400→401→402  Phase 79 (app lane)
+
+Visual stage bundle 10, 80 after the deploy of 73; 81 after 73, then 82:
+  [Phase 73 deployed]+[Phase 72 Final Close]+[Phase 77 Final Close]→406, 407→408, 427, 409, 428  Phase 80 (db lane; in this order)
+  [Phase 73 Final Close]→410→411→412→413, 414, 416, 415  Phase 81 (app lane; 413 to 416 after 412)
+  [Phase 74 Final Close]+[Phase 80 Final Close]+[Phase 81 Final Close]→417→418→419→420→421→423→424, 419→422, 423→425→429→426  Phase 82 (app lane; worked as 417 to 425, 429, 426; 426, or 425, 429 and 426, can be left out)
 
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
@@ -404,7 +413,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 69 | db | Completed | [What Trash and the Archive keep](execution-plan/archive/phase-69.md) | 319–320 | Accepted and archived (2026-12-27); four migrations on production at the close; Phase 63 mi-1 for `internal.lock_tree()` and `internal.lock_purge()`; mi-1, mi-2, mi-3, mi-5 and mi-6 carried in `Issues_Deferred.md`. |
 | Phase 70 | app | Completed | [Visual stage bundle 6: the sidebar, the Favorites and the theme window](execution-plan/archive/phase-70.md) | 323–329, 332, 333 | Accepted and archived (2027-01-01); no migration; Phase 60 mi-40, Phase 67 mi-13 and the Calendar's dot of Phase 67 Task 310 closed; mi-7 (Phase 78), mi-8, mi-11 and mi-12 (the account phase) and mi-10 (before the link) deferred. |
 | Phase 71 | db | Completed | [Visual stage bundle 6: a step's place with its date, and the last lock passes](execution-plan/archive/phase-71.md) | 330–331 | Accepted and archived (2026-12-29); two migrations on production at the close; Phase 56 mi-1 and Phase 63 mi-1 closed; mi-1 (for the Calendar phase) and mi-2 (for the next DB-lane phase) carried in `Issues_Deferred.md`. |
-| Phase 72 | db | Planned | [Visual stage bundle 8: undoing a restore, and nothing archived on its own](#phase-72--undoing-a-restore-and-nothing-archived-on-its-own) | 335–340 | Waits for Phase 71 (closed 2026-12-29), so for nothing; open since 2027-01-01. Four migrations (335, 336, 337, 340). |
+| Phase 72 | db | Completed | [Visual stage bundle 8: undoing a restore, and nothing archived on its own](execution-plan/archive/phase-72.md) | 335–340 | Accepted and archived (2027-01-01); four migrations on production at the close; Phase 69 mi-2 and Phase 71 mi-2 closed; mi-3 closed by the count of the close; mi-1, mi-2, mi-5 and mi-7 (Phase 73, but for mi-1) and mi-4 (Phase 74) carried in `Issues_Deferred.md`. |
 | Phase 73 | app | Planned | [Visual stage bundle 8: the Archive screen](#phase-73--the-archive-screen) | 341–349, 359 | Waits for Phases 70 and 72, closed and merged, and is matched with both before its first task. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 74 | app | Planned | [Visual stage bundle 8: the Trash screen](#phase-74--the-trash-screen) | 350–358, 379, 380 | Waits for Phase 73, closed and merged; not for the Calendar's phases. Tasks 379 and 380 are the question windows of the whole app (user, 2027-01-01). No migration. |
 | Phase 75 | app | Planned | [Visual stage bundle 7: the Calendar's rules](#phase-75--the-calendars-rules) | 360–365, 377 | Waits for Phase 70 (closed 2027-01-01) and was matched with it; not for 72 or 73. Open since 2027-01-01. Never open together with another app phase unless the user decides it. No migration. |
@@ -412,6 +421,9 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 77 | db | Planned | [Visual stage bundle 9: an idea kept as done, and candidates that stay](#phase-77--an-idea-kept-as-done-and-candidates-that-stay) | 381–382 | Waits for Phase 72 alone, closed and merged; beside any app phase, deployed before or after 73. Two migrations. |
 | Phase 78 | app | Planned | [Visual stage bundle 9: the Ideas page, writing and splitting](#phase-78--the-ideas-page-writing-and-splitting) | 383–394, 403, 404 | Waits for Phases 73 and 74, closed and merged, and is matched with the code before its first task; Tasks 394 and 404 also for 77. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 79 | app | Planned | [Visual stage bundle 9: the Ideas page, placing and finishing](#phase-79--the-ideas-page-placing-and-finishing) | 395–402, 405 | Waits for Phases 77 and 78, closed and merged. Never open together with another app phase unless the user decides it. No migration. |
+| Phase 80 | db | Planned | [Visual stage bundle 10: demo items at a first sign-up, what a backup holds, the old archive functions](#phase-80--demo-items-at-a-first-sign-up-what-a-backup-holds-and-the-end-of-the-old-archive-functions) | 406–409, 427, 428 | Waits for Phase 73, closed, merged and deployed, and for 72 and 77; beside any app phase. The first DB-lane phase opened after that deploy. Five migrations and the Edge Function. |
+| Phase 81 | app | Planned | [Visual stage bundle 10: the state screens, the narrow and the wide window, the path](#phase-81--the-state-screens-the-narrow-and-the-wide-window-the-path) | 410–416 | Waits for Phase 73, closed and merged, and is matched with the code before its first task. Never open together with another app phase unless the user decides it. No migration. |
+| Phase 82 | app | Planned | [Visual stage bundle 10: the account](#phase-82--the-account) | 417–426, 429 | Waits for Phases 74, 80 (deployed) and 81, closed and merged, and is matched with the code before its first task. Never open together with another app phase unless the user decides it. No migration; manual linking turned on in production by the owner. |
 
 ## Theme Realization Task Sets
 
@@ -1874,13 +1886,14 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 
 | Phase | Lane | Waits for |
 |---|---|---|
-| 72 | db | Phase 71, closed and merged on 2026-12-29, so nothing is left to wait for. No code of 70 is needed. Runs beside 70 |
+| 72 | db | Phase 71, closed and merged on 2026-12-29, so nothing is left to wait for. No code of 70 is needed. Ran beside 70. Closed (2027-01-01) |
 | 73 | app | Phases 70 and 72, both closed and merged: it builds on the rail, the `+` menu and the menu of a Favorite (70), and calls the new store methods (72). Before its first task it is matched with both ("Before Phase 73 starts"). No two app phases are open together unless the user decides it; Phase 75 is the next one after 70 (user, 2027-01-01), and whether this one or Phase 76 comes first the user decides with the tables of bundle 7 ("What Phase 73 and these phases share") |
 | 74 | app | Phase 73, closed and merged: its toasts, the place of an item, the found word and the chip. Not the Calendar's phase |
 
 - **Shared files of 70 and 72:** `docs/`, and in `src/` `src/lib/db/supabase-store.ts`, `datastore.ts`, `supabase-calls.ts` and
   `src/lib/dev/state-switch.ts` with their tests, at other places: what is left of 70 (Tasks 325 to 329 and 333) writes no store
-  method. 72 changes how an unknown outcome of a restore, a delete and Empty Trash ends, which no task of 70 leans on. The phase that merges second
+  method. In `scripts/visual-compare/` both change `run.mjs`, `plan.ts`, `plan.test.ts` and `maps/README.md` (70 with the scenes of its
+  tasks, 72 in Task 339). 72 changes how an unknown outcome of a restore, a delete and Empty Trash ends, which no task of 70 leans on. The phase that merges second
   takes `main`, runs `pnpm install` and runs its full gate again.
 - **What 72 changes under 70 in the shared database:** tasks and ideas archived on their own are gone, which today's Archive listed. No scene of 70
   shows them. 70's code runs on either schema.
@@ -1896,198 +1909,15 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
   below, with the choices at the top of its `PROPOSALS-8.md`; the chip on Trash is `grid-final-board@27d8668`, branch `proposals/bundle-7`. They are compared by eye.
   Where an older scene of the board shows something else, the proposal or the later decision wins.
 
-## Phase 72 — Undoing a restore, and nothing archived on its own
+## Phase 72 — Completed / Archived
 
-DB lane, branch `phase-72/undo-restore`, after Phase 71 and beside Phase 70. A restore and an archive can be undone, with the dates that were; tasks and ideas
-archived on their own go; the store tells what became of a restore or a delete whose answer was lost; the last three functions check what they locked. No screen
-changes, but that today's Archive no longer lists such tasks and ideas; the two new functions have no production caller until Phase 73.
-
-In the examples 집안일 is a project on Home, 이사 a project inside it, 이사 업체 비교 a task inside 이사.
-
-**Task order:** 335 → 336 → 337 → 338 → 339 → 340. 336 leans on 335 (both change `internal.restore_tree()`) and 339 on 337; what the Archive waits for comes first. Six tasks, no user
-visual judgment. 340 can be left out without touching the others, if the time is short (user, 2026-12-31); its row in `Issues_Deferred.md` then stays.
-
-### Shared rules for every Phase 72 task
-
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on every task, on the first local database, under its hold file.
-- **SQL:** the SQL function checklist (PLANNING_STANDARD §6), cross-account, concurrency and change-set tests, refusal tests that send the refused request, and an
-  `expert` review before acceptance. Each changed body is taken from `pg_get_functiondef()` after a reset, not from migration text, which later migrations may have redefined.
-- **Expand:** the code on `main`, open tabs and a rollback call these functions as today and read the same keys; an added key in `result` changes nothing for them. Each changed
-  public function is called once through the REST endpoint with the arguments that `src/lib/db/supabase-calls.ts` on `main` sends. An `internal` function whose arguments
-  change is dropped in its old form in the same migration.
-- **A new client function** is named in the three places of the suites: `helpers/function-cases.ts`, `coverage.db.test.ts`, `delete-my-account.db.test.ts` (LEARNINGS, Phase 69).
-- **Trees, not single rows:** states are made by the real functions on three levels, compared with the rule written once more apart from the SQL. After every step on a made-up tree: no
-  item is live under one in the Archive; no item that is not in Trash lies under one in Trash, but for a Node archived on its own and what is below it; every item in Trash under an archived Node has an `archivedAt`; no Bit is archived on its own (Task 337 on); every item in Trash can be restored unless its Grid is full. A test sets the times itself, since two within 5 seconds count
-  as one.
-- **Migrations:** each task writes its own, so that each can be accepted alone.
-- **Time:** the changed calls on the limit-sized account, old and new in turn in one run (LEARNINGS, Phase 71).
-- **Production close** (CLAUDE.md §Workflow Production and Backup): after the user's approval of the deploy, between 00:00 and 16:30 UTC, early in that window: (1) confirm that the previous
-  17:00 UTC run succeeded for every backup target and record the kept date; (2) run `internal.dispatch_backups()` once and confirm every target; (3) read the counts of what Task 337 will delete
-  and what it will correct in Trash (`supabase/tests/fixtures/lone-archives-count.sql`) and **write them into the ledger, without titles or account ids and without asking** (user, 2026-12-29); (4) the
-  migrations in one push (`db push --skip-vault`), the counts again, now 0, then the Security Advisor read: two new results expected, `undo_restore()` and `undo_archive_node()`, in the accepted
-  class `authenticated_security_definer_function_executable`; (5) the merge. No Edge Function and no secret changes. A push that stops after some of the files is no broken state, since none leans on a later one; the rest is pushed before
-  the merge, and a count that is not 0 stops the close, unless every such row is an idea that was archived after the push (the exception of PLANNING_STANDARD §6). After the merge, a short check signed in on the deployed code: a test project archived and restored, sent to Trash and restored, a test task deleted for good, the Archive
-  without single tasks, no console error. The ledger records each step's time, counts and result.
-
-### Task 335: [ ] The Undo of a restore, with the dates that were
-
-**Files and actions:**
-- A new migration, by SCHEMA Hook 5, "The Undo of a restore":
-  - `internal.restore_tree()` also returns, for each row that it brings back, how it stood before; `restore_node()`, `restore_bit()` and `unarchive_node()` put it into `result.undo`. A call that writes nothing has no such key.
-    `undo_trash_node()` and `unarchive_bit()` answer as before.
-  - `undo_restore(p_undo jsonb)`, for both states. What a move to Trash or an archive takes along stands in `internal.trash_ids()` and in the body of `archive_node()`; the rule is called, not written again. For an idea the staged candidates go as in
-    `trash_scratch()`, by one shared statement.
-- `src/lib/db/supabase-calls.ts`, `datastore.ts`, `supabase-store.ts`, `command-schemas.ts` and tests: `restoreNode()`, `restoreBit()` and `unarchiveNode()` return the undo value, or `null`, with whether the item went to Home; `undoRestore(undo)`, server-confirmed, on the chain of the item, with
-  its verdict: the item has its former time again. The value is handed back as it came and never written anywhere.
-- `src/lib/dev/state-switch.ts`: `undoRestore` joins the injectable writes; `database.types.ts` (generated).
-- `supabase/tests/undo-restore.db.test.ts` (new), `undo-restore-races.db.test.ts` (new), `change-set.db.test.ts` and the three places.
-
-**Dependencies:** this phase's lifecycle gate.
-
-**Needs of the user:** nothing.
-
-**Authority:** SCHEMA Hooks 1, 4, 5, 6, 10, 11 and 12, Locks, Result envelope; CLAUDE.md Rules 2, 6, 7, 9 and 10; PLANNING_STANDARD §6; DECISION "Visual stage bundle 8".
-
-**Visual reference:** none.
-
-**Observable acceptance:** none on screen. From a test on the real store: 이사 with 2 days left in Trash, restored and undone, has 2 days left again; 이사 업체 비교, restored out of 이사 and 집안일 in Trash, is undone
-with both projects, and a later restore of 집안일 brings everything that it would have brought; 이사, archived on 2024-03-10 and restored to Home since 집안일 is in Trash, is undone and has that day and its place under 집안일 again.
-
-**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 72, that are this task's, written out here:
-- **Each way back** and its Undo: into its Grid, own cell and another; with one and two trashed projects above; an item inside, a project and a task; a project from the Archive back to its Grid and to Home, the project above in Trash, in the Archive and deleted
-  for good; from Trash into the Archive, and into an archived project; an idea with rows. After each the account equals the one before the restore but for `version`, `mtime` and Favorites, and one more restore of the item, and of the project above it, brings the same items as without the two.
-- **Meanwhile:** something made, moved in, moved out, trashed, archived, unarchived or deleted for good, in the item, in a project above that came back, and beside it; a second item restored into the same project before the Undo of the first, both Undos in both orders (the first one first: the project stays, empty; the second one first: it goes back with the first); **by name:** 고정비, archived and then trashed, tasks b and c restored out of it one after the other, the Undo of b, after which 고정비 and c are in the Archive;
-  집안일 restored from the Archive, its task b sent to Trash, the Undo, after which b is in Trash with an `archivedAt` and can be restored into 집안일; 집안일 with 이사 inside restored from Trash, and once from the Archive, then 이사 archived, the Undo, after which 이사 has its own cover and its new date; the item
-  itself moved, trashed again, archived, deleted; the former parent moved, moved to a level that leaves no room, moved into the item, restored, deleted; a Favorite set; an idea with a new candidate.
-- **Values:** `undo` null, no object, without `id`, with a time below 0, in the future, null for the named state, an unknown state, an id twice, `state: "archive"` with a Bit as `id` and with a Bit's time an hour from its Node's, another account's id, a system Node, a Chunk's id, 1,000 entries; the same call twice; `invalid_input`, `invalid_target`, `not_found` and `applied` without a write, each with nothing written.
-- **30 days:** a former time older than 30 days, then the cleanup.
-- **All:** every written row's `version` raised once and in `changes`, proven once by leaving a row out; cross-account; against a trash, a restore, an archive, an unarchive, a permanent delete, Empty Trash, the cleanup, a create inside, a move, `set_favorite()`, a Stage of the idea and
-  `restore_account()` on one tree, in both orders, with no deadlock beyond those that SCHEMA Locks names; the calls of the deployed code; the time on the limit-sized account.
-- **The store:** answered, refused, unknown (kept, not kept, unsettled), offline, an account left before the answer. The `expert` review.
-
-**Commit message:** `feat(db): a restore can be undone with the dates that were`.
-
-### Task 336: [ ] The Undo of an archive
-
-**Files and actions:**
-- A new migration, by SCHEMA Hook 11, "The Undo of an archive": `undo_archive_node(p_id, p_archived_at)`, on `internal.restore_tree()` and `internal.lock_restore()`: the walk up takes every archived Node to the first live one, each with the members of its own window; a parent in Trash
-  leads to Home. `internal.top_in_state()` keeps its rule for the restores. The locks are those of the topmost Node that comes back (SCHEMA Locks).
-- `src/lib/db/supabase-calls.ts`, `datastore.ts`, `supabase-store.ts` and tests: `undoArchiveNode(id, archivedAt)`, which also tells whether the project went to Home, with its verdict (the Node is neither in the Archive nor in Trash); `state-switch.ts`: refused with
-  `grid_full` or `invalid_target`; `database.types.ts` (generated).
-- `supabase/tests/undo-archive.db.test.ts` (new), `restores-races.db.test.ts`, `change-set.db.test.ts` and the three places.
-
-**Dependencies:** Task 335.
-
-**Needs of the user:** nothing.
-
-**Authority:** SCHEMA Hooks 1, 8, 10, 11 and 12, Internal functions (Cell picking), Locks; CLAUDE.md Rules 2, 7, 9 and 10; DECISION "Visual stage bundle 8" (user, 2026-12-31).
-
-**Visual reference:** none.
-
-**Observable acceptance:** none on screen. From a test on the real store: 이사 is archived, then 집안일; the Undo of 이사 brings 집안일 back with everything in it and 이사 in its own cell there, and the Undo of 집안일 afterwards writes nothing; with 집안일 in Trash the Undo of 이사 puts it on Home and says so.
-
-**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 72, that are this task's: 이사 alone, on each level, with projects, tasks and something in Trash inside; 집안일 archived after it by more and by less than 5 seconds, before it, and the project above 집안일 too; 집안일 in Trash, archived and then in Trash,
-deleted for good, moved meanwhile; both Undos in both orders; an own cell free, taken, the left half full, the Grid full, Home full, a full Grid one level up, each `grid_full` with nothing written; live already, archived again later, in Trash; a time that is null, below 0 or another's; no Bit archived under a live Node in any of these;
-every written row's `version` raised once and in `changes`; cross-account; against a trash, an archive, `restore_node()`, `unarchive_node()`, a permanent delete and the cleanup of 집안일, a create in the cell of 이사 and in another cell of 집안일, `set_favorite()`, another Undo and `restore_account()`, in both orders; the store as in Task 335; the time on the limit-sized account; the `expert` review.
-
-**Commit message:** `feat(db): an archive can be undone, also when the project above went after it`.
-
-### Task 337: [ ] No task and no idea stays archived on its own
-
-**Files and actions:**
-- A new migration, by SCHEMA Hook 10, "No Bit archived on its own": the `internal` function, for one account or for all; its run for every account under the table locks of `20261054000000_archive_repair.sql`; and `restore_account()`, which calls it for the caller after the rows are in. One statement of what counts, shared by all three.
-- `supabase/tests/fixtures/lone-archives-count.sql` (new, read only, no title and no account id): how many tasks and ideas are deleted, with their steps and rows, and how many in Trash are corrected; the condition is the function's own text, since production does not have it at that moment.
-- `supabase/tests/lone-archives.db.test.ts` (new), `restore-account.db.test.ts`, `archive-writes.db.test.ts`, `archive-scratch-commands.db.test.ts`, the made-up trees of `archive-stays.db.test.ts` (their check on every step), `coverage.db.test.ts`.
-- `src/`: nothing. An open tab that still lists such an item gets `not_found`, and the account is read again.
-
-**Dependencies:** this phase's lifecycle gate.
-
-**Needs of the user:** nothing (the deletion is approved: user, 2026-12-29).
-
-**Authority:** SCHEMA Hooks 6, 10 and 12, Account backup (Restore), Locks; CLAUDE.md Rules 7 and 10; PLANNING_STANDARD §6 ("Nothing out of sight", with its exception); DECISION "Visual stage bundle 8".
-
-**Visual reference:** none.
-
-**Observable acceptance:** on an account that holds a task archived by itself, an idea archived from the Ideas page and 이사 archived with its tasks, today's Archive shows 이사 with its tasks alone after the migration; a restore of a backup made before it shows the same; a task archived by itself that is in Trash is
-still there and comes back into its project.
-
-**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 72, that are this task's: a task with steps and an idea with rows and candidates, in the Archive and in Trash, under a live, an archived, a trashed and an archived and trashed project; 5,000 and 5,001 ms from the project's time, both ways round; what was archived with
-its project, on three levels, untouched, its rows equal; a project archived on its own, untouched; two accounts at once; a second run that writes nothing; `version` raised for the corrected rows, no `mtime`; the old state made by the old functions, then the new migrations applied alone (`supabase migration up`, no reset), once by the
-agent and recorded, with the count before and 0 after; `restore_account()` of a file with each of these, and of one without any, whose account then has the file's fingerprint; two restores in a row of an old file, the second with its save; the locks against each write that runs meanwhile; the agent's isolated-browser check of the
-acceptance on today's screens. The `expert` review of the SQL and of what it deletes.
-
-**Before acceptance:** the session recommends `/advise`, since this task deletes users' existing rows.
-
-**Commit message:** `feat(db): only a project is archived; what was archived on its own goes`.
-
-### Task 338: [ ] The store knows what became of a restore or a delete whose answer was lost
-
-**Files and actions:**
-- `src/lib/db/supabase-store.ts` and tests: a verdict after an unknown outcome (SPEC Write feel) for `unarchiveNode()` (neither in the Archive nor in Trash), `hardDeleteNode()` and `hardDeleteBit()` (the row is gone) and `emptyTrash()` (nothing is left of what was in Trash at the press; one that left Trash otherwise counts as gone).
-- `emptyTrash()` reads the account again after every answer, before it resolves, so that a tab that emptied an empty Trash drops what it still lists (Phase 69 mi-2). A read that fails changes nothing of the answer.
-- `src/lib/dev/state-switch.ts`: the unknown outcomes, kept and not kept, for these calls.
-- `supabase/tests/supabase-store.db.test.ts` and `supabase-store-commands.db.test.ts`: the calls of `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and its recovery read go through the RPC and no longer through the store's methods, so that Phase 73 can remove those methods without touching `supabase/`.
-- Today's screens stay: they say what they say, only later, once the read has settled. Their right words come with Phases 73 and 74 (Phase 68 MI-5).
-
-**Dependencies:** this phase's lifecycle gate.
-
-**Needs of the user:** nothing.
-
-**Authority:** SPEC Write feel (Unknown outcome); CLAUDE.md Rule 6; PLANNING_STANDARD §6 (Snapshot discipline); Phase 68 MI-5, Phase 69 mi-2.
-
-**Visual reference:** none.
-
-**Observable acceptance:** with two tabs on Trash, a second tab that empties what the first one has emptied shows an empty Trash.
-
-**Verification:** the full gate; unit tests of each call: answered, refused, unknown and kept, not kept, unsettled (the read failed; the read answered while the request was open), offline, an account left before the answer; Empty Trash with something trashed after the press, and with something restored in another tab; no request sent twice; each verdict proven once by
-taking it away; `pnpm typecheck` stays green with `archiveBit()`, `unarchiveBit()`, `archiveScratch()`, `classifyArchiveScratchRecovery()` and `getScratchArchiveEligibility()` taken out of `DataStore` and what calls them in `src/` left aside (tried once, not committed); the agent's isolated-browser check of the two tabs.
-
-**Commit message:** `feat(store): a lost answer of a restore or a delete is judged by what the account holds`.
-
-### Task 339: [ ] The board's covers and Trash rows as test data
-
-**Files and actions:**
-- `supabase/seed.sql` (local only, `dev` schema): `dev.seed_board_items(p_user uuid, p_variant text)`, executable by `service_role` alone, puts into one local guest what the board draws beside the seed. The app's own functions cannot make such
-  times, and an app-lane phase does not edit `supabase/`. The board's scenes are different states, so there are variants, each `rest` with its own addition:
-  - `rest`: the nine other covers of the Archive with their days (2024-03-10 among them), four of them under a project of the seed, and the eight other rows of Trash with their days left (30, 29, 23, 13, 12, 2 and 0), one of them from the Archive and one an idea with rows; 2024 이사 is among the covers with everything that `archive/read-long` draws, and the seed's 삭제한 소개 초안 gets the board's time, 20 minutes before, so that it is the newest of the nine;
-  - `long`: enough rows of Trash for `trash/long`; `sep-child`: one item deleted earlier inside another; `parent-arch`: an item whose project is archived; `days`: rows with 30, 3, 1 and 0 days left.
-- The names and counts are read from the board at `d32fc5f` and written as data; no code of the board is copied.
-- `scripts/dev-fixtures/board-data.js`, its test and `scripts/visual-compare/maps/README.md`: an option of the fixture that calls it with the local secret key given as an argument, off by default, so that the scenes of other phases keep their data. `scripts/visual-compare/run.mjs`, `plan.ts` and tests: a scene of a map can name its variant; the tool seeds one guest for each variant that a run needs and hands over the local secret key, which it never prints.
-
-**Dependencies:** Task 337, whose rule its rows keep.
-
-**Needs of the user:** nothing.
-
-**Authority:** PLANNING_STANDARD §5.4 (Same data before comparing) and §6 (SQL function checklist, (1)); CLAUDE.md §Workflow (Test data); Phase 57 mi-2.
-
-**Visual reference:** the board's data of `#/archive/default/grid`, `list`, `read-long`, `#/trash/default/rest`, `sep-child`, `parent-arch`, `long`, `inner-before`; nothing is compared.
-
-**Observable acceptance:** a guest seeded with `rest` has ten covers' projects in today's Archive and, in today's Trash, the nine rows of `trash/rest` with their days left; the other variants differ from it by their addition alone.
-
-**Verification:** the full gate; a database test of each variant on a new guest (counts, days, no live item under a trashed or archived one, no Bit archived on its own, no cell used twice) and that no client role can call it; the catalog test that no code outside the local fixture refers to `dev`; the fixture's test; the agent's isolated-browser check of the acceptance.
-
-**Commit message:** `test(fixtures): the board's covers and Trash rows for a local guest`.
-
-### Task 340: [ ] The three placement functions check what they locked
-
-**Files and actions:**
-- A new migration with `create or replace` of `place_direct_breakdown()`, `place_staged_candidate()` and `internal.undo_placement()`, no signature changed: they lock inside one block, take the ids that the lock statements return, and roll the block back when a row is missing or the set has changed; three tries, then `40001`, as `promote_bit_to_node()` since Phase 71 (SCHEMA Locks, Order).
-- `supabase/tests/lock-settling.db.test.ts`; the placement suites stay unchanged and green. `Issues_Deferred.md`: Phase 71 mi-2 closes.
-
-**Dependencies:** this phase's lifecycle gate. No other task leans on it.
-
-**Needs of the user:** nothing, but the word whether it is left out when the time is short.
-
-**Authority:** SCHEMA Locks (Order, Inbox, Restore), Inbox/Triage command functions; PLANNING_STANDARD §6; Phase 71 mi-2.
-
-**Visual reference:** none.
-
-**Observable acceptance:** none on screen. An idea's row placed while the account is restored from a backup is placed in the restored account or refused, and never leaves a task in a project that is trashed at that moment.
-
-**Verification:** the full gate; for each of the three: the set unchanged (one try, the same answer as before, every result code of its suite), changed once and settled, changed three times (`40001`, nothing written), the target project and the idea each deleted and inserted again by `restore_account()` while the call waits; the two effects of Phase 71 mi-2, a `40P01`
-with an Undo into the same project and a live item in a trashed project, each proven once on the old function; against a trash, a move and an archive of the target, in both orders; the operation's own retry and its reconcile function give the same answer as before; the time before and after on the limit-sized account; the old calls through REST; the `expert` review.
-
-**Commit message:** `fix(db): a placement that waited for a restore locks the new rows`.
+Undo and lone-archive Tasks 335–340 are accepted (2027-01-01); their task contracts, the shared rules and the
+completion-time scope are in [the Phase 72 archive](execution-plan/archive/phase-72.md). A restore and an archive
+can be undone with the dates that were; nothing but a project is archived; the store tells what became of a
+restore or a delete whose answer was lost; the board's covers and Trash rows are local test data; the three
+placement functions check what they locked. The two new functions have no production caller until Phase 73. Four
+migrations reached production at the close (ledger, Close). Phase 69 mi-2, Phase 71 mi-2 and mi-3 are closed;
+deferred: mi-1, mi-2, mi-4, mi-5 and mi-7 (rows in `Issues_Deferred.md`).
 
 ## Phase 73 — The Archive screen
 
@@ -2106,7 +1936,7 @@ A step of `/run-phase 73`, before the first task; what it changes in this plan i
 - **The menu's Archive row.** Task 333 takes the rows out of the card for a Favorite's menu and leads one level up. Name the file that then runs `archive` and `trash`; Task 342 puts its one owner there.
 - **The rail's width.** Task 324 made it 68, 56 and 48px: the widths of the reading area in Task 348 are counted from `--sidebar-width`, and the scenes are compared after it.
 - **`grid-runtime.tsx`** (Tasks 324, 326, 332), `item-menu.ts`, `item-menu.tsx`, `feedback.ts`, `toast.tsx`, `maps/grid.json`: the tasks below are read again beside what 70 left.
-- **Phase 72 as it closed:** the names and results of `undoRestore()` and `undoArchiveNode()`, and the variants of the test data of Task 339; no file in `supabase/tests/` calls a store method that Tasks 345 and 346 remove; was Task 340 left out.
+- **Phase 72 as it closed** (2027-01-01; [archive](execution-plan/archive/phase-72.md)): `restoreNode()`, `restoreBit()` and `unarchiveNode()` resolve to `{ undo, wentHome }`, `undo` being `null` when nothing was written; `undoRestore(undo)` takes that value; `undoArchiveNode(id, archivedAt)` resolves to `{ wentHome }`, the id of the project that is on Home now, or `null`. The variants of the test data are `rest`, `long`, `sep-child`, `parent-arch` and `days`. No file in `supabase/tests/` calls a store method that Tasks 345 and 346 remove. Task 340 was done. From its close review, for the toasts of Tasks 342 and 343 and of Phase 74: a toast with an Undo that is still open when the account is restored from a backup would act on the restored items, and nothing in `src/` closes it then (low).
 - **If the Calendar's phase has closed before:** the chip's balloon with the whole path and `item-place.ts` may be there already. Then Tasks 341 and 346 use them, and only the look without a colour and the second line are new.
 - **Numbers:** every file and line that the tasks name still exists; the rows of `Issues_Deferred.md` for this phase are the ones in PROMOTION_MAP §6, "Bundle 8", and what 70 added.
 
@@ -2148,7 +1978,7 @@ made-up trees with what `unarchive_node()` brings back, by the rule that the dat
 
 **Files and actions:**
 - `src/lib/feedback/toast.tsx`, `src/components/feedback/toast-part.tsx`, `parts.css` and tests: a second button and a bold part of the sentence (SPEC Toasts), with specimens in the parts catalog. Pressing one ends both; the focus goes back as with one button.
-- `src/hooks/use-move-to-archive.ts` (new, with tests), after `use-move-to-trash.ts`, sharing what is the same: the archive, its toast, `undoArchiveNode()` and every outcome (SPEC Archiving a project). It keeps the project above as it was before the archive: when there was one and the project comes back without one, since it was deleted for good, the toast is 휴지통-6 with 홈. `useArchiveActions()` goes; the card's menu and a Favorite's call it, and the way one level up stays with the menu.
+- `src/hooks/use-move-to-archive.ts` (new, with tests), after `use-move-to-trash.ts`, sharing what is the same: the archive, its toast, `undoArchiveNode()` and every outcome (SPEC Archiving a project). It keeps the project above as it was before the archive: when there was one and the project comes back without one, since it was deleted for good, the toast is 휴지통-6 with 홈. It names the project that is on Home now, 이사 or one above it: `wentHome` of the answer (아카이브-104), and where that is null, or the answer was lost and the Undo is there after all, the projects above 이사 compared with those before. `{ wentHome: null }` also comes when nothing was written, since the project was archived again, so the item is read again before a toast (Phase 72 mi-2). `useArchiveActions()` goes; the card's menu and a Favorite's call it, and the way one level up stays with the menu.
 - `src/hooks/use-move-to-trash.ts` and tests: no toast for another cell; an archived project can be moved to Trash with the number of its cover, and its Undo brings it back there. `supabase-store.ts`: `softDeleteNode()` and `softDeleteBit()` judge a lost answer by `deletedAt` alone, since a hidden item that is archived passes today's verdict without having gone.
 - `src/lib/db/write-failure.ts`, `write-failure-toast.ts`, `supabase-store.ts`: a refused archive tells its reason, so that `invalid_target` has 알림-34 and any other 알림-33, each with its own title (Phase 69 mi-1 (a)).
 - `src/lib/copy/archive.ts` (new), `feedback.ts`, `ko-copy.tsv` and `copy-table.test.ts`: 알림-30, 31, 33, 34, 아카이브-104, 106, 휴지통-6; 휴지통-4, 11, 125 and 126 take their new 확정 and 영문 확정, and 알림-11 leaves the code and its 확정.
@@ -2165,7 +1995,7 @@ Copy: as above · Tokens: DESIGN_TOKENS "Parts (Phases 73 and 74)" · Behavior: 
 **Observable acceptance:** 아카이브로 이동 in the menu of 캠핑 takes the card away and says '캠핑' 외 {n}개를 아카이브로 옮겼어요; 되돌리기 brings it back to its cell; the same from its Favorite; in a second tab that still shows a project which the first has trashed, 아카이브로 이동 says that it was moved to Trash in another tab and the card goes; a Move to Trash undone into another cell says nothing.
 
 **Verification:** gate; tests of the part with one and two buttons, a bold place, a long title and a long path, both languages with the particles; of the owner: with nothing inside and with items at every depth, some in Trash and archived; answered, refused (`invalid_target`, `not_found`, another), unknown (kept, not kept, unsettled), offline, an account left; the Undo with each of these, `grid_full` in a Grid and on Home, to Home since the project
-above is in Trash, with 집안일 archived after 이사 and both toasts pressed in both orders, a second press, from another page; two archives in a row; of a Move to Trash of an archived project, its number, its lost answer (kept, not kept, unsettled) and its Undo; the Undo of an archive with the project in Trash, deleted, and on Home since the one above was deleted; that no caller of the older sentences is left; the agent's isolated-browser checks of the acceptance by pointer, by key and by touch, on Home, in a project and
+above is in Trash, with 집안일 archived after 이사 and both toasts pressed in both orders, a second press, from another page; two archives in a row; of a Move to Trash of an archived project, its number, its lost answer (kept, not kept, unsettled) and its Undo; the Undo of an archive with the project in Trash, deleted, archived again, and on Home since the one above was deleted; 집안일 on Home with 이사 inside it, answered and after a lost answer, for both reasons; that no caller of the older sentences is left; the agent's isolated-browser checks of the acceptance by pointer, by key and by touch, on Home, in a project and
 on the project itself, with injected outcomes; at 1024×640; forced-colours mode; reduced motion; Korean and English; the toasts of a create, a move and a Favorite before and after.
 
 **Commit message:** `feat(archive): an archive tells where it went and can be undone`.
@@ -2176,6 +2006,7 @@ on the project itself, with injected outcomes; at 1024×640; forced-colours mode
 - `src/hooks/use-restore.ts` (new, with tests): the one owner of a restore from the Archive and from Trash: pending for its button, the toast by where the item stands after it (`item-place.ts`), 열기 through `use-open-item.ts`, 되돌리기 by `undoRestore()`, and every failure (SPEC Restore toasts).
 - `src/lib/open-item.ts`, `src/hooks/use-open-item.ts`, `use-open-idea.ts` and tests: an archived project opens its address, an idea the Ideas page with it selected.
 - `src/hooks/use-archive.ts`, `archive-group.tsx` and tests: today's Archive uses it, so that its sentences are right until Task 346 replaces it (Phase 69 mi-3, mi-6; Phase 68 MI-5 for the Archive). Trash takes it in Phase 74.
+- `src/lib/db/supabase-store.ts` and tests: a restore whose applied answer has no `undo` (another tab made it first) reads the account again before it resolves, as `emptyTrash()` does, for `restoreNode()`, `restoreBit()` and `unarchiveNode()`, so that what is inside the project is not listed any more in Trash or in the Archive (Phase 72 mi-5).
 - `src/lib/copy/archive.ts`, `trash.ts`, `ko-copy.tsv`, `copy-table.test.ts`: 아카이브-17, 휴지통-8, 9, 10, 127, 아카이브-105, 알림-35, 공통-32.
 
 **Dependencies:** Task 342.
@@ -2273,6 +2104,7 @@ refused states of the other commands unchanged; the agent's isolated-browser che
 - `src/lib/menus/item-menu.ts` and `src/components/grid/item-menu.tsx`: the archived project's rows; `src/stores/archive-store.ts` (new): layout, sort and reading view as device preferences, the search and the place in the page for this session.
 - Sort and the covers' roving focus; the focus after a cover goes (Phase 69 mi-5); the tab's title.
 - `src/lib/copy/archive.ts`, `ko-copy.tsv`: 아카이브-1 to 8, 20, 92, 107, 108 and the words for assistive technology; `maps/grid.json`: the 6 scenes.
+- `scripts/visual-compare/plan.ts` and tests: a scene with a key that the tool does not know is refused, before the first scene that writes (Phase 72 mi-7).
 - `Issues_Deferred.md`: Phase 66 mi-4 and Phase 69 mi-5 close; Phase 57 mi-2 for the Archive.
 
 **Dependencies:** Tasks 343 and 344.
@@ -2404,7 +2236,7 @@ Copy: as above · Behavior: as each question has it today.
 ### Task 350: [ ] What the Trash holds, at every depth
 
 **Files and actions:**
-- `src/lib/utils/trash-contents.ts` (new, pure, with tests), by SCHEMA Key Queries, Trashed items: the rows of the list in both orders; the tree of one with steps and an idea's rows; the numbers; the days left; which items were deleted earlier; what a restore of an item brings with it; the search at every depth with the way to each match; the next selection after a row goes and after an inner restore.
+- `src/lib/utils/trash-contents.ts` (new, pure, with tests), by SCHEMA Key Queries, Trashed items: the rows of the list in both orders; the tree of one with steps and an idea's rows; the numbers; the day on which an item goes for good and the days left, by the rule of Key Queries (a project waits for a task deleted later directly inside it; user, 2027-01-01); which items were deleted earlier; what a restore of an item brings with it; the search at every depth with the way to each match; the next selection after a row goes and after an inner restore.
 - `src/hooks/use-trash.ts` (new, with tests): the above, live, from one read, `null` until it is read, with steps and rows; `getTrashedItems()` gives them too. `use-trash-data.ts` stays until Task 352.
 
 **Dependencies:** this phase's lifecycle gate.
@@ -2417,7 +2249,7 @@ Copy: as above · Behavior: as each question has it today.
 
 **Observable acceptance:** none on screen. From tests with the board's items: nine rows in the order of `trash/rest`; the project of `sep-child` has five items inside, one of them deleted earlier.
 
-**Verification:** gate; tests on trees of three levels: a project, a task and an idea in one order, equal times; a top row whose project is live, in the Archive, deleted, or whose grandparent alone is in Trash; one deleted earlier, 5,000 and 5,001 ms; from the Archive; steps not counted; what comes along compared on made-up trees with `restore_node()` and `restore_bit()` by the rule that the database suite writes apart; 30, 3, 1 and 0 days left, over midnight and a
+**Verification:** gate; tests on trees of three levels: a project, a task and an idea in one order, equal times; a top row whose project is live, in the Archive, deleted, or whose grandparent alone is in Trash; one deleted earlier, 5,000 and 5,001 ms; from the Archive; the days of a project with a task directly inside deleted later, earlier, in the Archive or deeper, compared with `cleanup_expired_trash()` by the rule that the database suite writes apart from the SQL; steps not counted; what comes along compared on made-up trees with `restore_node()` and `restore_bit()` by the rule that the database suite writes apart; 30, 3, 1 and 0 days left, over midnight and a
 change of the clock; the search over kinds and depths, spaces, several matches, a match in a row and inside it; the next selection at the top, in the middle, at the end, alone, during a search; a loop of parents; 1,000 rows, their time in the ledger.
 
 **Commit message:** `feat(trash): what the Trash holds, at every depth`.
@@ -2429,6 +2261,7 @@ change of the clock; the search over kinds and depths, spaces, several matches, 
 - `src/lib/feedback/toast.tsx`, `use-move-to-trash.ts`, `use-restore.ts`, `use-move-to-archive.ts`, and `use-calendar-actions.ts` if Phase 75 is there, and tests: a toast with an action knows the items it is about, and closes when they are deleted for good, here or in another tab (Phase 69 mi-1 (b)).
 - `trash-group.tsx`, `trash-list.tsx` and tests: today's screen calls this owner and `use-restore.ts`, so that its words are right until Task 352 replaces it.
 - `src/lib/copy/trash.ts`, `feedback.ts`, `ko-copy.tsv`, `copy-table.test.ts`: 휴지통-14, 57, 58, 123; the older English rows go.
+- `src/lib/db/supabase-store.ts` and tests: `cleanupExpiredTrash()` in a tab that still lists what another tab's cleanup deleted reads the account again, as `emptyTrash()` does (Phase 72 mi-4).
 
 **Dependencies:** this phase's lifecycle gate.
 
@@ -3188,7 +3021,7 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 
 - **Phases 75 and 76 (the Calendar)** are waited for by neither. Two screen phases are never open together (user, 2026-12-27); Phase 75 is the next app phase after 70 (user, 2027-01-01), and the order of 73 and 76 is the user's; nothing here presumes it. What is shared with them stands below.
 - **Two local databases, a hold file for each** (user, 2027-01-01; CLAUDE.md, Local Supabase): 77 uses the first, 78 and 79 the second, each under its file, by the rules of bundle 5 ("Lanes and phase waits" there).
-- **What waits for the deploy of Phase 73 in the database** (the second cleaning, the contract of the old archive functions) is no task here: it is the first DB-lane phase **opened after** that deploy, without a number yet ([Next Numbers](#next-numbers); PROMOTION_MAP §3.10b; user, 2027-01-01).
+- **What waits for the deploy of Phase 73 in the database** (the second cleaning, the contract of the old archive functions) is no task here: it is the first DB-lane phase **opened after** that deploy, Phase 80 ([Next Numbers](#next-numbers); PROMOTION_MAP §3.10b; user, 2027-01-01).
 - **Unattended runs** (`/run-task`, `unattended.md`), once the phase is open. An app-lane and a DB-lane task never run at the same time without the user.
   - **Phase 77: both,** 381 then 382.
   - **Phase 78: 383, 384, 403, 385, 386, 404, 388, 389 and 390,** in this order; 388 and 389 lean on nothing and can take any night. 387 too, since its sentences are settled before; its words for assistive technology wait for the morning. Each of these changes what stands on screen in no more than an outcome's place, with settled words.
@@ -3873,6 +3706,656 @@ Copy: proposed by the task · Tokens: as Task 391 · Behavior: SPEC Ideas page.
 
 **Commit message:** `feat(ideas): rows and candidates moved by key`.
 
+## Visual Stage Bundle 10 — Phases 80–82
+
+Authority: the real-use [DECISION](brainstorming/2026-11-10-real-use-feedback/DECISION.md) "Visual stage bundle 10" (user, 2027-01-01), "P7 and P8" and "The path's deadline and menu"; the mockup
+[DECISION](brainstorming/2026-11-10-default-theme-concept/DECISION.md) "Account, state screens and first visit, bundle 10"; the Korean-first [DECISION](brainstorming/2026-11-17-korean-first/DECISION.md) ("Round ②-다") with
+`copy/ko-copy.tsv`; the visual stage [PROMOTION_MAP](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md) §1, §3.10b, §3.11, §3.11a, §3.15, §4, §5 and §6; CLAUDE.md Architecture Rules 1 to 10 and §Workflow; SPEC [Visual Stage Amendment — Bundle
+10](SPEC.md#visual-stage-amendment--bundle-10-2027-01-01), [Signing in from a guest](SPEC.md#signing-in-from-a-guest-from-phase-82), [Account window](SPEC.md#account-window-from-phase-82), [State screens](SPEC.md#state-screens-from-phase-81), [The path's current
+project](SPEC.md#the-paths-current-project-from-phase-81), [Account backup](SPEC.md#account-backup), [Question windows](SPEC.md#question-windows-from-phase-74), [Toasts](SPEC.md#toasts), [Copy and Localization](SPEC.md#copy-and-localization); SCHEMA [Account
+preparation](SCHEMA.md#account-preparation), [Demo items at the first sign-up](SCHEMA.md#demo-items-at-the-first-sign-up-from-phase-80), [Account backup](SCHEMA.md#account-backup), [Hook 10](SCHEMA.md#10-archive-cascade); DESIGN_TOKENS [Visual Stage
+Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57) ("Parts (Phases 81 and 82)"); PLANNING_STANDARD §5.2 (Phase 80 to 82 rows), §5.4 and §6.
+
+Flow review: [Phases 80–82 flow review](reviews/phase-80-82-flow-review.md).
+
+Planned before bundles 7, 8 and 9 are built, the sixth exception to "one bundle at a time" (user, 2027-01-01). Workflow trials of this `/craft-docs`: none; no open finding has a test condition that this run meets.
+
+### Lanes and phase waits
+
+| Phase | Lane | Waits for |
+|---|---|---|
+| 80 | db | Phase 73, closed, merged **and deployed** (its Task 406 removes what 73's code no longer calls), and Phases 72 and 77 by order, since one DB-lane phase is open at a time. It may run beside any app phase |
+| 81 | app | Phase 73, closed and merged: the path's menu archives with its toast and Undo (342), and the address of an archived project leaves the unavailable screen (359). Not 74, 80 or the Calendar |
+| 82 | app | Phases 74, 80 and 81, closed and merged: the frame of the questions and their list (379, 380), the server's part, the sign-in buttons and the balloon (413). 80 deployed before 82 is |
+
+- **Two screen phases are never open together** (user, 2026-12-27). Where 81 and 82 stand among 76, 78 and 79 is the user's; nothing here presumes it.
+- **What can be left out and how.** The last three tasks of Phase 82 are made so that they can be taken out by the user's word, without touching the others:
+  - **Task 426 alone** (another account chosen the second time): what then happens stands in the task.
+  - **Tasks 425, 429 and 426 together** (the whole signing in from a guest): what then happens stands in Task 429. 426 leans on the other two and never stays without them.
+- **The way of a first sign-up** is put off (user, 2027-01-01; PROMOTION_MAP §3.15). Before Task 423 starts, the session asks once whether its direction is there; if it is, it is settled and written into the documents first.
+- **Local databases** (CLAUDE.md, Local Supabase): 80 uses the first, 81 and 82 the second. **Tasks 429 and 426 use the first for the user's own sign-ins,** under its hold file and while no DB-lane task runs, from a worktree whose `.env.local` names the first; its schema is then the one of `main`.
+- **Unattended runs** (`/run-task`, `unattended.md`), once the phase is open. An app-lane and a DB-lane task never run at the same time without the user.
+  - **Phase 80: all of them,** one after the other.
+  - **Phase 81: 410 and 411;** **Phase 82: 417, 418 and 425.** Their words are settled; the names for assistive technology wait for the morning.
+  - 426 can be built at night once the window of 429 was seen; neither is done before the user has signed in.
+  - The others each set a new look: one of them at most in a night, as its last task, and only when the user has seen the one before it.
+- **Proposals for what the board lacks** (PLANNING_STANDARD §5.4): `grid-final-board@a63d4b3`, branch `proposals/bundle-9`, called "proposal" below. Where a scene shows something else, the proposal or the later decision wins.
+
+### What these phases share with Phases 72 to 79
+
+Read on 2027-01-01 from the plans and the code of `main` `166ed1fe`. "Behaviour" is what one side changes that the other leans on, also where no file is shared. **Text** means that the lines differ and the second to merge resolves them.
+
+| File or behaviour | The other phase | Here | Does one change what the other leans on |
+|---|---|---|---|
+| `archive_bit()`, `unarchive_bit()`, `archive_scratch()`, `classify_archive_scratch_recovery()` | 73 (345, 346) removes their last callers | 406 removes them | **Yes.** A tab that was not reloaded since before 73 gets an error for an archive of a task or an idea. 406 waits for the deploy |
+| The function of Task 337 | 72 wrote it; 77 keeps candidates in Trash | 406 runs it again | No |
+| `ensure_account()`, `internal.copy_demo_seed()` | 72 to 79 do not change them | 407, 408 | No. A seed that phases 12 or 13 change needs nothing: each guest's marks are made with its own copy |
+| `supabase-calls.ts`, `database.types.ts`, `command-schemas.ts` | 72, 73, 77, 78 | 406 to 409 | No: other functions. Text |
+| An idea kept as done | 77, 79 | 407: its status is not in its mark | No. A demo idea that was only kept as done goes at the sign-up, as one that was only staged |
+| The pages' files under `src/app/` | 74 (`trash/`), 76 (`calendar/`), 78, 79 | 411 moves `(grid)/`, `calendar/`, `trash/` and `dev/` into `(app)/`, without a change in them | **Yes, in their paths:** the plans of 74 to 76, 78 and 79 name the old ones. Whichever is later reads the new path; 411 corrects the plans that are still open |
+| `breadcrumbs.tsx`, `use-breadcrumb-reveal.ts`, `breadcrumb-deadline.tsx` | 73 (359: an archived address) | 416 | **Leans on it:** 416 starts from what 359 leaves |
+| `item-menu.ts`, the card's menu and its one owner | 73 (342, 346), 76 (372) | 416 is one more caller | **Leans on it.** 76 and 416: text |
+| `grid-unavailable.tsx`, `screen-block.tsx` | 73 (348, 359): an archived project no longer shows it | 412 | No |
+| `alert-dialog.tsx`, `question-list.tsx` | 74 (379, 380) | 420, 421, 429 use them; 420 and 421 end the width of 480px that 379 leaves | **Leans on it** |
+| `toast.tsx`, `use-open-item.ts`, `launcher-open.ts` | 73 (342, 343), 74 (351), 78 (384) | 418: 열기 closes the account's window first; a toast of a failed deletion | No. Text |
+| `feedback.ts` | 73, 74, 78 add and remove rows | 410 and 417 move the states' and the account's rows out | No. Text, in many lines: each of the two is one commit |
+| `globals.css` (`@container grid-cell`), the cards | 76 (368: the row card), 79 (396: the map) | 415: a wide form for cells alone | No: neither of those cards stands in a cell |
+| `ideas.ts`, the drafts of the Ideas page | 78 (384 to 394) | 418: opening the account's window saves no row draft | **Yes, in one direction:** the rule is `data-presentation-toggle`. Whichever is later tries it once |
+| `inert` layers, `use-escape-layers.ts`, `dialog-layer.ts` | 76 (376), 78 (390, 394) | 413, 416, 419, 429 | Text; the order of `Esc` is checked by the second |
+| `parts.css`, `maps/`, `ko-copy.tsv`, `copy-table.test.ts`, `state-switch.ts`, `src/app/dev/parts/*` | every screen phase | 410 to 426 and 429 | Text, in many places |
+| The user | thirteen judgments in 76, thirteen in 78 and 79 | six in 81, seven in 82, and the sign-ins of 429 and 426 | One pair of eyes |
+
+### Before Phase 81 and before Phase 82 start: matched again
+
+A step of `/run-phase 81` and of `/run-phase 82`, before the first task; what it changes in this plan is shown to the user and committed first. The plan was written on 2027-01-01, before 72 to 79 were built.
+
+- **Git:** the phases it waits for are on `main`, no other app phase is open; for 82 also that 80 is deployed.
+- **For 81:** the menu's owner as 342 and 346 left it, and how a caller says "one level up" (Phase 70 Task 333); what 359 made of an archived address in the path; every reader of `ScreenBlock`, `Screen` and `.triage-shell--frame`.
+- **For 82:** that manual linking is on in both local auth servers, asked by a request; the frame, the list and the two widths that 379 and 380 left; the sign-in buttons and the balloon of 413; the names and answers of 407 to 409; the account's files and tests as they then are (Phase 70 and its follow-up changed them last).
+- **The way of a first sign-up:** is its direction there.
+- **Numbers:** every file, function and row that the tasks name still exists; `Issues_Deferred.md` against PROMOTION_MAP §6, "Bundle 10", and what was added since.
+
+## Phase 80 — Demo items at a first sign-up, what a backup holds, and the end of the old archive functions
+
+DB lane, branch `phase-80/guest-items`, after the deploy of Phase 73 and after 77. What waited for Phase 73 in the database is done; a guest that becomes an account keeps what was made and edited and loses the demo items nobody touched; the backup function tells what a backup holds. No screen changes, and nothing calls the new parts until Phase 82. Five migrations, one
+deploy of the Edge Function.
+
+In the examples a guest moved 여행, renamed 사이트 개편, and made the task 여권 사진 inside 재테크.
+
+**Task order:** 406 → 407 → 408 → 427 → 409 → 428. 408 leans on 407; the others lean on nothing. Six tasks (427 and 428 came with the flow review, 2027-01-01), no user visual judgment. 427 can be left out without touching the others.
+
+**Before it starts:** `/run-phase 80` checks that Phase 73 is deployed, reads the bodies as 72 and 77 left them, and whether Phase 79 is deployed: then this phase also takes the `reconcile_*` functions (PROMOTION_MAP §3.10b), as a task of its own that is added and shown first.
+
+### Shared rules for every Phase 80 task
+
+- **Gates, SQL, a new client function:** as Phase 77's shared rules, `pnpm test:db` and `pnpm check:edge` on every task, on the first local database, under its hold file.
+- **Expand,** but for Task 406, which is a contract: every other call of the deployed code behaves and answers as before; an added key in `result` changes nothing for it. Each changed public function is called once through the REST endpoint with the arguments that the deployed code sends.
+- **Irreversible:** 406, 408 and 427 delete rows that no backup of a guest and, for 406, only the account's own backups hold. Each gets the `expert` review of its SQL before acceptance, and `/advise` is recommended for each while it waits for it.
+- **Production close** (CLAUDE.md §Workflow Production and Backup): after the user's approval of the deploy, between 00:00 and 16:30 UTC, early in that window: (1) the previous run of every backup target confirmed, the kept date recorded; (2) `internal.dispatch_backups()` once, every target confirmed; (3) three counts read and written into the ledger, without titles or ids: what
+  the cleaning of 406 will delete and correct, which stops the close and asks by the rules of Phase 72 (SCHEMA Hook 10, the same numbers of `lone-archives-count.sql`; user, 2027-01-01), and the accounts that are no guests and have a `seeded_at`, which must be 0; the users that the first run of 427 would delete; (4) the migrations in one push, the first count again, now 0, and the accounts that are no guests and have marks, 0, then the Security Advisor: one new result expected, `count_guest_items()`, in the accepted class; (5) the Edge Function, then its preflight and one `contents` call from the production origin on the hosted gateway; (6) the merge. No secret changes.
+  After the merge, a short check on the deployed code: a fresh guest enters with its demo items, signed in: a manual backup and its list, no console error. The manual linking of the auth server stays off until Phase 82.
+
+### Task 406: [ ] Nothing archived on its own, once more, and the old archive functions go
+
+**Files and actions:**
+- A new migration: the function of Task 337 once for every account, under the table locks that it took then; then `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and `classify_archive_scratch_recovery()` are dropped, with their grants and any `internal` function that has no other caller.
+- `supabase/tests/`: their suites go or keep what still holds without them (a task archived with its project; an old backup); the lists of functions (`function-cases.ts`, `coverage.db.test.ts`, `delete-my-account.db.test.ts`, `conformance.db.test.ts`). `database.types.ts` (generated).
+- SCHEMA: the functions' rows, matrix row Archive Scratch and Hook 15's older form go, each statement that names them read again; CLAUDE.md Rules 7 and 9 and PLANNING_STANDARD's rows likewise.
+
+**Dependencies:** this phase's lifecycle gate; the deploy of Phase 73.
+
+**Needs of the user:** nothing for the task. At the close an answer, most likely: every idea archived from the Ideas page before the deploy of Phase 73 is newer than 2026-12-30, which stops it and asks (SCHEMA Hook 10).
+
+**Authority:** SCHEMA Hook 10 ("No Bit archived on its own"), Hooks 11 and 15; PROMOTION_MAP §3.10b and §4; CLAUDE.md Rules 7, 9 and 10 and §Workflow Production; PLANNING_STANDARD §6 (Nothing out of sight).
+
+**Visual reference:** none.
+
+**Observable acceptance:** none on screen. An idea archived from an older tab after Phase 72 is gone after the migration; the four functions answer as functions that do not exist.
+
+**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 80, that are this task's: the old state made by the old functions, then this migration alone (`supabase migration up`, no reset), with the counts before and 0 after; a task archived with its project, one in Trash, a Node, every `mtime` untouched; a second run that changes nothing; no caller in `src/`, in the code of the deployed commit, in a function body (`pg_get_functiondef()`) or in a policy; each dropped name refused through the REST endpoint; a backup that holds such an item restored without it; the remaining archive and Undo suites unchanged and green; the time on the limit-sized account. The `expert` review.
+
+**Commit message:** `feat(db): what was archived on its own goes once more, with the functions that made it`.
+
+### Task 407: [ ] What a guest made is told from the demo
+
+**Files and actions:**
+- A new migration, by SCHEMA Demo items at the first sign-up: `internal.demo_marks` with its policies and grants; `internal.copy_demo_seed()` writes the marks in its own transaction; one `internal` function computes an item's content for both sides, one names what stays; `count_guest_items()`.
+- `src/lib/db/supabase-calls.ts`, `database.types.ts` (generated) and tests: `callCountGuestItems()`, without a caller.
+- `supabase/tests/demo-marks.db.test.ts` (new), with the rule written once more apart from the SQL in `helpers/`; the named places of the suites.
+
+**Dependencies:** this phase's lifecycle gate; after 406 by order.
+
+**Needs of the user:** nothing.
+
+**Authority:** SCHEMA Demo items at the first sign-up, Account preparation, RLS and grants; CLAUDE.md Rules 5 and 10; PLANNING_STANDARD §6 (SQL function checklist, Account isolation); DECISION "Visual stage bundle 10".
+
+**Visual reference:** none.
+
+**Observable acceptance:** none on screen. For the guest of the examples the number is 2: 사이트 개편 and 여권 사진; for a guest from before this phase it is `null`.
+
+**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 80, "The marks" and "Every touch", with a parent's deadline extended, a deadline pulled along, a status that followed the steps, a promotion, and an idea's date and steps written by its address, each touch made by the real function that the app calls, on a project, a task and an idea at each depth; the seed's own content equal to its marks right after the copy, whatever defaults and triggers do; random sequences of 200 actions against the rule of the tests; a guest without marks, without `seeded_at`, an account; the limit-sized guest with its time; a guest's entry before and after, its time and its rows; no client role reads the table; cross-account; the marks in no snapshot, export or fingerprint; guest cleanup and `delete_my_account()` leave none. The `expert` review.
+
+**Commit message:** `feat(db): what a guest made is told from the demo`.
+
+### Task 408: [ ] The demo items nobody touched go at the first sign-up
+
+**Files and actions:**
+- A new migration, by SCHEMA Demo items at the first sign-up: `ensure_account()` clears once, in its transaction, and answers `demo_cleared`.
+- `src/lib/db/supabase-calls.ts`, `src/lib/auth/session.ts` (types alone) and tests: the added key is read and kept, without a use.
+- `supabase/config.toml`: `enable_manual_linking = true`, for the local auth servers alone; both are started again by the lane that owns each (CLAUDE.md, Local Supabase).
+- `supabase/tests/demo-clearing.db.test.ts`, `demo-clearing-races.db.test.ts` (new).
+
+**Dependencies:** Task 407.
+
+**Needs of the user:** nothing to look at. Acceptance after `/advise`, since it deletes a user's rows for good.
+
+**Authority:** SCHEMA Demo items at the first sign-up, Hook 6, Locks; CLAUDE.md Rule 10; PLANNING_STANDARD §6 (A guest loses nothing unknowingly); DECISION "Visual stage bundle 10" (user, 2026-12-04 and 2027-01-01).
+
+**Visual reference:** none.
+
+**Observable acceptance:** the guest of the examples, made an account in the local database, has at its next entry 사이트 개편 without the tasks nobody touched, 재테크 with 여권 사진, and no 여행.
+
+**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 80, "The clearing": what is left equals what 407's rule names, on every state of its tests, and the number told before equals it; a guest called a hundred times loses nothing; two entries at once, an entry against each kind of write, `restore_account()` and `delete_my_account()`, in both orders, without a deadlock; a failure in the middle leaves everything; Trash, the Archive, a Favorite, a placed row whose idea goes and the Undo of that placement; no orphan in the five tables; what stays is unchanged but for what left it; limits counted anew; the answer of a second call without the key; the change-set test with every deleted id in `changes`; the deployed code's call through REST; the gate proven by taking the guest's check out once. The `expert` review.
+
+**Commit message:** `feat(db): a guest that becomes an account keeps its own items alone`.
+
+### Task 427: [ ] A sign-in that nobody went on with leaves nothing behind
+
+Decided by the user (2027-01-01): an exception to "real accounts are never deleted automatically" (S23), for users that never had an account here.
+
+**Files and actions:**
+- A new migration: `internal.cleanup_guests()` also deletes an auth user who is no guest, has no `accounts` row and whose creation and last sign-in are both more than 7 days ago, one at a time and checked again under its lock, as the guests without a row are.
+- `supabase/tests/`: the suite of the cleanup. SCHEMA Guest cleanup holds the rule.
+
+**Dependencies:** this phase's lifecycle gate; after 408 by order.
+
+**Needs of the user:** nothing to look at. Acceptance after `/advise`, since it deletes users for good.
+
+**Authority:** DECISION "Visual stage bundle 10" (user, 2027-01-01); SCHEMA Guest cleanup, Account preparation; PLANNING_STANDARD §6 (SQL function checklist, Account isolation).
+
+**Visual reference:** none.
+
+**Observable acceptance:** none on screen. Someone who chose an unused Google account and then 게스트로 계속 leaves no name and email on the server after 7 days, and can sign up with that account as a guest later.
+
+**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 80, "Accounts never entered"; a real account however old, one in its grace period, one just deleted; an entry (`ensure_account()`) that runs at the same time, in both orders, which never leaves an account row without its user; no `r2_deletions` row for a user who had no backup; the count of what the first run on production will delete, read before. The `expert` review.
+
+**Commit message:** `feat(db): a sign-in that nobody went on with is cleaned up`.
+
+### Task 409: [ ] What a backup holds
+
+**Files and actions:**
+- `supabase/functions/_shared/backup-contents.ts` (new, pure, with tests), `request.ts`, `response.ts`, `backup/index.ts`: the mode `contents` by SCHEMA Account backup ("What a backup holds"), with `resolveBackupName()`, the store's read and the unpack limit that a restore uses.
+- `src/lib/backup/backup-client.ts` and tests: `readBackupContents(name, etag)`, its answers and its timeout (`REQUEST_TIMEOUT_MS`), never sent again, without a caller. `forced-backup.ts`, `state-switch.ts`: each answer can be forced.
+
+**Dependencies:** this phase's lifecycle gate; after 408 by order.
+
+**Needs of the user:** nothing.
+
+**Authority:** SCHEMA Account backup; SPEC Account backup (Browser calls), Account window (The restore's question); PLANNING_STANDARD §6 (Server code boundary, Edge outcomes); CLAUDE.md Rules 1 and 2; DECISION "Visual stage bundle 10".
+
+**Visual reference:** none.
+
+**Observable acceptance:** none on screen. For the backup of an account with 36 projects the client gets that number, the five titles edited last and their dates.
+
+**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 80, "What a backup holds": a daily and a pre-restore file, one of an older format, empty, oversized, cut off, no JSON, gone, changed; items in Trash, archived and built-in left out, equal times; another account's name in every form, a guest's token, an expired one; nothing written in `backup_status`, `restore_staging` or the store; no title in the log; its time and memory on the limit-sized account; the other modes' suites unchanged and green. On the local function with real files, then the hosted gateway at the close.
+
+**Commit message:** `feat(backup): the function tells what a backup holds`.
+
+### Task 428: [ ] The backups of an account that was a guest, and of a run that stopped halfway
+
+**Files and actions:**
+- A new migration: `internal.backup_targets()` gives the later of the user's creation and its first identity's other than email, so that `dispatch_backup_summary()` counts the 36 hours from the day the guest became an account (flow review, G5).
+- The same migration and `supabase/functions/_shared/run.ts` with its tests: a run records its upload when it happens, so that one that fails afterwards leaves no older fingerprint behind (Phase 62 mi-2; SCHEMA Account backup, Status). SCHEMA Backup functions, and the `service_role` list with its catalog test and `database.types.ts` if a function is added. The deployed function's calls keep working on the new schema.
+- `supabase/tests/`: the suites of the dispatch and of the runs; the dates of Task 297's cases no longer lean on the current UTC day (Phase 62 mi-3). `Issues_Deferred.md`.
+
+**Dependencies:** this phase's lifecycle gate; after 409 by order, since both change the function.
+
+**Needs of the user:** nothing.
+
+**Authority:** SCHEMA Backup functions, Account backup (Status, Retention); CLAUDE.md §Workflow Backup; PLANNING_STANDARD §6 (Edge outcomes, SQL function checklist); Phase 62 mi-2 and mi-3.
+
+**Visual reference:** none.
+
+**Observable acceptance:** none on screen. An account that was a guest for five days and has no backup 36 hours after it became one raises the owner's alert once.
+
+**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 80, "Backups of an account that was a guest": a guest of 5 days and of 30 hours before the summary, an ordinary account, two identities, one linked later; a run that uploads and then fails at `identity.json`, at the listing and at the pruning, after which a card moved there and back is not `unchanged`; the deployed function against the new schema and the new one's calls; the other backup suites unchanged and green; the suite run with the clock at 23:59 UTC. The `expert` review.
+
+**Commit message:** `fix(backup): an account that was a guest is watched from the day it became one`.
+
+## Phase 81 — The state screens, the narrow and the wide window, the path
+
+App lane, branch `phase-81/state-screens`, after Phase 73. Every screen that stands in the app's place has one frame and speaks the device's language, an error and an unknown address have one too, a phone's visitor sees what Grid is, cards grow on a large screen, and the path's current project has its menu. 35 scenes (PROMOTION_MAP §3.11), 34 of them compared. No migration.
+
+**Task order:** 410 → 411 → 412 → 413; 414, 415 and 416 after 412 in any order. Seven tasks; the first two have no new look. Six user visual judgments planned (412: 2, 413 to 416: 1 each), 34 comparisons (412: 13, 413: 5, 414: 12, 415: 2, 416: 2).
+
+### Shared rules for every Phase 81 task
+
+- **Gates, database, look, copy:** as Phase 73's shared rules.
+- **Behavior stays:** when a screen shows, in which order, what its buttons do and what is sent is as today (SPEC App-level screens); a task that finds it must change stops and asks.
+- **Reused, not built again:** `status-icon.tsx`, the button and balloon parts, `use-display-delay.ts`, `use-inert-body.ts`, the tooltip of a cut title, the menu parts.
+- **Forced states** (Task 410) bring up what cannot be made by hand, in development alone. A forced screen sends nothing.
+- **Kept differences**, known before the first comparison: no `도움말` on the rail; `unav-plus` without its menu, as Phase 70 settled it; general icons for GitHub and Google (R22); dates that follow the seed; the narrow picture, which is taken from the app; the language's name under the narrow button.
+- **Production:** no migration, so the merge is the deploy. After it, a short check: an unknown address; the narrow window on a real phone with 링크 공유 and the language; the path's menu with an archive and its 되돌리기; no console error.
+
+### Task 410: [ ] The state screens speak both languages, and can be called up
+
+**Files and actions:**
+- `src/lib/copy/states.ts` (new, with tests), out of `feedback.ts`: every row of SPEC App-level screens, Narrow window and the unavailable Grid in Korean and English (상태-1 to 3, 8, 12 to 30 and 48, which is the deleted account's button alone; 좁은창-2 to 6, 20, 21), by the English copy rule. `app-frame.tsx`, `grid-unavailable.tsx` read it; the tab title is unchanged.
+- `src/lib/auth/forced-entry-state.ts` (new), `state-switch.ts`, `state-switch-panel.tsx` and tests: each entry state with each reason and variant can be forced; nothing of it in the production bundle.
+- `scripts/visual-compare/maps/states.json` (new), `plan.ts`, `maps/README.md`: the 35 scenes with their sizes and forced states.
+- `ko-copy.tsv`, `copy-table.test.ts`.
+
+**Dependencies:** this phase's lifecycle gate.
+
+**Needs of the user:** nothing.
+
+**Authority:** SPEC Copy and Localization, State screens (Language), App-level screens, Development state switch; PLANNING_STANDARD §5.4; Korean-first DECISION.
+
+**Visual reference:** none; today's look with the settled words.
+
+**Observable acceptance:** with the device in Korean a load that fails says Grid를 불러오지 못했어요 with 재시도, in English its English pair; the account's expired screen has no reason line.
+
+**Verification:** gate; tests of each state, reason and variant in both languages; no English literal left in the two files; a language changed while a screen stands; the production bundle searched for the switch's marker; the comparison tool run once on every scene, its differences listed for 412 to 416, none closed here; the agent's isolated-browser check of each forced state at 1920×960 and 1024×640 for overflow.
+
+**Commit message:** `feat(states): the screens in the app's place speak the device's language`.
+
+### Task 411: [ ] An error and an unknown address have a screen
+
+**Files and actions:**
+- **The app gets a route group of its own:** `src/app/(app)/layout.tsx` (new) holds what `Providers` mounts for the app (the frame with its entry, the windows, the toasts), and `(grid)/`, `calendar/`, `trash/` and `dev/` move into it, with only their import paths changed; the development state switch goes into the group too; the root layout keeps `<html>`, the fonts, the themes and the language. The addresses stay.
+- `src/app/not-found.tsx` (new): outside the group, so that no entry runs and no guest is made; in a narrow window it stands itself, as the error screen does. Both set the tab title.
+- `src/app/error.tsx` (new): at the root, above the group's layout, so that an error anywhere in the app, its windows and the rail included, takes the whole app away with its keys; none inside the group. `src/app/global-error.tsx` (new) for the root layout, with its own `<html>` and styles; when the language cannot be read it is Korean.
+- All three in today's frame with 상태-26 to 30, with tests. Read the guide of the installed Next.js first (`node_modules/next/dist/docs/`); if it does not behave so, stop and show another way.
+- SPEC Routes and Key File Paths, CLAUDE.md Key Paths, and the tasks of this plan that are still open: the moved paths.
+
+**Dependencies:** Task 410.
+
+**Needs of the user:** nothing; the look comes with 412.
+
+**Authority:** SPEC State screens (Two new screens), Routes; CLAUDE.md Rules 1 and 3.
+
+**Visual reference:** none here.
+
+**Observable acceptance:** `/nothing-here` says 없는 페이지예요, 홈으로 가기 leads Home; a page that throws says 문제가 생겼어요 and 새로고침 loads it again, in place of Next.js's own English page.
+
+**Verification:** gate; an error thrown while drawing in a page, in the Grid's layout, in the sidebar, in the task window, in the launcher, in the root layout and in an effect, after which Cmd+K, `Esc` and the toasts do nothing; every address of today, with Back, Forward and `?bit=`, before and after the move, and no second mount of the frame between the Grid, the Calendar and Trash; the catalog's toasts and the scenes of `/dev/parts/sidebar` as before; one that comes back after 새로고침; an unknown address with a session, without one (no anonymous sign-in sent), with an expired one, in a narrow window; `/grid/<unknown>`, which stays the unavailable Grid; on the production build, since development draws its own overlay; the HTTP status 404; the focus on the button; both languages, and no stored language.
+
+**Commit message:** `feat(states): an error and an unknown address have a screen of ours`.
+
+### Task 412: [ ] One frame for the state screens
+
+**Files and actions:**
+- `src/components/layout/state-screen.tsx` (new) in place of `screen-block.tsx` and the `Screen` of `app-frame.tsx`; `grid-unavailable.tsx`, the three files of 411, the loading screen, the Turnstile host's place; `parts.css`, `globals.css`; specimens in the catalog.
+- `grid-unavailable.tsx`: its focus rule is done only once the button has the focus (Phase 51 mi-4).
+- `scripts/visual-compare/maps/states.json`; `Issues_Deferred.md`.
+
+**Dependencies:** Tasks 410 and 411.
+
+**Needs of the user:** two looks: the frame; the unavailable Grid with the toasts that only inform.
+
+**Authority:** SPEC State screens, App-level screens, Toasts; DESIGN_TOKENS "Parts (Phases 81 and 82)"; Phase 51 mi-4.
+
+**Visual reference:** grid-final-board@d32fc5f — stage 1: `#/states/default/loading`, `security`, `load-net`, `load-other`, `guest-turnstile`, `guest-rate`, `deleted`, `cand-error`, `cand-404`; stage 2: `unav`, `unav-plus`, `toast-offline`, `toast-rollback` = 13 × 1 × 1 (1920×960) = 13 comparisons.
+Copy: as Task 410 · Tokens: as above · Behavior: SPEC App-level screens.
+
+**Observable acceptance:** loading, a failed load and a deleted account stand in one frame on the faint cells, each with its icon, and the first button has the focus.
+
+**Verification:** gate; the comparison tool before each stage; tests of the focus on every screen, of a loading that ends within the delay, of the widget's place while the screen changes under it; twenty loads of the unavailable Grid right after a seed, the focus on 홈으로 가기 each time, and with the idea window, the launcher and a menu open over it; the mounted app and its `inert` layers as before; the agent's isolated-browser checks at 1920×960, 1024×640; forced-colours mode; reduced motion; both languages; the user's stage judgments.
+
+**Commit message:** `feat(states): one frame for the screens in the app's place`.
+
+### Task 413: [ ] The expired screens, the sign-in buttons and the privacy balloon
+
+**Files and actions:**
+- `src/components/shared/sign-in-buttons.tsx`, `privacy-note.tsx` (new, with tests): the two buttons with their waiting state, and the small text with its balloon (계정-8, 9, 14, 42, 46, 53), for these screens and for Task 423.
+- `app-frame.tsx`: the two expired screens, 280px wide, in the order that SPEC names; `public/privacy.html` is unchanged.
+- `parts.css`, the catalog, `maps/states.json`, `ko-copy.tsv`, `copy-table.test.ts`.
+
+**Dependencies:** Task 412.
+
+**Needs of the user:** one look, with the names for assistive technology.
+
+**Authority:** SPEC State screens, Account window (개인정보 처리방침), Session expiry; DESIGN_TOKENS as Task 412; Korean-first DECISION (2026-12-04).
+
+**Visual reference:** grid-final-board@d32fc5f — `#/states/default/exp-account`, `exp-info-hover`, `exp-info-open`, `exp-info-key`, `exp-guest` = 5 comparisons.
+Copy: as above · Behavior: SPEC Session expiry.
+
+**Observable acceptance:** an account whose sign-in ended sees GitHub, Google and 게스트로 계속 under each other with the focus on GitHub; 개인정보 처리방침 opens its balloon by `Enter`, and `Esc` closes it alone.
+
+**Verification:** gate; the comparison tool; tests of each button, a second press, a start that fails, a return without an answer, which brings this screen back; the balloon by pointer, press, key and touch, not by the focus alone, at the window's edge and at 1024×640; forced-colours mode; both languages; the user's stage judgment.
+
+**Commit message:** `feat(states): the expired screens with their buttons and the privacy note`.
+
+### Task 414: [ ] The narrow window says what Grid is
+
+**Files and actions:**
+- `src/components/layout/narrow-notice.tsx` (new, with tests), out of `app-frame.tsx`; `src/lib/share-link.ts` (new, pure but for its two browser calls, with tests): sharing, copying, and the address shown when neither works.
+- `public/narrow/` (new): the picture in Korean and English, taken from the app with the board's data by a script kept in `scripts/`, so that it can be taken again before the link (PROMOTION_MAP §3.15).
+- `parts.css`, the catalog, `maps/states.json`.
+
+**Dependencies:** Task 412.
+
+**Needs of the user:** one look, also on their own phone if they like.
+
+**Authority:** SPEC State screens (The narrow window), Account entry (1), Copy and Localization; DESIGN_TOKENS as Task 412; mockup DECISION (2026-11-17).
+
+**Visual reference:** grid-final-board@d32fc5f — `#/narrow/default/pic`, `pic-shared`, `pic-copied` at 360, 390, 768 and 900 = 12 comparisons; the language by eye: proposal `#/options/b9-lang/narrow`.
+Copy: 좁은창-2 to 6, 20, 21 · Behavior: SPEC State screens.
+
+**Observable acceptance:** at 390px Grid's picture, its sentence and 링크 공유 stand over the app; 링크 공유 opens the phone's sheet or says 복사했어요; English changes all of it on the spot; widening the window brings the app back with its draft.
+
+**Verification:** gate; the comparison tool; tests of sharing done, closed, refused, missing, and copying done, refused, missing; the address is Home's, never an item's; no guest made while narrow; the keys, the `inert` app, the Turnstile host and a dialog under the notice as before; a change of the language under an open dialog; the picture's weight in the ledger and its text for assistive technology; 320px and a low window without a cut; a press area of 44px; touch; forced-colours mode; reduced motion; the user's stage judgment.
+
+**Commit message:** `feat(states): a narrow window shows what Grid is and shares its address`.
+
+### Task 415: [ ] Cards grow in a large cell
+
+**Files and actions:**
+- `src/app/globals.css` (`@container grid-cell`), `parts.css` and tests: the wide form by DESIGN_TOKENS Responsive Grid Node Tokens.
+- `maps/states.json`: both scenes at 2560.
+
+**Dependencies:** this phase's lifecycle gate; after 412 by order.
+
+**Needs of the user:** one look, in a picture at full size, since their screen is narrower.
+
+**Authority:** DESIGN_TOKENS Responsive Grid Node Tokens (A wide form); SPEC Grid cards; mockup DECISION (2026-11-17).
+
+**Visual reference:** grid-final-board@d32fc5f — `#/grid/default/home-w2560`, `project-w2560` = 2 comparisons.
+
+**Observable acceptance:** in a window 2560px wide a project's drawing and name are 1.25 times as large, a task covers as many cells as before, the sidebar is unchanged.
+
+**Verification:** gate; the comparison tool; cells of 119 and 120px, and of 120px with 89 and 90px of height; the quick-add field, a card being dragged, a cut title and its tooltip, NEW, the deadline mark, the hover `+` in the wide form; the earlier grid scenes at 1920 and below unchanged (re-run, 0 new differences); a browser zoom of 50 %; the user's stage judgment.
+
+**Commit message:** `feat(grid): cards grow in a large cell`.
+
+### Task 416: [ ] The path's current project has its menu
+
+**Files and actions:**
+- `breadcrumbs.tsx`, `use-breadcrumb-reveal.ts` and tests: the current place as a button with icon, name and `▾`, its menu by the card's owner without 열기, the path held while it is open, one level up after an archive or a trash, by Phase 70 Task 333's and Phase 73 Task 342's way.
+- `src/lib/menus/item-menu.ts`: the surface without 열기; the path's words in the device's language (Home's name, its label).
+- `parts.css`, the catalog, `maps/states.json`, `ko-copy.tsv`, `copy-table.test.ts`.
+
+**Dependencies:** Task 412 by order.
+
+**Needs of the user:** one look at what was chosen on a sketch, with the names for assistive technology.
+
+**Authority:** SPEC The path's current project, Breadcrumb reveal and Home button, Item menus and Grid keyboard, Archiving a project, Move to Trash and Undo; CLAUDE.md Rule 2; DECISION "The path's deadline and menu".
+
+**Visual reference:** grid-final-board@d32fc5f — `#/grid/default/project-crumb`, `project-crumb-drag` = 2 comparisons, for the path around it; the button and `▾` are shown to the user as a proposal at the stage.
+
+**Observable acceptance:** inside 캠핑 a press on its name in the path opens 편집, 즐겨찾기에 추가, 아카이브로 이동, 휴지통으로 이동; 아카이브로 이동 leads to the place above with the toast, and 되돌리기 brings 캠핑 back.
+
+**Verification:** gate; the comparison tool; tests of each row, answered, refused, unknown and offline; the place above for a project on Home and at each depth; the same project renamed, archived or trashed in another tab while the menu is open; the path folding, held, dragged over; `Esc` in order with a window, the date's small window and a drag; `Tab`, the menu key, Shift+F10, right-click, touch; a name of 100 characters beside six places, its tooltip; the deadline chip and a cleared date beside it; the earlier path and toast tests unchanged; 1920×960 and 1024×640; forced-colours mode; both languages; the user's stage judgment.
+
+**Commit message:** `feat(path): the current project has its menu in the path`.
+
+## Phase 82 — The account
+
+App lane, branch `phase-82/account`, after Phases 74, 80 and 81. One window holds the account with its backup, the restore, the deletion and the language; a guest's window leads to an account that keeps the guest's items. 44 scenes (PROMOTION_MAP §3.11), 42 of them compared. No migration; one setting of the auth server.
+
+**Task order:** 417 → 418 → 419 → 420 → 421 → 422 → 423 → 424 → 425 → 429 → 426, each waiting for the one before: 421 takes the last reader of a width that 420 leaves, 423 the file that 421 leaves; 422 leans on 419 alone. Eleven tasks (429 was a part of 425, too large for one session: flow review, 2027-01-01); 417, 418 and 425 have no new look. Seven user visual judgments planned (419 to 424 and 429: 1 each, 426 in the look of 429), 42 comparisons (419: 14, 420: 9, 421: 4, 422: 8, 423: 7).
+
+### Shared rules for every Phase 82 task
+
+- **Gates, database, look, copy:** as Phase 73's shared rules; the first local database in Tasks 429 and 426 as "Lanes and phase waits" says.
+- **Every rule of backup, restore and deletion stays** (SPEC Account backup; PLANNING_STANDARD §6, Edge outcomes): what is sent, when, and what an answer means. The suites of today's two windows are moved, not rewritten; a case that goes is named with its reason.
+- **Reused, not built again:** `backup-controller.ts`, `restore-controller.ts`, `backup-slot.ts`, `forced-backup.ts`, `pendingButton`, `useOpening()`, `useHeldWhileClosing()`, `swallowSecondPress()`, `question-list.tsx`, the sign-in buttons and the balloon (413), `format-date.ts`.
+- **Kept differences**, known before the first comparison: `dot-red` and `dot-yellow` are not compared (the marks of Phase 70); the two questions by the proposal; daily rows without a time; the language line under the window's older end; general icons for GitHub and Google (R22).
+- **Production close:** no migration. With the user, before the merge: manual linking is turned on in the auth server's settings (the owner, in the dashboard; the ledger records when), which the deployed code does not notice; then the hosted server is asked once, as a guest, for the address of a link, which is not followed. After the merge: an account's window with a manual backup, a backup's list and its question, closed without a restore; and the sign-ins of PLANNING_STANDARD §5.2, Phase 82,
+  on production: a fresh guest with one made task becomes the account of an identity that the user names, and keeps the task; a fresh guest meets that account again, answers 게스트로 계속 and then enters it. Which account this may be, and whether it is deleted afterwards, the user says before. If it fails the code goes back to the merge before, and only when that is deployed the setting is turned off: the other way round every guest's sign-in would fail. Without 425, 429 and 426 the setting and these sign-ins go.
+
+### Task 417: [ ] The account's words in both languages, and its states to call up
+
+**Files and actions:**
+- `src/lib/copy/account.ts` (new, with tests), out of `feedback.ts`: 계정-1 to 11, 14 to 46, 48, 53 to 55 and 상태-5 to 7, 9 to 11, 31 to 37 in Korean and English, with `formatBackupTime()` and `formatBackupDate()` on `format-date.ts`. `account-modal.tsx`, `backup-dialog.tsx`, `deletion-grace-dialog.tsx`, `restoring-screen.tsx`, `account-button.tsx` read it. Until Task 429 the guest's sentence keeps today's meaning (계정-12, with 게스트 in place of 손님) on this branch alone, since 계정-11 is not true yet.
+- `state-switch.ts`, its panel, `forced-backup.ts`: what 42 scenes need and cannot be made by hand.
+- `scripts/visual-compare/maps/account.json` (new); `ko-copy.tsv`, `copy-table.test.ts`.
+
+**Dependencies:** this phase's lifecycle gate.
+
+**Needs of the user:** the five names for assistive technology in the morning (계정-42 to 46 as far as 413 left them, 상태-44, 45).
+
+**Authority:** SPEC Copy and Localization, Feedback copy, Account backup; Korean-first DECISION ("Restore list", 2026-12-12).
+
+**Visual reference:** none; today's look with the settled words.
+
+**Observable acceptance:** the account's window, its backup and the deletion speak Korean; a daily backup is 11월 16일 (월), one saved before a restore 11월 14일 (토) 오후 9:41 with 복원 전 저장.
+
+**Verification:** gate; tests of every sentence in both languages with dates over midnight, a new year, 오전 and 오후, two time zones; no English literal left in the five files; the older suites green with the new words alone changed; the comparison tool run once on every scene, its differences listed for the later tasks; the production bundle searched for the switch's marker.
+
+**Commit message:** `feat(account): the account's windows speak the device's language`.
+
+### Task 418: [ ] The deletion outlives its window, and the focus stays
+
+**Files and actions:**
+- `src/lib/auth/account-deletion.ts` (new, with tests): one owner of the deletion's request outside the window: pending for every rail, a second press does nothing, a failure shown by the window or, when it is gone, by a toast (계정-61; Phase 70 mi-8).
+- `account-modal.tsx`, `backup-dialog.tsx` and tests: every waiting button by `pendingButton` (Phase 60 mi-34); after a failed deletion and a restore that failed while its window faded, the focus is on the button that asked (Phase 70 mi-12); `data-presentation-toggle`, and 열기 and the browser's Forward close them first, as the theme window does (Phase 70 mi-11).
+- `feedback.ts` or `account.ts`, `Issues_Deferred.md`.
+
+**Dependencies:** Task 417.
+
+**Needs of the user:** nothing.
+
+**Authority:** SPEC Account window (the last five points), Account backup (One step back at a time; When the page changes), Toasts; Phase 60 mi-34, Phase 70 mi-8, mi-11 and mi-12.
+
+**Visual reference:** none; the toast is the part as it is.
+
+**Observable acceptance:** 계정 삭제 pressed and the page changed from the Calendar to Trash: a failure says 계정을 삭제하지 못했어요; meanwhile the button on the new page does nothing.
+
+**Verification:** gate; tests of the deletion answered, refused, unknown, late, with its window open, closed, on another page and in a second tab, and of an account left meanwhile; each waiting button's focus after success and failure; 열기 of a toast, Forward and Back with each step open; a row draft of the Ideas page kept without a save; the older suites of both windows; the agent's isolated-browser checks with injected outcomes, by pointer and key, on the production build for Back and Forward.
+
+**Commit message:** `fix(account): a deletion is always answered, and no wait takes the focus`.
+
+### Task 419: [ ] One window for the account and its backup
+
+**Files and actions:**
+- `src/components/account/account-window.tsx`, `account-steps.ts` (pure), `backup-section.tsx` (new, with tests), out of `account-modal.tsx` and `backup-dialog.tsx`: the window with its steps, the head, 백업 with its one line, the note, 계정 삭제 and 로그아웃. The steps of the list, the restore and the deletion stand in it in today's look until 420 and 421; the guest's variant until 423.
+- `account-button.tsx`: one window to open, and the way back from a restore into it.
+- `parts.css`, the catalog, `maps/account.json`; `Issues_Deferred.md` (Phase 48 mi-1: its close is done; the neumorphism buttons stay with phase 16).
+
+**Dependencies:** Task 418.
+
+**Needs of the user:** one look at the window with its line in every state.
+
+**Authority:** SPEC Account window, Account backup; DESIGN_TOKENS "Parts (Phases 81 and 82)"; mockup DECISION bundle 10.
+
+**Visual reference:** grid-final-board@d32fc5f — `#/account/default/signed`, `bk-checking`, `bk-running`, `bk-yellow`, `bk-gray`, `bk-red-large`, `bk-red-other`, `bk-readfail`, `bk-pressing`, `bk-unchanged`, `bk-ratelimited`, `bk-notstarted`, `bk-finishing`, `key-focus` = 14 comparisons.
+Copy: as Task 417 · Behavior: SPEC Account backup.
+
+**Observable acceptance:** the account's entry opens one window with the name, the backup's line, 복원… and 지금 백업; 지금 백업 answers in that line; the title and the `×` stay where they are while a step changes the height.
+
+**Verification:** gate; the comparison tool; the moved suites of both windows; one status read when an account's window opens and none for a guest; each step entered and left by its way back, `Esc`, `×`, a held key, a double click, a change of the page; a run that ends while the window is closed, a run of another tab; a restore that changed nothing comes back into the window with its reason, once; the badge of the rail and the line never contradict each other; a name of 100 characters, no name, no email; 1920×960, 1024×640 and a height of 600 with the longest step; forced-colours mode; reduced motion; both languages; the user's stage judgment.
+
+**Commit message:** `feat(account): one window for the account and its backup`.
+
+### Task 420: [ ] The list of backups, and what a backup holds
+
+**Files and actions:**
+- `src/components/account/backup-list.tsx`, `restore-question.tsx`, `use-backup-contents.ts` (new, with tests), out of `backup-dialog.tsx`, which goes with its last part: the list, and the question with its bold date, the five items and the numbers from Task 409.
+- `parts.css`, the catalog, `maps/account.json`; `Issues_Deferred.md` (Phase 56 mi-2: Default done, retro-mac with phase 15).
+
+**Dependencies:** Task 419; Task 409. If 409 should be late, the window goes out without the list (user, 2027-01-01).
+
+**Needs of the user:** one look.
+
+**Authority:** SPEC Account window (The list of backups; The restore's question), Account backup (Restore), Question windows; SCHEMA Account backup; DESIGN_TOKENS as Task 419, "Parts (Phase 74, the questions)"; DECISION "Visual stage bundle 10".
+
+**Visual reference:** grid-final-board@d32fc5f — `#/account/default/rs-list`, `rs-loading`, `rs-failed`, `rs-empty`, `rs-confirm`, `rs-changed`, `rs-unsupported`, `rs-notapplied`, `rs-ratelimited` = 9 comparisons; by eye and before `rs-confirm`: proposal `#/options/b9-account/restore`.
+Copy: 계정-16, 31 to 38, 54, 55, 63, 64 · Behavior: SPEC Account backup.
+
+**Observable acceptance:** a press on 11월 14일 (토) asks with that date in bold and names 홈페이지 문구 쓰기 and four more; 복원 can be pressed before they are there; without an answer the window asks without them.
+
+**Verification:** gate; the comparison tool; the moved suites of the restore; the contents late, failed, changed, of an old format, of a backup left meanwhile (its answer is not shown for another one), asked once for each opening; the height while the list comes, without a jump of the buttons under the pointer; no item, fewer than five, a zero of a kind; long titles; 12 backups at 1024×640; a real restore there and back on the first local database by `pnpm check:restore` and by hand, under its hold file; forced-colours mode; reduced motion; both languages; the user's stage judgment.
+
+**Commit message:** `feat(account): a restore shows what the backup holds`.
+
+### Task 421: [ ] Deleting the account says what goes
+
+**Files and actions:**
+- `src/components/account/deletion-question.tsx` (new, with tests), out of `account-modal.tsx`: the question with its four numbers; `src/lib/utils/account-counts.ts` (new, pure, with tests).
+- `alert-dialog.tsx`, `globals.css`: the width of 480px that Task 379 left goes with its last reader.
+- `parts.css`, the catalog, `maps/account.json`.
+
+**Dependencies:** Tasks 419 and 420.
+
+**Needs of the user:** one look.
+
+**Authority:** SPEC Account window (The deletion's question; A deletion outlives the window), Deletion-grace dialog, Question windows; DESIGN_TOKENS as Task 420; DECISION "Visual stage bundle 10".
+
+**Visual reference:** grid-final-board@d32fc5f — `#/account/default/del-confirm`, `del-busy`, `del-fail`, `del-done` = 4 comparisons; by eye and before `del-confirm`: proposal `#/options/b9-account/delete`.
+Copy: 계정-1, 3, 17, 18, 39, 40, 61 · Behavior: SPEC Account window.
+
+**Observable acceptance:** 계정 삭제 names 38 projects, 214 tasks, 7 ideas and 11 backups and waits for the red button; 취소 has the focus.
+
+**Verification:** gate; the comparison tool; the numbers against the snapshot with items in Trash, archived and built-in ones, and a zero of a kind; the number of backups known, not yet, failed; the moved suites of the deletion and those of 418; no user of the width left; a deletion on the second local database, with its sign-in again within the grace period; forced-colours mode; both languages; the user's stage judgment.
+
+**Commit message:** `feat(account): the question about a deletion says what goes`.
+
+### Task 422: [ ] The grace period and the restoring screen in the new look
+
+**Files and actions:**
+- `deletion-grace-dialog.tsx`, `restoring-screen.tsx`, `parts.css`, `globals.css` and tests: the look; the last `scratch-trash-dialog` classes that the account's files used go if nothing else reads them.
+- the catalog, `maps/account.json`.
+
+**Dependencies:** Task 419.
+
+**Needs of the user:** one look.
+
+**Authority:** SPEC Deletion-grace dialog, Account backup (Restoring screen, Way out), Account window; DESIGN_TOKENS as Task 419.
+
+**Visual reference:** grid-final-board@d32fc5f — `#/states/default/grace`, `grace-zero`, `grace-busy`, `grace-fail`, `restoring`, `restoring-other`, `restoring-lost`, `restoring-lost-fail` = 8 comparisons.
+Copy: 상태-5 to 7, 9 to 11, 31 to 37, 44, 45 · Behavior: unchanged.
+
+**Observable acceptance:** signing in to an account that will be deleted shows until when it can be cancelled, with the day and the time, and the time left in a box that keeps its height at zero.
+
+**Verification:** gate; the comparison tool; the older suites unchanged but for words and roles; the count over midnight, at zero, with a wrong device clock; the keys that reach nothing under them; another tab; forced-colours mode; reduced motion; 1024×640; both languages; the user's stage judgment.
+
+**Commit message:** `feat(account): the grace period and the restoring screen in the new look`.
+
+### Task 423: [ ] The guest's window
+
+**Before it starts** the session asks the user once whether the direction for the way of a first sign-up is there (PROMOTION_MAP §3.15). If it is, this task is written anew first; if not, it is built as the board draws it.
+
+**Files and actions:**
+- `src/components/account/guest-window.tsx` (new, with tests) in place of the guest's variant of `account-modal.tsx`, which goes: the title, one sentence, the buttons and the balloon of Task 413, the line of a sign-in that did not complete.
+- `parts.css`, the catalog, `maps/account.json`.
+
+**Dependencies:** Tasks 419 and 421.
+
+**Needs of the user:** the answer above, and one look.
+
+**Authority:** SPEC Account window (A guest; 개인정보 처리방침), Account icon and modal (the return from a provider); DESIGN_TOKENS as Task 419; Korean-first DECISION (2026-12-04).
+
+**Visual reference:** grid-final-board@d32fc5f — `#/account/default/guest`, `guest-info-hover`, `guest-info-open`, `guest-info-focus`, `guest-info-key`, `guest-leaving`, `guest-error` = 7 comparisons.
+Copy: 계정-8 to 11, 14, 41, 42, 46, 53 (the sentence by Task 429; until then the one of Task 417 in its place, a kept difference) · Behavior: as today.
+
+**Observable acceptance:** a guest's entry opens 게스트로 둘러보는 중이에요 with GitHub above Google; a press shows that it is on its way; a return without an answer opens the window again with its line.
+
+**Verification:** gate; the comparison tool; the moved suites of the guest's variant; the return with an error, without one, by Back from the browser's cache, while the window is narrow; a start that fails; the balloon as in 413; no way to a backup; 1024×640; forced-colours mode; both languages with the longer sentence; the user's stage judgment.
+
+**Commit message:** `feat(account): the guest's window`.
+
+### Task 424: [ ] The language can be changed
+
+**Files and actions:**
+- `src/components/account/language-line.tsx` (new, with tests) in both windows: a globe, the segmented choice, its name 언어 (계정-62); the narrow notice's text of Task 414 shares its owner.
+- `src/stores/locale-store.ts` only if needed; `state-switch-panel.tsx`: the development switch goes; `parts.css`, the catalog.
+- SPEC Copy and Localization: the interim statements about the switch go.
+
+**Dependencies:** Tasks 419 and 423.
+
+**Needs of the user:** one look.
+
+**Authority:** SPEC Account window (The language), Copy and Localization, Architecture Decision 17; DECISION "Visual stage bundle 10" (4).
+
+**Visual reference:** by eye: proposal `#/options/b9-lang/signed`, `guest`; no comparison.
+
+**Observable acceptance:** English in the account's window turns the window, the rail and the page behind it into English at once, the window stays and the choice has the focus; after a reload it is still English.
+
+**Verification:** gate; tests of the change in each step, with a backup running and a toast on screen; what is being written on each page is kept; a second tab takes it with its next load or at once, as the store does today; `<html lang>`; a screen that is not redrawn yet, listed by page; arrow keys and `Tab` in the choice; storage that refuses; no flash at the next load; 1024×640; forced-colours mode; the user's stage judgment.
+
+**Commit message:** `feat(account): the language is changed in the account's window`.
+
+### Task 425: [ ] What a sign-in from a guest means, without a screen
+
+**Files and actions:**
+- `src/lib/auth/guest-sign-in.ts` (new, pure, with tests): which trip this was and what its answer means: linked, has an account, not completed. The marker in `sessionStorage` holds the trip, the provider and whether the visitor was asked.
+- `src/lib/auth/session.ts` and tests: `signInFromGuest()` links (`linkIdentity()`); the return is judged by the above, after the one refresh of SPEC point 3; `enterExistingAccount()` is **one step of its own**, the second trip and what follows its return, so that Task 426 can put its check there; an account with items to lose is told as a state that waits for an answer; `demo_cleared` is handed on by the tab that got it;
+  other tabs repeat entry when the kind of their user changed, compared with what each holds itself, also by `TOKEN_REFRESHED`; the name falls back to the newest identity's.
+- `state-switch.ts`: each answer of each trip. No button calls any of it yet: the guest's window signs in as before until Task 429.
+
+**Dependencies:** Tasks 407, 408 and 423.
+
+**Needs of the user:** nothing.
+
+**Authority:** SPEC Signing in from a guest (points 1 to 4, 6 and 7), Account entry, Session expiry; SCHEMA Demo items at the first sign-up; CLAUDE.md Rules 1 and 10; PLANNING_STANDARD §6 (A guest loses nothing unknowingly); DECISION "Visual stage bundle 10" with its measurements.
+
+**Visual reference:** none.
+
+**Observable acceptance:** none on screen; today's sign-ins are unchanged.
+
+**Verification:** gate; a fake auth server that answers as measured on 2027-01-01 and as its source v2.197.0 says: each code in the query, in the hash and in both (`identity_already_exists` for another user and for the guest itself, `email_exists`, `email_not_confirmed`, a refusal, one not known); each trip cancelled, left by Back, closed, reloaded, with an older marker, on a narrow window; a link whose exchange failed and a tab closed before it, then pressed again: no question, the items right; the number late, failed, `null`, 0 and many; a refresh that fails; a lost answer of `ensure_account()` after the link;
+  two tabs, with either one first at each step; a name from the identity alone; the older suites of entry, expiry and the return unchanged and green; the expired screens still sign in without linking; no token in a log or an address. An `expert` review of the sign-in flow.
+
+**Commit message:** `feat(auth): what a sign-in from a guest means`.
+
+### Task 429: [ ] A guest's items go along into the first account
+
+**Files and actions:**
+- `guest-window.tsx`: the buttons call `signInFromGuest()`, and the sentence becomes 계정-11.
+- `src/components/account/two-ways-question.tsx` (new, with tests): 어느 쪽으로 계속할까요? with the number, or without; the toast of 계정-60, once.
+- `account.ts`, `ko-copy.tsv`, `copy-table.test.ts` (계정-11, 56 to 60), `parts.css`, the catalog.
+
+**Dependencies:** Task 425; manual linking on in the local auth servers (408).
+
+**Needs of the user:** one look at the window; **their own sign-ins with GitHub and Google** on the first local database (the list in PLANNING_STANDARD §5.2, Phase 82, but for the account chosen the second time).
+
+**Authority:** SPEC Signing in from a guest, Account window (A guest), Question windows, Toasts; DESIGN_TOKENS "Parts (Phases 81 and 82)"; PLANNING_STANDARD §6 (A guest loses nothing unknowingly); DECISION "Visual stage bundle 10".
+
+**Visual reference:** by eye: proposal `#/options/b9-existing/b`.
+Copy: as above, 상태-1 · Behavior: SPEC Signing in from a guest.
+
+**Observable acceptance:** a guest who made 여권 사진 presses GitHub로 로그인 for the first time and comes back to the same Home with it, without the demo items nobody touched and with one toast; the next guest who does the same with that GitHub is asked 어느 쪽으로 계속할까요? and can stay.
+
+**If it is left out** (the user's word alone; Tasks 425 and 426 then go too):
+- **What the visitor meets:** the buttons sign in as today. Every sign-in opens that provider's own account, a new one empty, and the guest's items stay behind and are deleted 7 days after the last visit.
+- **The guest's window must not say otherwise:** 계정-11 would be untrue. Its sentence says that the items are not moved, in words that the user approves then.
+- **On the server** the functions of 407 and 408 stay without a caller and never clear anything, since no guest becomes an account. Manual linking stays off in production.
+- **What changes with it, in one commit:** SPEC Signing in from a guest, Account window (A guest), Toasts use (3) and Question windows ("Two ways"); SCHEMA Account preparation ("From Phase 82"); CLAUDE.md Rule 1, Production (the auth server's setting) and Backup ("a guest that became an account"); `second-session.ts` in PLANNING_STANDARD's two rows of §6; the note in SPEC Account icon and modal; `config.toml`'s setting, by the next DB-lane phase; DESIGN_TOKENS ("The two ways"); PLANNING_STANDARD §5.2, Phase 82, and "A guest loses nothing unknowingly"; 계정-11 and 56 to 60, 65 and 66; the sign-ins of this phase's production close; DECISION; a row in `Issues_Deferred.md` with this text.
+
+**Verification:** gate; tests of the window with a number, without, `Esc`, a second press, a reload while it asks, over a narrow window; the toast once, in one of two tabs, and not without a clearing; the agent's isolated-browser checks with every forced answer, by pointer, key and touch, at 1920×960 and 1024×640; forced-colours mode; both languages; then the user's sign-ins, each followed by a count of the items in the database: a new identity, with the account's name in the window; an existing account with and without items; the same email by the other provider. `/advise` is recommended while it waits for acceptance. The user's stage judgment.
+
+**Commit message:** `feat(account): a guest becomes the account and keeps its items`.
+
+### Task 426: [ ] An account never used is not entered unasked
+
+Apart from Tasks 425 and 429 by the user's wish (2027-01-01): it can be left out while they stay.
+
+**Files and actions:**
+- `src/lib/auth/second-session.ts` (new, with tests): a second client with a storage key of its own in `sessionStorage` (`autoRefreshToken` and `detectSessionInUrl` off) completes the second trip beside the guest's session, asks `get_snapshot()` once and answers used, never used or unknown; then it hands its session over, or ends it at the auth server for this browser alone and forgets it. `eslint.config.mjs` names the file beside `session.ts`.
+- `session.ts`: `enterExistingAccount()` takes it when there are items to lose. Nothing else of 425 changes.
+- `two-ways-question.tsx`: its second use, 처음 쓰는 계정이에요 (계정-58, 59, 65, 66, 상태-1). `state-switch.ts`, the catalog, `copy-table.test.ts`.
+
+**Dependencies:** Task 429.
+
+**Needs of the user:** their own sign-ins with two Google accounts, one of them never used with the local Grid, together with those of 429 if they like.
+
+**Authority:** SPEC Signing in from a guest (point 5); CLAUDE.md Rule 1; PLANNING_STANDARD §6 (A guest loses nothing unknowingly); DECISION "Visual stage bundle 10" (Another account chosen the second time).
+
+**Visual reference:** the window of Task 429 in its second use, seen in the same look.
+
+**Observable acceptance:** a guest with 여권 사진 answers 원래 계정으로 로그인 and then chooses a Google account that was never used: 처음 쓰는 계정이에요, and 게스트로 계속 leaves everything as it was. The unused account that was declined leaves a user without data on the server, which Task 427 cleans up after 7 days; until then, and for good without 427, a guest's items cannot go along into it.
+
+**If it is left out** (the user's word alone; Tasks 425 and 429 stay as they are):
+- **What the visitor meets:** whatever account is chosen the second time takes the guest's place at once. One that has data opens, as meant. **One never used opens as a new, empty account; the guest's items are gone, and no screen says that this is not the account they meant.** They were told once, in the window before, that the items cannot be seen again.
+- **No way back:** the guest's session is no longer in the browser. Its rows stay on the server until the cleanup 7 days after the last visit, where nobody can reach them.
+- **How often:** only for a guest with items of its own, who has an account already, goes on to it, and then picks another, unused account in Google's second chooser.
+- **What changes with it, in one commit:** point 5 of SPEC goes but for what it says about leaving it out; the last clause of PLANNING_STANDARD's "A guest loses nothing unknowingly"; the second sign-in session in CLAUDE.md Rule 1, and `second-session.ts` in PLANNING_STANDARD's two rows and `eslint.config.mjs`; SPEC Question windows ("one who chose an account never used"); DESIGN_TOKENS ("The second window"); the case in PLANNING_STANDARD §5.2, Phase 82; 계정-65 and 66 and the second use of the window; DECISION; a row in `Issues_Deferred.md` with this text.
+
+**Verification:** gate; tests of each answer: an account with data, empty but used, being deleted, never used, no answer, a late one, a refusal; the guest's session and its refresh untouched until the hand-over, also over its own expiry meanwhile; a reload, a closed tab, Back and a second tab at each point; nothing of the second session left in any storage after every end, and no token in a log; only one client refreshes; 새 계정으로 시작 enters without a third trip; with no items the check is not made; **the suites of Tasks 425 and 429 green with this task's code taken out** (tried once, not committed); then the user's sign-ins: an account used and one never used, chosen the second time. An `expert` review of the sign-in flow.
+
+**Commit message:** `feat(account): an account never used is not entered unasked`.
+
 ## Phases 36–40 — Retired
 
 Retired as superseded by feedback F28 (user, 2026-10-20/22): the theme set
@@ -3913,7 +4396,7 @@ This register covers every implementation/test path declared by two or more task
 | `db-breakdown-regression` | `src/lib/db/scratch-breakdowns.test.ts` | 101, 103, 105, 120 |
 | `db-command-harness` | `src/lib/db/inbox-operations.test.ts` | 120 creates; 121, 123, 124, 209 extend |
 | `copy` | `src/lib/copy/inbox-triage.ts`; `src/lib/copy/inbox-triage.test.ts` | 128, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 210; Phase 78: 387 (moved to `ideas.ts`) |
-| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' width token), 294 (the empty cell under the pointer); Phase 64: 301, 302; Phase 65: 303, 304 (their tokens); Phase 67: 310, 311, 312, 313; Phase 68: 315, 322; Phase 70: 324, 332, 325, 329; Phase 73: 345, 348; Phase 76: 368, 378 (`globals.css`); Phase 74: 379; Phase 78: 388, 391 to 394; Phase 79: 396 to 401, 405 |
+| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' width token), 294 (the empty cell under the pointer); Phase 64: 301, 302; Phase 65: 303, 304 (their tokens); Phase 67: 310, 311, 312, 313; Phase 68: 315, 322; Phase 70: 324, 332, 325, 329; Phase 73: 345, 348; Phase 76: 368, 378 (`globals.css`); Phase 74: 379; Phase 78: 388, 391 to 394; Phase 79: 396 to 401, 405; Phase 81: 412, 415; Phase 82: 419, 421, 422 |
 | `triage-state` | `src/stores/triage-store.ts`; `src/stores/triage-store.test.ts` | 127, 130, 134, 141, 150, 161, 163, 209, 212, 250; Phase 61: 291 (the idea request); Phase 79: 405 |
 | `triage-preferences` | `src/stores/triage-preferences-store.ts`; `src/stores/triage-preferences-store.test.ts` | 127, 130, 132, 250 |
 | `breakdown-component` | `src/components/triage/breakdown-panel.tsx` | 132, 136, 137, 138, 139, 140, 142, 143, 145, 147, 148, 159, 160, 161, 162, 176A, 179A, 210, 211 (conditional); BREAKDOWN, ARCHIVE, 245, 233 (offline source); Phase 51: 253, 254; Phase 64: 306; Phase 73: 345; Phase 78: 384, 403, 387, 390, 392 |
@@ -3947,8 +4430,8 @@ This register covers every implementation/test path declared by two or more task
 | `completion-hook` | `src/hooks/use-can-archive-scratch.ts` | 159, 160; Phase 73: 345 |
 | `completion-hook-test` | `src/hooks/use-can-archive-scratch.test.ts` | 101, 159, 160; Phase 73: 345 |
 | `archive-coordinator` | `src/hooks/use-archive-scratch.ts`; `src/hooks/use-archive-scratch.test.ts` | 161, 162, 171A; Phase 73: 345 |
-| `runtime-fixture-test` | `src/components/layout/grid-runtime.test.tsx` | 101, 163; proposed P31-R01 only after Q03 repair approval; 244, 248, 249; Phase 51: 252, 253 (conditional); Phase 70: 324, 332, 326 |
-| `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283; Phase 62: 296, 297; Phase 63: 298; Phase 66: 307, 308; Phase 69: 319, 320; Phase 71: 330, 331; Phase 72: 335, 336, 337, 339, 340; Phase 77: 381, 382 |
+| `runtime-fixture-test` | `src/components/layout/grid-runtime.test.tsx` | 101, 163; proposed P31-R01 only after Q03 repair approval; 244, 248, 249; Phase 51: 252, 253 (conditional); Phase 70: 324, 332, 326; Phase 81: 412, 416 |
+| `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283; Phase 62: 296, 297; Phase 63: 298; Phase 66: 307, 308; Phase 69: 319, 320; Phase 71: 330, 331; Phase 72: 335, 336, 337, 339, 340; Phase 77: 381, 382; Phase 80: 406, 407, 408, 427, 428 |
 | `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts`; `src/lib/db/command-schemas.ts` (Inbox command schemas) | 214; 274; Phase 58: 284; Phase 69: 319 (two comments); Phase 71: 330 (the place of a Chunk); Phase 77: 381, 382 (`command-schemas.ts`) |
 | `saas-snapshot` | `src/lib/db/snapshot-store.ts` and test | 217, 226, 227, 231, 233; 256 (parser test), 258 (`backup` value); Phase 66: 307 (a write over several records); Phase 70: 323 (an effect computed from the rows below it); Phase 75: 362 (a write that waits for right rows, a row that has gone) |
 | `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284; Phase 60: 286 (a restore's unknown outcome waits for the refetch); Phase 61: 291 (the offline toast's language), 292 (`searchAll()`); Phase 63: 299 (the parent extension); Phase 66: 307 (what is pulled, a Chunk's `ReportOption`, a dead branch); Phase 68: 322 (`deleteChunk`), 317 (`getChildDeadlineConflicts` removed), 316 (`reorderChunks`, its report); Phase 70: 323 (`setFavorite`, a trash and an archive of a Favorite); Phase 71: 330 (`updateChunk`); Phase 72: 335, 336 (two Undos, what a restore answers), 338 (verdicts, Empty Trash); Phase 73: 341 (`getArchivedItems`), 342 (a refused archive's reason), 344 (a completion told), 345, 346 (archive methods without a caller removed); Phase 74: 350 (`getTrashedItems`); Phase 75: 362 (`updateChunk()` with the rule of a place); Phase 77: 381 (two methods); Phase 78: 383 (the verdicts of the Inbox commands), 404 (the reconcile methods removed); Phase 79: 399 (an open owner) |
@@ -3957,34 +4440,34 @@ This register covers every implementation/test path declared by two or more task
 | `saas-dnd` | `src/hooks/use-dnd.ts` | 227, 232; 248, 249; Phase 60: 286 (the built-in flag in `DragActiveItem`), 287 (no drag from a busy card), 288 (keyboard drag by `Space`); Phase 70: 332 (no delete target), 328; Phase 75: 363 (the Calendar's part leaves) |
 | `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit); Phase 55: 271; Phase 60: 286 (Move to Trash), 287 (the title-focus intent), 290 (the window menu); Phase 61: 292 (focus on one step); Phase 65: 303 (the date picker it shares), 305 (the title-focus wish); Phase 68: 315, 316, 317, with `chunk-pool.tsx` and `chunk-item.tsx`; 321 (the date picker it shares); 322 (`parent-line.tsx`, `chunk-pool.tsx`); 334; Phase 75: 377 (`chunk-pool.tsx`); Phase 76: 366 (`parent-line.tsx`); Phase 79: 400 (no circle for an idea) |
 | `saas-env-example` | `.env.local.example` | 213, 217, 236; 255 |
-| `saas-session` | `src/lib/auth/session.ts` | 228, 235, 236, 238; 249 (stops passing the reserved block); 266 (cancel) |
+| `saas-session` | `src/lib/auth/session.ts` | 228, 235, 236, 238; 249 (stops passing the reserved block); 266 (cancel); Phase 80: 408 (an added key); Phase 82: 418, 425, 429, 426 |
 | `saas-frame` | `src/components/layout/app-frame.tsx` and test | 228, 234, 235, 236, 238; Phase 51: 252 (shared screen block); 262 (restoring screen mount), 266 (deletion-grace dialog) |
 | `saas-sidebar` | `src/components/layout/sidebar.tsx`; `src/components/layout/account-button.tsx` | 232 (kept toast in `sidebar.tsx`), 234, 235; 248 (Home button and order); Phase 51: 252 (disabled `+`); Phase 52: 258 (`Backup` button; app lane in parallel, so 258 merges `main` when it starts and the lane that merges second resolves the conflict); Phase 60: 286 (no delete target while a built-in card is dragged), 289 (the Pencil removed), 290 (the built-in menu); Phase 61: 292 (the launcher button, the `+`'s focus and held `Enter`); Phase 62: 296 (one look for the built-in entries); Phase 67: 310 (the Calendar's dot); Phase 70: 324, 332, 325, 326, 327, 333, 328, 329; Phase 73: 359 (the current place) |
 | `saas-providers` | `src/app/providers.tsx` | 228, 232; 244 (Toaster position, colour, stack limit); Phase 61: 291 (the create dialogs' host), 292 (the launcher) |
 | `aging-and-cards` | `src/components/grid/bit-card.tsx`, `node-card.tsx` and tests; `src/lib/utils/aging.ts`, `completion.ts` | Phase 55: 271, 272; Phase 67: 310 (`completion.ts`, `urgency.ts`, `aging.ts`, and `bit-card.tsx` for the time), 311, 312; Phase 73: 341 (`completion.ts`) |
 | `node-type` | `src/lib/db/schema.ts` (`Node`) and every `Node` test factory | Phase 56: 274 adds `favoriteOrder`; Phase 55 tasks that add factories carry it after merging `main` |
 | `feedback-copy` | `src/lib/copy/feedback.ts` | 228, 232, 235, 236, 238; 244 (creates it if first), 245; Phase 51: 252; 258, 262, 266; Phase 55: 267; Phase 56: 275 (if the daily entry line lives there); Phase 60: 285, 286, 290; Phase 61: 291, 295; Phase 64: 302; Phase 65: 303, 304, 305; Phase 67: 314; Phase 70: 323, 325, 326; Phase 73: 342, 343, 348; Phase 74: 351; Phase 75: 377, 363, 365; Phase 78: 384 (only if a row of the toasts stays there) |
-| `saas-db-types` | `src/lib/db/database.types.ts` (generated) | 214 and every task that adds a migration; 256, 260, 265; 274; Phase 58: 283; Phase 63: 298; Phase 66: 307; Phase 71: 330; Phase 72: 335, 336; Phase 77: 381 |
-| `saas-supabase-config` | `supabase/config.toml`; `supabase/seed.sql` | 213, 229, 236; 255 (Vault and edge secrets from `.env.local`); 256 (`[db.vault]` removed, Vault entries by a local script); Phase 62: 296 (`seed.sql`); Phase 72: 339 (`seed.sql`) |
+| `saas-db-types` | `src/lib/db/database.types.ts` (generated) | 214 and every task that adds a migration; 256, 260, 265; 274; Phase 58: 283; Phase 63: 298; Phase 66: 307; Phase 71: 330; Phase 72: 335, 336; Phase 77: 381; Phase 80: 406, 407, 408 |
+| `saas-supabase-config` | `supabase/config.toml`; `supabase/seed.sql` | 213, 229, 236; 255 (Vault and edge secrets from `.env.local`); 256 (`[db.vault]` removed, Vault entries by a local script); Phase 62: 296 (`seed.sql`); Phase 72: 339 (`seed.sql`); Phase 80: 408 (manual linking) |
 | `inbox-copy-saas` | `src/lib/copy/inbox-triage.ts` | 227, 230 (orphan copy); 245, 246, 247; Phase 73: 345; Phase 78: 387 (moved to `ideas.ts`) |
 | `saas-hooks` | the 17 hook files of Task 226 | 226, 227, 230; 245 (`use-scratch-breakdowns.ts`), 246 (`use-staged-candidates.ts`), after Phase 45; Phase 55: 271 (`use-global-urgency.ts`), 272 (the aging hook); Phase 67: 309, 310 (`use-global-urgency.ts`), 309 (`use-calendar-data.ts`); Phase 68: 316, 317 (the action hooks); Phase 75: 361 (`use-global-urgency.ts`, `use-calendar-data.ts`), 365 (`use-calendar-actions.ts`) |
-| `state-switch` | the development state switch (feedback F30) | 243 creates it; 231, 233 extend it; 245–247 consume it; 258, 262, 266 extend it; Phase 57: 280 (the language switch in the panel); Phase 58: 284 (the injection wrapper); Phase 60: 286 (a `not_found` answer for the restore injections); Phase 66: 307 (the injection wrapper, if the new option needs it); Phase 70: 323 (`setFavorite` can be refused), 325 (the badge and the Calendar's level); Phase 72: 335, 336, 338; Phase 73: 345; Phase 75: 364; Phase 77: 381; Phase 78: 383, 404, 387 |
+| `state-switch` | the development state switch (feedback F30) | 243 creates it; 231, 233 extend it; 245–247 consume it; 258, 262, 266 extend it; Phase 57: 280 (the language switch in the panel); Phase 58: 284 (the injection wrapper); Phase 60: 286 (a `not_found` answer for the restore injections); Phase 66: 307 (the injection wrapper, if the new option needs it); Phase 70: 323 (`setFavorite` can be refused), 325 (the badge and the Calendar's level); Phase 72: 335, 336, 338; Phase 73: 345; Phase 75: 364; Phase 77: 381; Phase 78: 383, 404, 387; Phase 80: 409; Phase 81: 410; Phase 82: 417, 424 (the language switch goes), 425, 426 |
 | `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds) (Phase 56's 273, the CLI, removed 2026-12-12); earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`; Phase 57: 277 (`playwright`), 279 (`pretendard`) |
 | `feedback-status` | `src/components/feedback/*`; `src/hooks/use-display-delay.ts` and tests | 243 creates; 232 (group-3 loader), 245–248 consume; Phase 78: 404 |
 | `color-theme` | `src/lib/color-themes.ts`; `src/stores/color-theme-store.ts` and test; `src/components/layout/color-theme-toggle.tsx`; `src/app/layout.tsx` | 241; 239 (`layout.tsx` metadata); Phase 57: 278 (with `color-theme-provider.tsx`, `src/app/providers.tsx`, `theme-toggle.tsx`, `sidebar.tsx`), 279 and 280 (`layout.tsx`: fonts, `lang`); Phase 70: 329 (`color-theme-toggle.tsx` replaced) |
-| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`); Phase 60: 286 (`grid-runtime.tsx`, `use-grid-actions.ts`, `grid-view.tsx` drag data), 287, 288 (`grid-view.tsx`, `grid-cell.tsx`), 289 (`grid-runtime.tsx`, `grid-cell.tsx`; edit mode removed with `edit-mode-store.ts`, `edit-mode-overlay.tsx`, `use-breadcrumb-reveal.ts`); Phase 61: 291 (`grid-runtime.tsx`, creates through the owner), 292 (`grid-runtime.tsx`), 294, 295 (`grid-view.tsx`, `grid-cell.tsx`, `use-breadcrumb-reveal.ts`); Phase 65: 305 (`grid-view.tsx`); Phase 67: 310 (`grid-view.tsx`, the time), 311, 312, 313 (`grid-view.tsx`, `grid-cell.tsx`), 313 (`grid-dnd.ts`, `grid-runtime.tsx`, with `src/hooks/use-dnd.ts`, which the Calendar and the Ideas page share); Phase 68: 321, 317 (`breadcrumb-deadline.tsx`); Phase 70: 324, 332, 326, 328; Phase 73: 359, 348 (`grid-runtime.tsx`), 359 (`breadcrumb-deadline.tsx`) |
+| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`); Phase 60: 286 (`grid-runtime.tsx`, `use-grid-actions.ts`, `grid-view.tsx` drag data), 287, 288 (`grid-view.tsx`, `grid-cell.tsx`), 289 (`grid-runtime.tsx`, `grid-cell.tsx`; edit mode removed with `edit-mode-store.ts`, `edit-mode-overlay.tsx`, `use-breadcrumb-reveal.ts`); Phase 61: 291 (`grid-runtime.tsx`, creates through the owner), 292 (`grid-runtime.tsx`), 294, 295 (`grid-view.tsx`, `grid-cell.tsx`, `use-breadcrumb-reveal.ts`); Phase 65: 305 (`grid-view.tsx`); Phase 67: 310 (`grid-view.tsx`, the time), 311, 312, 313 (`grid-view.tsx`, `grid-cell.tsx`), 313 (`grid-dnd.ts`, `grid-runtime.tsx`, with `src/hooks/use-dnd.ts`, which the Calendar and the Ideas page share); Phase 68: 321, 317 (`breadcrumb-deadline.tsx`); Phase 70: 324, 332, 326, 328; Phase 73: 359, 348 (`grid-runtime.tsx`), 359 (`breadcrumb-deadline.tsx`); Phase 81: 416 (`breadcrumbs.tsx`) |
 | `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends; Phase 60: 285 (the Toast place setting); Phase 70: 324 (the rail's width); Phase 76: 376 |
-| `toast-helper` | `src/lib/feedback/toast.tsx`, `src/lib/feedback/write-failure-toast.ts` and tests | Phase 57: 282; Phase 60: 285 (action rows, timer), 286 (the Move to Trash rows, the rolled-back trash toast's language and key); Phase 61: 291 (create toasts, a button without the timer); Phase 64: 302 (a toast asks an open window first); Phase 70: 323; Phase 73: 342 (two buttons, a bold place, a refused archive); Phase 74: 351 (a toast closes with its items); Phase 78: 384 |
-| `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend; Phase 70: 326 (a group's words), 327, 333; Phase 73: 342, 346; Phase 76: 372 |
-| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 64: 301, 302; Phase 65: 303, 304, 305; Phase 67: 309 (a step's day, `plan.ts`), 311, 312, 313; Phase 68: 315, 321, 316, 322; Phase 70: 324 to 329, 332, 333; Phase 72: 339 (`run.mjs`, `plan.ts`, `README.md`: a scene's test data); Phase 73: 346 to 349; Phase 74: 352 to 357; Phase 76: 366 to 376; Phase 78: 389 (`ideas.json`), 391 to 394; Phase 79: 396 to 400, 405 |
+| `toast-helper` | `src/lib/feedback/toast.tsx`, `src/lib/feedback/write-failure-toast.ts` and tests | Phase 57: 282; Phase 60: 285 (action rows, timer), 286 (the Move to Trash rows, the rolled-back trash toast's language and key); Phase 61: 291 (create toasts, a button without the timer); Phase 64: 302 (a toast asks an open window first); Phase 70: 323; Phase 73: 342 (two buttons, a bold place, a refused archive); Phase 74: 351 (a toast closes with its items); Phase 78: 384; Phase 82: 418, 429 use it |
+| `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend; Phase 70: 326 (a group's words), 327, 333; Phase 73: 342, 346; Phase 76: 372; Phase 81: 416 |
+| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 64: 301, 302; Phase 65: 303, 304, 305; Phase 67: 309 (a step's day, `plan.ts`), 311, 312, 313; Phase 68: 315, 321, 316, 322; Phase 70: 324 to 329, 332, 333; Phase 72: 339 (`run.mjs`, `plan.ts`, `README.md`: a scene's test data); Phase 73: 346 to 349; Phase 74: 352 to 357; Phase 76: 366 to 376; Phase 78: 389 (`ideas.json`), 391 to 394; Phase 79: 396 to 400, 405; Phase 81: 410 (`states.json`), 412 to 416; Phase 82: 417 (`account.json`), 419 to 423 |
 | `grid-page-hosts` | `src/app/(grid)/page.tsx`; `src/components/layout/node-grid-body.tsx`; `src/components/layout/add-flow-context.tsx` | Phase 60: 287 (the Edit Node dialog fed by the menu), 289 (the empty-cell create by kind; edit mode removed); Phase 61: 291 (`add-flow-context.tsx`, if the owner needs it), 294; Phase 65: 305 (the edit request) |
 | `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main`; Phase 64: 300 (the ESLint config), 306 (`vitest.config.ts`, `package.json`) |
-| `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275; Phase 62: 297 |
-| `backup-client` | `src/lib/backup/backup-client.ts`; `src/hooks/use-backup.ts`; `src/components/layout/backup-button.tsx`; `src/components/layout/backup-dialog.tsx` and tests | 258 creates; 262 extends; 275; Phase 70: 325 (the button removed, the dialog's guest variant) |
+| `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275; Phase 62: 297; Phase 80: 409, 428 |
+| `backup-client` | `src/lib/backup/backup-client.ts`; `src/hooks/use-backup.ts`; `src/components/layout/backup-button.tsx`; `src/components/layout/backup-dialog.tsx` and tests | 258 creates; 262 extends; 275; Phase 70: 325 (the button removed, the dialog's guest variant); Phase 80: 409; Phase 82: 417 to 420 (`backup-dialog.tsx` replaced) |
 | `backup-constants` | `EDGE_REQUEST_TIMEOUT_MS` in `src/lib/constants.ts` (the `cross-lane` row) | 258 |
-| `privacy-page` | `public/privacy.html` | 240; 258 (backup paragraph) |
-| `ui-parts` | `src/components/ui/*`; `src/components/feedback/app-toaster.tsx`, `toast-part.tsx`, `status-icon.tsx`, `pending-loader.tsx`; `src/components/shared/date-first-deadline-picker.tsx`; `src/app/dev/parts/*`; `src/app/parts.css` and their tests | Phase 57: 279 creates the catalog route; 281, 282; Phase 60: 285 (toast), 287 (context menu, menu rows), 290 (Trash item menu specimen, confirms); Phase 61: 291 (toast), 292 (the overflow cue), 295 (the question and the notice); Phase 64: 301 (icon picker), 302 (refusal line, the question before text is lost); Phase 65: 303 (toggle, radio row, check, swatches, the date picker), 304 (the deadline question, the date picker's report of a closed time window); Phase 67: 311, 312, 313, 314 (`parts.css`); Phase 68: 315, 321 (the date picker, its older form gone, the catalog), 316 (the deadline question), 322 (the project's chip), 317 (the check, the pulling window); Phase 70: 323 (`app-toaster.tsx`), 324 to 329, 332, 333; Phase 73: 342 (the toast), 346 (the chip and its balloon), 347 (the found word), 346 to 349 (`parts.css`); Phase 74: 352 to 354 (`parts.css`); Phase 76: 366 (tooltip), 368 to 376 (`parts.css`, specimens); Phase 74: 379, 380 (`alert-dialog.tsx`, the questions, `question-list.tsx`); Phase 78: 391 to 394; Phase 79: 396 to 401, 405 |
-| `locale` | `src/lib/locale/*`; `src/stores/locale-store.ts`; the resource shape in `src/lib/copy/*` and their tests | Phase 57: 280 creates; 281, 282 use the resources; Phase 67: 310, 311; Phase 68: 316 (a date's year); Phase 76: 367 (a week over two months); Phase 78: 387 |
+| `privacy-page` | `public/privacy.html` | 240; 258 (backup paragraph); R22 (not in Phases 81 and 82) |
+| `ui-parts` | `src/components/ui/*`; `src/components/feedback/app-toaster.tsx`, `toast-part.tsx`, `status-icon.tsx`, `pending-loader.tsx`; `src/components/shared/date-first-deadline-picker.tsx`; `src/app/dev/parts/*`; `src/app/parts.css` and their tests | Phase 57: 279 creates the catalog route; 281, 282; Phase 60: 285 (toast), 287 (context menu, menu rows), 290 (Trash item menu specimen, confirms); Phase 61: 291 (toast), 292 (the overflow cue), 295 (the question and the notice); Phase 64: 301 (icon picker), 302 (refusal line, the question before text is lost); Phase 65: 303 (toggle, radio row, check, swatches, the date picker), 304 (the deadline question, the date picker's report of a closed time window); Phase 67: 311, 312, 313, 314 (`parts.css`); Phase 68: 315, 321 (the date picker, its older form gone, the catalog), 316 (the deadline question), 322 (the project's chip), 317 (the check, the pulling window); Phase 70: 323 (`app-toaster.tsx`), 324 to 329, 332, 333; Phase 73: 342 (the toast), 346 (the chip and its balloon), 347 (the found word), 346 to 349 (`parts.css`); Phase 74: 352 to 354 (`parts.css`); Phase 76: 366 (tooltip), 368 to 376 (`parts.css`, specimens); Phase 74: 379, 380 (`alert-dialog.tsx`, the questions, `question-list.tsx`); Phase 78: 391 to 394; Phase 79: 396 to 401, 405; Phase 81: 412 to 416 (specimens); Phase 82: 419 to 426, 429 (421: the alert's older width goes) |
+| `locale` | `src/lib/locale/*`; `src/stores/locale-store.ts`; the resource shape in `src/lib/copy/*` and their tests | Phase 57: 280 creates; 281, 282 use the resources; Phase 67: 310, 311; Phase 68: 316 (a date's year); Phase 76: 367 (a week over two months); Phase 78: 387; Phase 81: 410 (`states.ts`), 414; Phase 82: 417 (`account.ts`), 424 |
 | `quick-capture` | `src/components/quick-capture/*`; `src/stores/quick-capture-store.ts`; `src/lib/dialog-layer.ts` | Phase 61: 291 (the dialogs' host), 292 (the palette removed); Phase 64: 302 (the idea window); Phase 65: 303, 304, 305 (`quick-capture-store.ts`); Phase 70: 326, 327 (`dialog-layer.ts`), 333 (`quick-capture-store.ts`); Phase 76: 376 (`dialog-layer.ts`) |
 | `launcher` | `src/components/launcher/*`; `src/lib/utils/launcher-results.ts`; `src/lib/copy/launcher.ts`; `src/hooks/use-search.ts` | Phase 61: 292 creates; 293; Phase 64: 300 (`launcher.tsx`), 301 (`launcher-row.tsx`); Phase 65: 303 (`launcher.tsx`), 304 (the parent list, `launcher-row.tsx`), 305 (the parent list: an item's own full project); Phase 70: 326 (the table of targets), 333 (the parent list); Phase 73: 359 (where a new item goes); Phase 76: 366 (`launcher-row.tsx`, `launcher-results.ts`, `use-search.ts`); 341 or 371, whichever comes first (`launcher-results.ts`: `markMatches()` moves); Phase 79: 397 (`launcher-row.tsx`), 405 (`launcher-results.ts`) |
 | `quick-add` | `src/components/grid/quick-add-field.tsx`; `src/hooks/use-grid-roving-focus.ts`; `src/components/grid/onboarding-hints.tsx` | Phase 61: 294 creates the field; 295; Phase 64: 302 (its question as the shared part); Phase 73: 359 |
@@ -4002,21 +4485,24 @@ This register covers every implementation/test path declared by two or more task
 | `move-to-trash` | `src/hooks/use-move-to-trash.ts`; `src/lib/open-item.ts`; `src/hooks/use-open-item.ts` | Phase 73: 342, 343; Phase 74: 351; Phase 78: 394; Phase 79: 405 (`use-open-item.ts`) |
 | `reserved-cells` | `BREADCRUMB_RESERVED_CELLS` in `src/lib/db/supabase-calls.ts` (the static top-left block) | 227, 228 read it; 249 deleted it and stopped passing it |
 | `ideas-page` | the files of the page taken out of `breakdown-panel.tsx`, `triage-workspace.tsx`, `scratch-pool.tsx`, `staging-zone.tsx` and `hierarchy-explorer.tsx`; `src/hooks/use-idea-outcome.ts`, `use-idea-done.ts`; `src/lib/copy/ideas.ts`; `src/lib/db/inbox-verdicts.ts`, `scratch-done-verdict.ts`; `src/lib/utils/scratch-completion.ts`, `map-arrivals.ts`, `idea-list.ts`, `idea-key-targets.ts`, `grid-explorer-search.ts`; `scratch-trash-dialog.tsx`, `use-trash-scratch.ts`, `use-open-idea.ts` | Phase 73: 345 (`scratch-completion.ts`); Phase 77: 381 (`scratch-done-verdict.ts`); Phase 78: 383 to 387, 391 to 394, 403, 404; Phase 79: 395 to 402, 405 |
+| `state-screens` | `src/components/layout/app-frame.tsx`, `screen-block.tsx` (then `state-screen.tsx`), `grid-unavailable.tsx`, `narrow-notice.tsx`; `src/app/error.tsx`, `global-error.tsx`, `not-found.tsx`; `src/components/shared/sign-in-buttons.tsx`, `privacy-note.tsx`; `src/lib/copy/states.ts`; `src/lib/auth/forced-entry-state.ts`; `src/lib/share-link.ts` | Phase 73: 348, 359 (the unavailable screen's reader); Phase 81: 410, 411, 412, 413, 414; Phase 82: 423, 424 |
+| `app-routes` | `src/app/(grid)/`, `src/app/calendar/`, `src/app/trash/`, `src/app/dev/` (from Task 411 under `src/app/(app)/`); `src/app/layout.tsx`, `providers.tsx` | Phase 74: 352; Phase 75: 360 to 365; Phase 76: 367 to 378; Phase 81: 411 moves them |
+| `account-window` | `src/components/layout/account-button.tsx`, `account-modal.tsx`, `backup-dialog.tsx`, `deletion-grace-dialog.tsx`, `restoring-screen.tsx`; `src/components/account/*`; `src/lib/copy/account.ts`; `src/lib/auth/account-deletion.ts`, `guest-sign-in.ts`, `second-session.ts` | Phase 74: 379 (a width); Phase 82: 417 to 426, 429 |
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 72 (db lane, Tasks 335 to 340) of bundle 8, open. In the app lane Phase 75 (the Calendar's rules, Tasks 360 to 365 and 377), open since 2027-01-01 (user). Whether Phase 73 (after 72 too) or Phase 76 (the Calendar's screens, after 75) comes before the other the user decides with the tables of bundle 7. Once 72 has closed the DB lane has Phase 77 (Task 381). The Ideas page (78, then 79) comes after 73 and 74.
-- **The first DB-lane phase that is opened after Phase 73 is deployed** has no number yet (PROMOTION_MAP §3.10b; user, 2027-01-01). Whatever else it changes, it (1) runs the function of Task 337 once more for every account (SCHEMA Hook 10), with the rows counted before and after, and (2) removes `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and
+- **Next planned implementation phase/task:** in the DB lane, free since Phase 72 closed (2027-01-01), Phase 77 (Task 381). In the app lane Phase 75 (the Calendar's rules, then 76, its screens) is open; Phase 73, which waits for nothing more, never opens beside another app phase unless the user decides it. The Ideas page (78, then 79) comes after 73 and 74, Phase 81 after 73, and the account (82) after 74, 80 and 81.
+- **The first DB-lane phase that is opened after Phase 73 is deployed** is Phase 80 (PROMOTION_MAP §3.10b and §3.11a; user, 2027-01-01), its Task 406. Whatever else it changes, it (1) runs the function of Task 337 once more for every account (SCHEMA Hook 10), its close counting first and asking by the same rules (user, 2027-01-01), with the count after, and (2) removes `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and
   `classify_archive_scratch_recovery()` with their suites. **Phase 77 is not it,** also when it should be deployed later than 73. If it is opened after Phase 79 is deployed, it also takes the `reconcile_*` functions; otherwise a later DB-lane phase does.
-- **Next unallocated numbers:** Phase 80 / Task 406. Phases 42–79 and
-  Tasks 213–405 are allocated (Phase 59 and Task 276 removed before they were created, user, 2026-12-28; Task 273
+- **Next unallocated numbers:** Phase 83 / Task 430. Phases 42–82 and
+  Tasks 213–429 are allocated (Phase 59 and Task 276 removed before they were created, user, 2026-12-28; Task 273
   removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
-- Graph reconciliation: 207 accepted tasks (101–163 plus 105A, 166–172, 171A,
+- Graph reconciliation: 213 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
   plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275,
-  277–282, 283–284, 285–290, 291–334), forty-one completed archives (Phases 23–31, 34, 35, 41–58, 60–71), two historical unaccepted transfer records
+  277–282, 283–284, 285–290, 291–340), forty-two completed archives (Phases 23–31, 34, 35, 41–58, 60–72), two historical unaccepted transfer records
   (164/165), 29 retired tasks (180–208) in retired Phases 36–40, and two reserved
   phases (32–33).
 - This amendment and C05/C06/flow review are accepted under their exact-artifact

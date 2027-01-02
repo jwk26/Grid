@@ -108,6 +108,27 @@ export const stagedPlacementUndoCommandSchema = z.object({
 
 export const directPlacementUndoCommandSchema = z.object(placementUndoCommandShape).strict();
 
+// What a restore answered for its Undo (SCHEMA Hook 5, "The Undo of a restore"): rows as they stood, in the
+// database's own keys. The server judges the value, and it is handed back as it came, so a key that is not
+// known here is no mistake.
+const restoreUndoEntryShape = {
+  id: z.string().uuid(),
+  deleted_at: z.number().int().nullable(),
+  archived_at: z.number().int().nullable(),
+  x: z.number().int(),
+  y: z.number().int(),
+};
+
+export const restoreUndoSchema = z.object({
+  state: z.enum(["trash", "archive"]),
+  id: z.string().uuid(),
+  nodes: z.array(z.object({ ...restoreUndoEntryShape, parent_id: z.string().uuid().nullable() }).passthrough()),
+  bits: z.array(z.object({ ...restoreUndoEntryShape, parent_id: z.string().uuid() }).passthrough()),
+}).passthrough().refine(
+  ({ id, state, nodes, bits }) => [...nodes, ...(state === "trash" ? bits : [])].some((entry) => entry.id === id),
+  "A restore's Undo needs the entry of its item",
+);
+
 export const archiveScratchCommandSchema = z.object({
   operationId: repositoryOperationIdSchema,
   scratchBitId: z.string().uuid(),

@@ -1013,7 +1013,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 계정-15	계정	글	Check again	다시 확인	다시 확인	다시 확인		제안	시험 번역	시험 번역 ko-ui.ts		10	http://localhost:5200/#/account/default/bk-readfail	
 계정-16	계정	머리글	Restore a backup	백업 복원	백업 복원	백업 복원		제안	시험 번역	시험 번역 ko-ui.ts		10	http://localhost:5200/#/account/default/rs-list	
 계정-17	계정	머리글	Delete your account?	계정을 삭제할까요?	계정을 삭제할까요?	정말 계정을 삭제할까요?		사용자	시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/account/default/del-confirm	사용자 계정-18 첫 줄
-계정-18	계정	창 글	You can cancel within 24 hours by signing in again. After that, your account, its data and its backups are deleted.	{n}시간 안에 다시 로그인하면 취소할 수 있어요. 그 뒤에는 계정, 데이터, 백업이 모두 삭제돼요.	{n}시간 안에 다시 로그인하면 취소할 수 있어요. 그 뒤에는 계정 · 데이터 · 백업이 모두 삭제돼요.	{n}시간 안에 다시 로그인하면 삭제를 취소할 수 있어요. 그 뒤에는 계정의 모든 항목 및 백업이 영구적으로 삭제되며 되돌릴 수 없어요.		사용자	시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/account/default/del-confirm	사용자 계정-18 둘째 줄(끝 온점 [제안]) · 나열은 가운뎃점(보드 다른 글과 같게) 예: 24시간 안에 다시 로그인하면 취소할 수 있어요. 그 뒤에는 계정, 데이터, 백업이 모두 삭제돼요.
+계정-18	계정	창 글	You can cancel within 24 hours by signing in again. After that, your account, its data and its backups are deleted.	{n}시간 안에 다시 로그인하면 취소할 수 있어요. 그 뒤에는 계정, 데이터, 백업이 모두 삭제돼요.	{n}시간 안에 다시 로그인하면 취소할 수 있어요. 그 뒤에는 계정 · 데이터 · 백업이 모두 삭제돼요.	{n}시간 내 로그인하면 취소할 수 있고, 이후엔 모든 항목과 백업이 영구 삭제돼요		사용자	시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/account/default/del-confirm	사용자 계정-18 둘째 줄(끝 온점 [제안]) · 나열은 가운뎃점(보드 다른 글과 같게) 예: 24시간 안에 다시 로그인하면 취소할 수 있어요. 그 뒤에는 계정, 데이터, 백업이 모두 삭제돼요. · 2027-01-01 바뀜(user, 묻는 창)
 계정-19	계정	글	Backed up. Latest backup: Nov 16, 2026, 3:12 AM	백업됨. 최근 백업: {월} {n}, {n}, {n}:{n} AM	백업됨 · 최근 백업 {월} {n}, {n}, {n}:{n} AM	백업됨 · 최근 백업 {yyyy}년 {m}월 {n}일 오전 {h}:{mm}		제안	시험 번역	시험 번역 ko-ui.ts		4	http://localhost:5200/#/account/default/signed	53-K 제안 + ②-가 9 날짜. 사용자 계정-6 첫 물음("이 양식으로 정한 건가?")에는 정해진 글 없음 [제안] · 상태 한 줄이라 온점 대신 가운뎃점(판단). 날짜 꼴은 날짜 묶음과 함께 예: 백업됨. 최근 백업: Nov 16, 2026, 3:12 AM
 계정-20	계정	글	Checking…	확인하는 중…	확인하는 중…	확인하는 중…		제안	시험 번역	시험 번역 ko-ui.ts		4	http://localhost:5200/#/account/default/bk-checking	
 계정-21	계정	글	Backing up…	백업하는 중…	백업하는 중…	백업하는 중…		제안	시험 번역	시험 번역 ko-ui.ts		4	http://localhost:5200/#/account/default/bk-running	
@@ -1030,7 +1030,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 계정-32	계정	글	Couldn't load the backups.	백업 목록을 불러오지 못했어요.	백업 목록을 불러오지 못했어요.	백업 목록을 불러오지 못했어요		제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/account/default/rs-failed	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌
 계정-33	계정	빈 화면 · 오류	No backups yet.	아직 백업이 없어요.	아직 백업이 없어요.	아직 백업이 없어요		제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/account/default/rs-empty	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌
 계정-34	계정	글	Backups	백업 목록	백업 목록	백업 목록		제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/account/default/rs-confirm	
-계정-35	계정	창 글	This replaces everything in this account with the backup from Nov 14, 2026, 3:12 AM. The current state is saved first, so you can undo this.	이 계정의 모든 내용을 다음 백업으로 바꿔요: {월} {n}, {n}, {n}:{n} AM. 지금 상태를 먼저 저장하니 되돌릴 수 있어요.	이 계정의 모든 내용을 {월} {n}, {n}, {n}:{n} AM 백업으로 바꿔요. 지금 상태를 먼저 저장하니 되돌릴 수 있어요.	계정의 모든 내용을 선택한 백업({yyyy}년 {m}월 {n}일 오전 {h}:{mm})으로 복원해요. 지금 상태도 백업되니 안심하고 진행하세요.		사용자	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/account/default/rs-confirm	사용자 계정-35(날짜 꼴 ②-가 9, 끝 온점 [제안]) · 시험 번역 두 조각을 붙인 꼴("…다음 백업으로 바꿔요: 날짜.")을 한 문장으로 예: 이 계정의 모든 내용을 다음 백업으로 바꿔요: Nov 14, 2026, 3:12 AM. 지금 상태를 먼저 저장하니 되돌릴 수 있어요.
+계정-35	계정	창 글	This replaces everything in this account with the backup from Nov 14, 2026, 3:12 AM. The current state is saved first, so you can undo this.	이 계정의 모든 내용을 다음 백업으로 바꿔요: {월} {n}, {n}, {n}:{n} AM. 지금 상태를 먼저 저장하니 되돌릴 수 있어요.	이 계정의 모든 내용을 {월} {n}, {n}, {n}:{n} AM 백업으로 바꿔요. 지금 상태를 먼저 저장하니 되돌릴 수 있어요.	현재 계정 데이터가 {날짜} 시점으로 교체돼요. 현재 상태는 따로 백업되어 다시 되돌릴 수 있어요.		사용자	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/account/default/rs-confirm	사용자 계정-35(날짜 꼴 ②-가 9, 끝 온점 [제안]) · 시험 번역 두 조각을 붙인 꼴("…다음 백업으로 바꿔요: 날짜.")을 한 문장으로 예: 이 계정의 모든 내용을 다음 백업으로 바꿔요: Nov 14, 2026, 3:12 AM. 지금 상태를 먼저 저장하니 되돌릴 수 있어요. · 2027-01-01 바뀜(user, 묻는 창). 날짜는 굵게, 초록 줄. 날마다의 백업은 날짜만, 복원 전 저장은 시각까지
 계정-36	계정	글	This account changed while restoring. Try again.	복원하는 동안 계정이 바뀌었어요. 다시 시도하세요.	복원하는 동안 계정이 바뀌었어요. 다시 시도해 주세요.	복원하는 동안 계정이 바뀌었어요. 다시 시도해 주세요.		규칙	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/account/default/rs-changed	②-가 3 "…해 주세요"
 계정-37	계정	글	This backup comes from an older version of Grid and can't be restored.	이 백업은 예전 버전의 Grid에서 만들어져 복원할 수 없어요.	이 백업은 예전 버전의 Grid에서 만들어져 복원할 수 없어요.	이 백업은 예전 버전의 Grid에서 만들어져 복원할 수 없어요		제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/account/default/rs-unsupported	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · (서비스 이름 Grid — 한글 "그리드"로 쓸지는 판단)
 계정-38	계정	글	The backup wasn't applied. Your data is unchanged.	백업이 적용되지 않았어요. 데이터는 그대로예요.	백업을 적용하지 못했어요. 데이터는 그대로예요.	복원이 실패했어요. 데이터는 그대로예요.		되물음	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/account/default/rs-notapplied	되물음 답(사용자 계정-38 "백업이 실패했어요"를 고침 — 실패한 것은 복원)
@@ -1051,12 +1051,23 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 계정-53	계정	단추		개인정보 처리방침	개인정보 처리방침	개인정보 처리방침		세션 손 고침	정해짐	시안 세션 손 고침(계정 창 아래 작은 글 링크)		24	http://localhost:5200/#/account/default/guest	영문 없음(main 번역 단계)
 계정-54	계정	글		복원하면 지금 상태가 먼저 저장돼요	복원하면 지금 상태가 먼저 저장돼요	복원하면 지금 상태가 먼저 저장돼요		세션 손 고침	정해짐	시안 세션 손 고침(복원 목록 창 보조 제목)		8	http://localhost:5200/#/account/default/rs-list	온점 없음(한 문장 보조 제목)
 계정-55	계정	꼬리표		복원 전 저장	복원 전 저장	복원 전 저장		세션 손 고침	정해짐	시안 세션 손 고침(복원 목록 가장 최근 줄 꼬리표)		2	http://localhost:5200/#/account/default/rs-list	계정-31 "복원 전 · {yyyy}년 {m}월 {n}일 오후 {h}:{mm}"을 꼬리표와 날짜(날짜-42)로 나눈 것 — 계정-31은 지금 화면에 없음
+계정-56	계정	머리글			어느 쪽으로 계속할까요?	어느 쪽으로 계속할까요?		사용자	새 제안	묶음 10 /craft-docs				이미 있는 계정으로 들어가기 전에 · 보드 b9-existing/b · 확정(user, 2027-01-01)
+계정-57	계정	단추			원래 계정으로 로그인	원래 계정으로 로그인		사용자	새 제안	묶음 10 /craft-docs				같은 창 · 확정(user, 2027-01-01)
+계정-58	계정	창 글			게스트로 만든 항목 {n}개는 다시 볼 수 없어요	게스트로 만든 항목 {n}개는 다시 볼 수 없어요		사용자	새 제안	묶음 10 /craft-docs				같은 창. 고친 체험 항목도 센다 · 확정(user, 2027-01-01)
+계정-59	계정	창 글			게스트로 만든 항목은 다시 볼 수 없어요	게스트로 만든 항목은 다시 볼 수 없어요		사용자	새 제안	묶음 10 /craft-docs				수를 세지 못했을 때 · 확정(user, 2027-01-01)
+계정-60	계정	알림			가입했어요. 체험용 항목은 정리하고, 만들거나 고친 것은 그대로 두었어요.	가입했어요. 체험용 항목은 정리하고, 만들거나 고친 것은 그대로 두었어요.		사용자	새 제안	묶음 10 /craft-docs				첫 가입 뒤 한 번, 치운 것이 있을 때만 · 확정(user, 2027-01-01)
+계정-61	계정	알림			계정을 삭제하지 못했어요	계정을 삭제하지 못했어요		사용자	새 제안	묶음 10 /craft-docs				창이 이미 닫혔을 때. [재시도] 없음 · 확정(user, 2027-01-01)
+계정-62	계정	읽기 글(aria)			언어	언어		사용자	새 제안	묶음 10 /craft-docs				계정 창 맨 아래 줄. 화면에는 지구본 · 확정(user, 2027-01-01)
+계정-63	계정	글			이 백업에서 최근에 수정한 항목	이 백업에서 최근에 수정한 항목		사용자	새 제안	묶음 10 /craft-docs				복원을 묻는 창 · 보드 b9-account/restore · 확정(user, 2027-01-01)
+계정-64	계정	글			프로젝트 {n}개 · 할 일 {n}개 · 아이디어 {n}개	프로젝트 {n}개 · 할 일 {n}개 · 아이디어 {n}개		사용자	새 제안	묶음 10 /craft-docs				같은 창. 없는 종류는 뺀다 · 확정(user, 2027-01-01)
+계정-65	계정	머리글			처음 쓰는 계정이에요	처음 쓰는 계정이에요		사용자	새 제안	묶음 10 /craft-docs				두 번째에 다른 계정을 골랐을 때 · 확정(user, 2027-01-01)
+계정-66	계정	단추			새 계정으로 시작	새 계정으로 시작		사용자	새 제안	묶음 10 /craft-docs				같은 창. 아래 글은 계정-58 · 확정(user, 2027-01-01)
 상태-1	상태 화면	글	Continue as guest	손님으로 계속	손님으로 계속	게스트로 계속		퍼뜨림	시험 번역	시험 번역 ko-ui.ts		20	http://localhost:5200/#/states/default/exp-account	퍼뜨림: 계정-13(되물음 "게스트로 계속")
 상태-2	상태 화면	글	Retry	다시 시도	다시 시도	재시도	Retry	퍼뜨림	시험 번역	시험 번역 ko-ui.ts		8	http://localhost:5200/#/states/default/load-net	퍼뜨림: 아이디어-57
 상태-3	상태 화면	머리글	Your sign-in expired.	로그인이 만료됐어요.	로그인이 만료됐어요.	로그인이 만료됐어요		제안	시험 번역	시험 번역 ko-ui.ts		8	http://localhost:5200/#/states/default/exp-account	제목 온점 없음(12-05): 끝 온점 뺌
 상태-4	상태 화면	글	Your saved data is safe. The last change may not have been saved.	저장된 데이터는 안전해요. 마지막 변경은 저장되지 않았을 수 있어요.	저장된 데이터는 안전해요. 마지막에 바꾼 내용은 저장되지 않았을 수 있어요.	(글 없음 — 제목만)		되물음	시험 번역	시험 번역 ko-ui.ts		8	http://localhost:5200/#/states/default/exp-account	사용자 2026-12-04: 로그인 만료 화면 본문 문장 전체 빼기 · "변경" → "바꾼 내용"(다른 글과 같은 말)
 상태-5	상태 화면	머리글	This account will be deleted	이 계정은 삭제될 예정이에요	이 계정은 삭제될 예정이에요	이 계정은 삭제될 예정이에요		제안	시험 번역	시험 번역 ko-ui.ts		8	http://localhost:5200/#/states/default/grace	
-상태-6	상태 화면	창 글	You can cancel until Nov 17, 2026, 9:41 PM.	{월} {n}, {n}, {n}:{n} PM까지 취소할 수 있어요.	{월} {n}, {n}, {n}:{n} PM까지 취소할 수 있어요.	{월} {n}, {n}, {n}:{n} PM까지 취소할 수 있어요		제안	시험 번역	시험 번역 ko-ui.ts		8	http://localhost:5200/#/states/default/grace	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · (날짜 꼴은 날짜 묶음) 예: Nov 17, 2026, 9:41 PM까지 취소할 수 있어요.
+상태-6	상태 화면	창 글	You can cancel until Nov 17, 2026, 9:41 PM.	{월} {n}, {n}, {n}:{n} PM까지 취소할 수 있어요.	{월} {n}, {n}, {n}:{n} PM까지 취소할 수 있어요.	{m}월 {n}일 ({요일}) 오후 {h}:{mm}까지 취소할 수 있어요		제안	시험 번역	시험 번역 ko-ui.ts		8	http://localhost:5200/#/states/default/grace	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · (날짜 꼴은 날짜 묶음) 예: Nov 17, 2026, 9:41 PM까지 취소할 수 있어요. · 2027-01-01 날짜 규칙으로 고침(user)
 상태-7	상태 화면	글	Cancel deletion	삭제 취소	삭제 취소	삭제 취소		제안	시험 번역	시험 번역 ko-ui.ts		8	http://localhost:5200/#/states/default/grace	
 상태-8	상태 화면	글	Go to Home	홈으로 가기	홈으로 가기	홈으로 가기		제안	시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/states/default/cand-404	
 상태-9	상태 화면	꼬리표	left to cancel	남음(취소 가능)	남음 · 취소 가능	남음		사용자	시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/states/default/grace	사용자 상태-9 "(취소 가능)" 지우기 · 꼬리표 폭이 좁아(92px) 짧게 — 괄호만 가운뎃점으로
@@ -1118,6 +1129,8 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 좁은창-17	좁은 창 안내	데모 이름		Reading List	Reading List	Reading List		데모	데모	화면 파일 글		24	http://localhost:5200/#/narrow/default/pic-390	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 좁은창-18	좁은 창 안내	데모 이름		Spanish	Spanish	Spanish		데모	데모	화면 파일 글		24	http://localhost:5200/#/narrow/default/pic-390	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 좁은창-19	좁은 창 안내	데모 이름		Camping	Camping	Camping		데모	데모	화면 파일 글		24	http://localhost:5200/#/narrow/default/pic-390	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
+좁은창-20	좁은 창	단추			English	English	English	사용자	새 제안	묶음 10 /craft-docs				한국어일 때. 언제나 제 글자로. 계정 창의 언어 줄도 같은 글 · 확정(user, 2027-01-01)
+좁은창-21	좁은 창	단추			한국어	한국어	한국어	사용자	새 제안	묶음 10 /craft-docs				영어일 때. 언제나 제 글자로 · 확정(user, 2027-01-01)
 안내-1	안내	글	in Moving house	이사 준비에	이사 준비 안	{이름}에 추가		퍼뜨림	시험 번역	화면 파일 글		14	http://localhost:5200/#/launcher/default/open	퍼뜨림: 런처-7 · Round ③(12-06) '{이름}에 추가', 이름 굵게(안내 그림 속 런처도) · 부모 칩 — 이름 바로 뒤 조사 없음(11-24). 기본 만들기 창 "in Clients" → "{이름} 안"과 같게
 안내-2	안내	글	Done	완료	완료	완료		제안	시험 번역	화면 파일 글		14	http://localhost:5200/#/guide/default/ideas/0	
 안내-3	안내	머리글	‘sort’ idea	‘{이름}’ 아이디어로 추가	'{이름}' 아이디어로 추가	'{이름}' 아이디어로 추가	Add '{name}' as an idea	제안	시험 번역	화면 파일 글		12	http://localhost:5200/#/launcher/default/find	(따옴표만 다른 화면과 맞춤) 예: ‘정리’ 아이디어로 추가 · ‘이삿짐 박스 구하기’ 아이디어로 추가

@@ -22,6 +22,40 @@ import type {
   UnknownRepositoryOperationOutcome,
 } from "@/lib/db/schema";
 
+type RestoreUndoEntry<Parent> = Readonly<{
+  id: string;
+  parent_id: Parent;
+  x: number;
+  y: number;
+  deleted_at: number | null;
+  archived_at: number | null;
+}>;
+
+/**
+ * How everything that a restore brought back stood before it, for `undoRestore()` (SCHEMA Hook 5, "The Undo of a
+ * restore"). `id` is the item, from the Archive the topmost Node that came back. Handed back as it came and
+ * never stored.
+ */
+export type RestoreUndo = Readonly<{
+  state: "trash" | "archive";
+  id: string;
+  nodes: readonly RestoreUndoEntry<string | null>[];
+  bits: readonly RestoreUndoEntry<string>[];
+}>;
+
+/**
+ * What a restore did. `undo` is null when it wrote nothing: another tab had restored the item already.
+ * `wentHome`: it came out of the Archive to Home, since the Node above it is in the Archive or in Trash.
+ */
+export type RestoreResult = Readonly<{ undo: RestoreUndo | null; wentHome: boolean }>;
+
+/**
+ * What the Undo of an archive did. `wentHome` is the id of the Node that came out to Home, since the one above it
+ * is in Trash, or null. It is the topmost Node that came back: the one that was asked for, or one above it, which
+ * then has that one inside.
+ */
+export type UndoArchiveResult = Readonly<{ wentHome: string | null }>;
+
 export type AddBreakdownCommand = RepositoryOperationCommand<{
   breakdownId: string;
   scratchBitId: string;
@@ -312,14 +346,19 @@ export interface DataStore {
   createNode(data: CreateNode, options?: CreateItemOption): Promise<Node>;
   updateNode(id: string, data: UpdateNode, options?: UpdateNodeOption): Promise<void>;
   softDeleteNode(id: string): Promise<void>;
-  restoreNode(id: string): Promise<void>;
+  restoreNode(id: string): Promise<RestoreResult>;
   /**
    * The Undo of a move to Trash, which gave the Node this `deletedAt`: brings back what is left of that move,
    * or nothing, also when something inside has brought the Node back already (SCHEMA Hook 5).
    */
   undoTrashNode(id: string, deletedAt: number): Promise<void>;
+  /** After a lost answer `WriteOutcomeUnknownError.kept` says whether the row is gone; `hardDeleteBit()` too. */
   hardDeleteNode(id: string): Promise<AggregateHardDeleteResult>;
-  /** Permanently deletes every trashed Node closure and trashed Bit in one write (Hook 6). */
+  /**
+   * Permanently deletes every trashed Node closure and trashed Bit in one write (Hook 6), then reads the account
+   * again before it resolves, since another tab may have deleted what is still listed here. After a lost answer
+   * `kept` is `true` when nothing is left of what this tab listed in Trash at the call.
+   */
   emptyTrash(): Promise<AggregateHardDeleteResult>;
   cleanupExpiredTrash(): Promise<AggregateHardDeleteResult>;
 
@@ -334,13 +373,24 @@ export interface DataStore {
   createBit(data: CreateBit, options?: CreateItemOption): Promise<Bit>;
   updateBit(id: string, data: UpdateBit, options?: ExtendParentOption & ReportOption & PullOption<PullInBit>): Promise<void>;
   softDeleteBit(id: string): Promise<void>;
-  restoreBit(id: string): Promise<void>;
+  restoreBit(id: string): Promise<RestoreResult>;
   hardDeleteBit(id: string): Promise<AggregateHardDeleteResult>;
 
   // --- Lifecycle ---
   archiveNode(id: string): Promise<void>;
   archiveBit(id: string): Promise<void>;
-  unarchiveNode(id: string): Promise<void>;
+  /** After a lost answer `kept` says whether the item is neither archived nor in Trash; `unarchiveBit()` too. */
+  unarchiveNode(id: string): Promise<RestoreResult>;
+  /**
+   * The Undo of a restore, with the value that the restore answered: the item is back in Trash or in the
+   * Archive with its former times, or nothing is written when it was changed since (SCHEMA Hook 5).
+   */
+  undoRestore(undo: RestoreUndo): Promise<void>;
+  /**
+   * The Undo of an archive, which gave the Node this `archivedAt`: the Node comes back with every archived one
+   * above it, or nothing is written when it is live or was archived again since (SCHEMA Hook 11).
+   */
+  undoArchiveNode(id: string, archivedAt: number): Promise<UndoArchiveResult>;
   unarchiveBit(id: string): Promise<void>;
 
   // --- Favorites (called through `use-favorites.ts`) ---
