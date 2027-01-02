@@ -94,8 +94,8 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 ## Task 382 — An idea in Trash keeps its candidates
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 382 acceptance, after that of Task 381
+- Status: Accepted
+- Next: the close of Phase 77 (`/end-phase`), after Phase 75 is deployed
 - Open: none of its own; mi-1 of Task 381 stays open for the close (this task's part, the second run, is done)
 
 ### Log
@@ -130,6 +130,7 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 - Browser (isolated, a seeded test account, 1920×960): 주말 여행 아이디어 with six rows, four staged, to Trash on today's Ideas page with its set, and back in today's Trash: two projects and two tasks in their wells, in their order, nothing but the idea's version changed. Meanwhile its words stand on no other page (Home, the search, the Calendar; the Trash page shows its title), the number of ideas goes from 9 to 8, and a second window with the idea open empties its wells. No console error.
 - Review (`expert`, the stage): no Fix now, four low notes; on screen too, in its own browser. Fixed: a Change staged type without an answer was `not_applied` under an idea in Trash, which the server would refuse (`change-staged-type-verdict.ts` looks at the idea now; no screen sends the command yet), and a sentence of SCHEMA that said too much. Left, for the Checkpoint: "1 new" on wells that come back while a removal notice is paused; old tabs between the push and the merge.
 - Review (`expert`, Finish): no Fix now, two low notes, both words, fixed with the checkpoint: the migration's header said that an old call waiting during the push is always rolled back. Run by the reviewer with the old bodies: one that already waits for its row ends the old way first and still deletes the candidates, as today's question says; one that comes during the lock of the tables is rolled back and can be sent again.
+- Decision: the five rows of Task 382 in the header's table are accepted as they stand, and Task 382 is accepted (user, 2027-01-02).
 
 ### Checkpoint
 - Changed: the migration `20261064000000_candidates_stay.sql` (five functions, one helper dropped, the one-time step again); in the store the set of a Trash Scratch that may be left out, the candidates of one idea read only while it is not in Trash, the verdict of a lost Change staged type; one new database suite, ten turned round or moved to RPC; SCHEMA and the plan. No screen.

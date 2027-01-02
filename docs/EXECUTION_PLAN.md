@@ -3140,7 +3140,7 @@ In the examples 주말 여행 아이디어 is an idea with six rows, four of the
 
 **Commit message:** `feat(db): an idea can be kept as done and reopened`.
 
-### Task 382: [ ] An idea in Trash keeps its candidates
+### Task 382: [x] An idea in Trash keeps its candidates
 
 **Files and actions:**
 - A new migration, by SCHEMA Hook 4 ("From Phase 77") and Hook 5: `trash_scratch()` writes the Scratch and the Inbox Node alone, keeps the Scratch's `mtime`, and takes null in place of the set; its `already_applied` and that of `reconcile_trash_scratch()` judge the Scratch alone, while both still compare a submitted set as long as the Scratch is active (Hook 4); `undo_restore()` leaves candidates; `internal.drop_candidates()` goes with its last caller; `unstage_candidate()` refuses a Scratch in Trash or in the Archive (with Task 381's line, if that is there), and `reconcile_unstage_candidate()` then no longer says `not_applied`. At its end the one-time step of Task 381 once more, word for word (mi-1 there).
