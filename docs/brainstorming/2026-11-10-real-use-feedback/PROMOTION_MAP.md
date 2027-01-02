@@ -549,7 +549,7 @@ tasks).
 - **Decisions:** DECISION "Visual stage bundle 9" (user, 2027-01-01). Closes N8.
 - **Two tasks:** (1) Keep as done and Reopen, each checked against the version, and nothing else changes a finished idea; (2) an idea in Trash keeps its candidates, so that the restore that
   exists brings them back, for 되돌리기 too. No function of its own for that Undo.
-- **Waits for** Phase 72 alone (user) and runs beside any app phase. No scene and no screen change.
+- **Closed** on 2027-01-02. It waited for Phase 72 alone (user) and ran beside Phase 75, after which it is deployed (user, 2027-01-02). No scene and no screen change.
 - **Not in it** (user): what §3.10b holds.
 
 ### 3.10b The DB phase after Phase 73 (Phase 80, §3.11a)
@@ -1063,3 +1063,4 @@ Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phas
 - 2027-01-01 — bundle 10 plan: Phase 80, Tasks 406–409, 427 and 428, Phase 81, Tasks 410–416, and Phase 82, Tasks 417–426 and 429. The check of an account chosen the second time is a task of its own (426), which can be left out without the rest of signing in from a guest (user). What they share with
   Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").
 - 2027-01-01 — Phase 72 closed, after Phase 70. No scene moved. Its deferred rows are in §6. Phase 80 counts and asks before its cleaning as Phase 72 did (user).
+- 2027-01-02 — Phase 77 closed, beside Phase 75 and deployed after it. No scene moved and no row of §6 is its own.

@@ -91,7 +91,7 @@ Execution plan mode: scaled
 > lane: its screens, after 75); planned after bundle 8 and while Phases 70 and 72 were open, the fourth exception (user). Whether Phase 73 or
 > these are built first the user decides. See
 > [Visual Stage Bundle 7 — Phases 75–76](#visual-stage-bundle-7--phases-7576).
-> Bundle 9 (2027-01-01) is Phases 77 (Tasks 381–382, db lane: an idea kept as done, candidates that stay; after Phase 72), 78 (Tasks 383–394, app lane: the
+> Bundle 9 (2027-01-01) is Phases 77 (Tasks 381–382, db lane: an idea kept as done, candidates that stay; after Phase 72; closed on 2027-01-02), 78 (Tasks 383–394, app lane: the
 > Ideas page, writing and splitting, with 403 and 404; after 73 and 74) and 79 (Tasks 395–402 and 405, app lane: placing and finishing; after 77 and 78); planned before bundles 7 and 8 were built, the
 > fifth exception (user). With it Phase 74 got Tasks 379 and 380, the question windows of the whole app. See
 > [Visual Stage Bundle 9 — Phases 77–79](#visual-stage-bundle-9--phases-7779).
@@ -220,7 +220,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 6 | Completed (planned 2026-12-27; matched with Phase 68 as it closed, 2026-12-28) | Phase 70 (Tasks 323–329, 332 and 333, app lane) and Phase 71 (Tasks 330–331, db lane) ran side by side. Phase 68, for which both waited, is closed. Phase 71 closed and archived (2026-12-29), Phase 70 too (2027-01-01). |
 | Visual stage bundle 8 | Planned (2026-12-31) | Phase 72 (Tasks 335–340, db lane) closed and archived (2027-01-01), after Phase 70, which ran beside it. Phase 73 (Tasks 341–349 and 359, app lane) waited for both and is matched with them first; Phase 74 (Tasks 350–358, app lane) waits for 73. Phase 75 (bundle 7) is the next app phase after 70 (user, 2027-01-01); whether 73 or 76 comes after it the user decides. |
 | Visual stage bundle 7 | Planned (2027-01-01) | Phase 75 (Tasks 360–365 and 377, app lane) waits for Phase 70 alone and is matched with it first; it may run beside Phase 72. Phase 76 (Tasks 366–376 and 378, app lane) waits for 75. Neither needs Phase 73, nor does 73 need them. |
-| Visual stage bundle 9 | Planned (2027-01-01) | Phase 77 (Tasks 381–382, db lane), which waited for Phase 72 alone, is open since 2027-01-01, beside Phase 75, and is deployed after it (user, 2027-01-02). Phase 78 (Tasks 383–394, 403 and 404, app lane) waits for 73 and 74 and is matched with them first; its Tasks 394 and 404 wait for 77 too. Phase 79 (Tasks 395–402 and 405, app lane) waits for 77 and 78. |
+| Visual stage bundle 9 | Planned (2027-01-01) | Phase 77 (Tasks 381–382, db lane) closed and archived (2027-01-02), beside Phase 75 and deployed after it (user, 2027-01-02). Phase 78 (Tasks 383–394, 403 and 404, app lane) waits for 73 and 74 and is matched with them first; its Tasks 394 and 404 wait for 77 too. Phase 79 (Tasks 395–402 and 405, app lane) waits for 77 and 78. |
 | Visual stage bundle 10 | Planned (2027-01-01) | Phase 80 (Tasks 406–409, 427 and 428, db lane) waits for the deploy of Phase 73 and for 72 and 77. Phase 81 (Tasks 410–416, app lane) waits for 73. Phase 82 (Tasks 417–426 and 429, app lane) waits for 74, 80 and 81. Each app phase is matched with the code first. Task 426, and 425 with 429 and 426, can be left out. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
@@ -347,7 +347,7 @@ Visual stage bundle 7, 75 after 70, then 76; before or after 73 as the user deci
   →366, 367→368→369→370→371→372→373→374→375→376→378  Phase 76 (app lane; 368 after both 366 and 367)
 
 Visual stage bundle 9, 77 after 72 beside any app phase; 78 after 73 and 74, then 79:
-  [Phase 72 Final Close]→381, 382  Phase 77 (db lane; in this order)
+  [Phase 72 Final Close]→381, 382  Phase 77 (db lane; completed 2027-01-02)
   [Phase 73 Final Close]+[Phase 74 Final Close]→383→384→403→385→386→404→387, 386→390, 388, 389, 387+388+389+390→391→392→393→394  Phase 78 (app lane; 394 and 404 also after [Phase 77 Final Close]; without it 387 goes on after 386, and 404 comes last)
   [Phase 77 Final Close]+[Phase 78 Final Close]→395→396→397→398→399→405→400→401→402  Phase 79 (app lane)
 
@@ -418,7 +418,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 74 | app | Planned | [Visual stage bundle 8: the Trash screen](#phase-74--the-trash-screen) | 350–358, 379, 380 | Waits for Phase 73, closed and merged; not for the Calendar's phases. Tasks 379 and 380 are the question windows of the whole app (user, 2027-01-01). No migration. |
 | Phase 75 | app | Planned | [Visual stage bundle 7: the Calendar's rules](#phase-75--the-calendars-rules) | 360–365, 377 | Waits for Phase 70, closed and merged, and is matched with it before its first task; not for 72 or 73. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 76 | app | Planned | [Visual stage bundle 7: the Calendar's screens](#phase-76--the-calendars-screens) | 366–376, 378 | Waits for Phase 75, closed and merged; not for 73. Never open together with another app phase unless the user decides it. No migration. |
-| Phase 77 | db | Planned | [Visual stage bundle 9: an idea kept as done, and candidates that stay](#phase-77--an-idea-kept-as-done-and-candidates-that-stay) | 381–382 | Waits for Phase 72 alone (closed 2027-01-01); open since 2027-01-01, beside Phase 75; deployed after 75 (user, 2027-01-02), before or after 73. Two migrations. |
+| Phase 77 | db | Completed | [Visual stage bundle 9: an idea kept as done, and candidates that stay](execution-plan/archive/phase-77.md) | 381–382 | Accepted and archived (2027-01-02); two migrations on production at the close, after the deploy of Phase 75; nothing deferred. |
 | Phase 78 | app | Planned | [Visual stage bundle 9: the Ideas page, writing and splitting](#phase-78--the-ideas-page-writing-and-splitting) | 383–394, 403, 404 | Waits for Phases 73 and 74, closed and merged, and is matched with the code before its first task; Tasks 394 and 404 also for 77. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 79 | app | Planned | [Visual stage bundle 9: the Ideas page, placing and finishing](#phase-79--the-ideas-page-placing-and-finishing) | 395–402, 405 | Waits for Phases 77 and 78, closed and merged. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 80 | db | Planned | [Visual stage bundle 10: demo items at a first sign-up, what a backup holds, the old archive functions](#phase-80--demo-items-at-a-first-sign-up-what-a-backup-holds-and-the-end-of-the-old-archive-functions) | 406–409, 427, 428 | Waits for Phase 73, closed, merged and deployed, and for 72 and 77; beside any app phase. The first DB-lane phase opened after that deploy. Five migrations and the Edge Function. |
@@ -3013,7 +3013,7 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 
 | Phase | Lane | Waits for |
 |---|---|---|
-| 77 | db | Phase 72, closed and merged, and nothing else (user, 2027-01-01). It changes three function bodies that 72 writes or leaves. It may run beside any app phase; its production close comes after the deploy of Phase 75 (user, 2027-01-02), before or after Phase 73's |
+| 77 | db | Phase 72, closed and merged, and nothing else (user, 2027-01-01). It changes three function bodies that 72 writes or leaves. It may run beside any app phase; its production close comes after the deploy of Phase 75 (user, 2027-01-02), before or after Phase 73's. Closed (2027-01-02) |
 | 78 | app | Phases 73 and 74, closed and merged: the page's Archive has left the same files, the questions have their frame, a toast can have what it needs. Before its first task it is matched with the code ("Before Phase 78 starts"). Its Tasks 394 and 404 wait for Phase 77 too, closed and deployed; the other tasks do not |
 | 79 | app | Phases 77 and 78, closed and merged |
 
@@ -3081,95 +3081,18 @@ A step of `/run-phase 78`, before the first task; what it changes in this plan i
 - **The page's own files,** read again for their size and owners; every file, function and number that the tasks name still exists. `use-dnd.ts` after Phase 70 (Tasks 328, 332) and, if it is there, 363.
 - **The toast, the frame, the found word, the chip:** their names and what they take (342, 351, 379, 341, 346).
 - **The sidebar's bulb** and its badge (Phase 70, Task 325).
+- **Phase 77 as it closed** (2027-01-02; [archive](execution-plan/archive/phase-77.md)): `keepScratchDone()` and `reopenScratch()` take the operation, the idea and its version, and answer with a status and the idea as the server has it, or with `outcome: "unknown"`; the verdict of a lost answer is `scratchDoneVerdict()`. `trashScratch()` may be sent without `candidates`, and then compares nothing. `getStagedCandidates()` answers none for an idea in Trash, while `getAllStagedCandidates()`, which `use-trash-scratch.ts` reads, holds them. `changeStagedTypeVerdict()` is given the idea too. No file in `supabase/tests/` calls a `reconcile*` method of the store. Known and low, for Task 393: when the open idea goes to Trash in another window while its removal notice is paused, and is then restored elsewhere, its candidates come back in order, but both wells show "1 new".
 - **If Phase 76 has closed before:** the row card, the launcher's row, the drag's spoken words; the table above, read again as facts.
 - **`Issues_Deferred.md`:** the rows for this page are those of PROMOTION_MAP §6, "Bundle 9", and what 70 and 73 to 76 added.
 
-## Phase 77 — An idea kept as done, and candidates that stay
+## Phase 77 — Completed / Archived
 
-DB lane, branch `phase-77/done-ideas`, after Phase 72. An idea can be kept as done and reopened, and a done one takes no other change; an idea in Trash keeps its candidates, so every restore brings them back. No screen changes, and the two new functions have no production caller
-until Phase 79. Two migrations.
-
-In the examples 주말 여행 아이디어 is an idea with six rows, four of them staged.
-
-**Task order:** 381 → 382. They lean on each other by order alone. Two tasks, no user visual judgment.
-
-**Before it starts:** `/run-phase 77` reads the bodies as Phase 72 left them (`trash_scratch()`, `undo_restore()`, `internal.drop_candidates()`, the placement functions of Task 340 or not). Read on 2027-01-01: as planned; Task 340 is there, and its three functions ask `internal.active_inbox_scratch()` as before.
-
-### Shared rules for every Phase 77 task
-
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on every task, on the first local database, under its hold file.
-- **SQL:** as Phase 72's shared rules: the SQL function checklist (PLANNING_STANDARD §6), bodies from `pg_get_functiondef()` after a reset, cross-account, concurrency, change-set and refusal tests that send the refused request, a migration for each task, an `expert` review before acceptance.
-- **Expand:** the code on `main`, open tabs and a rollback call these functions as today and read the same keys. Each changed public function is called once through the REST endpoint with the arguments that the deployed code sends. Nothing is removed from `public`.
-- **A new client function** is named in the three places of the suites: `helpers/function-cases.ts`, `coverage.db.test.ts`, `delete-my-account.db.test.ts`, and in `conformance.db.test.ts` among the commands without a reconcile function.
-- **Production close** (CLAUDE.md §Workflow Production and Backup): after the user's approval of the deploy, between 00:00 and 16:30 UTC, early in that window: (1) the previous run of every backup target confirmed, the kept date recorded; (2) `internal.dispatch_backups()` once, every target confirmed; (3) the number of ideas that are `complete`, and of those with a date, read (`supabase/tests/fixtures/complete-scratches-count.sql`) and
-  written into the ledger; (4) both migrations in one push, that number again, now 0, and once more a minute later (Task 381, mi-1; when it is not 0 then, stop, find out whether it is an old call or a restored backup, and ask the user), then the Security Advisor: two new results expected, `keep_scratch_done()` and `reopen_scratch()`, in the accepted class; (5) the merge. No Edge Function and no secret changes. Neither migration leans on the other. After the merge, a short check signed in on the deployed code: a test
-  idea with two rows and one candidate sent to Trash and restored, with its candidate; that idea opened by its address and its circle pressed, after which a row can be added; a row added, staged, placed and undone; the test items sent to Trash; no console error. **It comes after the deploy of Phase 75** (user, 2027-01-02), so that an idea finished on today's Calendar and opened again by (4) does not count as overdue; before or after Phase 73's.
-  When the count of (3) is not 0, `pnpm check:restore` can report `bits.status` as different until the first backup after the deploy: its file then holds a complete idea that a restore opens, which is no fault in the backup.
-
-### Task 381: [x] An idea can be kept as done and reopened
-
-**Files and actions:**
-- A new migration, by SCHEMA (matrix rows Keep as done and Reopen; Inbox/Triage command functions; Hooks 3 and 15):
-  - `keep_scratch_done(p_scratch_id, p_expected_version)` and `reopen_scratch(p_scratch_id, p_expected_version)`, with the locks of `archive_scratch()`.
-  - `internal.active_inbox_scratch()` asks for `status = 'active'`; `unstage_candidate()` asks it too; `archive_scratch()` refuses a done Scratch. `internal.settle_bit()` leaves a Scratch's status.
-  - **No other way to it** (Hook 15): `update_bit()` leaves it too, its other fields written, and with the status alone answers `applied` with the row and no write; `restore_account()` opens a complete Scratch of the file by its rows and candidates alone, in Trash or not.
-  - Once: every Scratch that is `complete` becomes `active`, with `version + 1`.
-- `src/lib/db/supabase-command-calls.ts`, `command-schemas.ts`, `datastore.ts`, `supabase-store.ts` and tests: `keepScratchDone()` and `reopenScratch()`, with the verdict of a lost answer as a pure function (`scratch-done-verdict.ts`, new), after `change-staged-type-verdict.ts`. `state-switch.ts`: both can be forced; `database.types.ts` (generated).
-- `supabase/tests/done-scratch.db.test.ts` (new), `done-scratch-races.db.test.ts` (new), the command suites and the named places.
-
-**Dependencies:** this phase's lifecycle gate.
-
-**Needs of the user:** nothing.
-
-**Authority:** SCHEMA Atomic command matrix, Inbox/Triage command functions, Hooks 1, 3, 12, 13 and 15, Locks (Inbox), Result envelope; CLAUDE.md Rules 2, 7, 9 and 10; PLANNING_STANDARD §6 (Archive evidence guard); DECISION "Visual stage bundle 9".
-
-**Visual reference:** none.
-
-**Observable acceptance:** none on screen. From a test on the real store: an idea whose rows are all placed is kept as done; a row added to it from an older tab is refused and nothing is written; reopened, it takes the row.
-
-**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 77, that are this task's:
-- **Each of the two:** applied, `already_applied`, another version, missing, not a child of the Inbox, in Trash, archived, null arguments, another account's; for Keep as done an open row, a candidate, no row at all, rows deleted and none placed; both after each other, twice.
-- **A done Scratch:** Add, Save title, Save row, Delete, Stage, Unstage, Change staged type, both placements, both Undos and Scratch Archive each sent once, refused with `invalid_target` and nothing written; all of them applied again after Reopen; moved to Trash and restored it is still done. A backup holds it and its restore brings it back done.
-- **The gate proven** by taking its line out once for each command.
-- **`update_bit()`** on an open and a done Scratch: the status alone, beside a title, a date and a priority, the deployed call through REST; the circle of today's task window on an idea opened from today's Calendar list and by its address, in the agent's isolated browser, after which a row can still be added (once Phase 75 is merged into this branch no list of the Calendar holds an idea, and the address alone is left). An ordinary Bit as before.
-- **A backup** with a complete Scratch that has an open row, a candidate, no row, and with one whose rows are all placed, each restored, and each once more while it is in Trash: the last one is done there and after its restore.
-- **Chunks:** a create, a check, an uncheck and a delete on a Scratch leave its status, and every suite of an ordinary Bit stays unchanged and green.
-- **Together:** Keep as done against an Add, a Stage, an Undo of a placement, a title save and a Trash, in both orders: one of the two is refused or a conflict, never a done Scratch with an open row, no deadlock.
-- **Once:** the old state made by `update_bit()`, then the new migration alone (`supabase migration up`, no reset), with the count before and 0 after; an ordinary complete Bit untouched.
-- **All:** every written row's `version` raised once and in `changes`; cross-account; the calls of the deployed code through REST; the store: answered, refused, unknown (kept, not kept, changed, unsettled), offline, an account left. The `expert` review.
-
-**Commit message:** `feat(db): an idea can be kept as done and reopened`.
-
-### Task 382: [x] An idea in Trash keeps its candidates
-
-**Files and actions:**
-- A new migration, by SCHEMA Hook 4 ("From Phase 77") and Hook 5: `trash_scratch()` writes the Scratch and the Inbox Node alone, keeps the Scratch's `mtime`, and takes null in place of the set; its `already_applied` and that of `reconcile_trash_scratch()` judge the Scratch alone, while both still compare a submitted set as long as the Scratch is active (Hook 4); `undo_restore()` leaves candidates; `internal.drop_candidates()` goes with its last caller; `unstage_candidate()` refuses a Scratch in Trash or in the Archive (with Task 381's line, if that is there), and `reconcile_unstage_candidate()` then no longer says `not_applied`. At its end the one-time step of Task 381 once more, word for word (mi-1 there).
-- `supabase/tests/supabase-store-commands.db.test.ts` and `placement-undo-truth.db.test.ts`: the reconcile functions are called by RPC and no longer through the store's methods, so that Phase 78 can remove those methods without touching `supabase/`, as Task 338 did for the archive; the other suites that say that candidates go (`trash-scratch-commands`, `conformance`, `undo-restore`, `undo-restore-races`, `archive-trash-concurrency`, `change-staged-type`, `stage-commands`) say what holds now.
-- `src/lib/db/command-schemas.ts`, `supabase-command-calls.ts`, `datastore.ts` and tests: the set of a Trash Scratch may be left out. Today's page goes on sending it. `supabase-store.ts`: `getStagedCandidates()` answers none for an idea in Trash, so that a page that has it open still empties its wells as today. `change-staged-type-verdict.ts`: `not_applied` only while the Scratch is active.
-- `supabase/tests/candidates-in-trash.db.test.ts` (new).
-
-**Dependencies:** this phase's lifecycle gate; after 381 by order.
-
-**Needs of the user:** nothing.
-
-**Authority:** SCHEMA Hooks 4, 5, 6, 12 and 13, Atomic command matrix (Trash Scratch), Account backup; CLAUDE.md Rules 7, 9 and 10; DECISION "Visual stage bundle 9" (user, 2027-01-01, in place of 2026-11-14).
-
-**Visual reference:** none.
-
-**Observable acceptance:** 주말 여행 아이디어, moved to Trash on today's page and restored in today's Trash, has its four candidates in their wells, in their old order.
-
-**Verification:** the full gate; the cases of PLANNING_STANDARD §5.2, Phase 77, that are this task's:
-- **There and back:** no candidate, one, and many of both types, with open and placed rows beside them, by `trash_scratch()` and `restore_bit()`: afterwards the account equals the one before but for the Scratch's `version` and the Inbox Node's `mtime`; twice in a row; the Undo of a placement made before the trash still works after the restore.
-- **The set:** right, wrong, incomplete, empty while there are candidates, null, malformed. `already_applied` after each.
-- **In Trash:** every Inbox command on the idea, its rows and its candidates refused with nothing written.
-- **`undo_restore()`** of an idea restored with candidates, and with one that was staged after the restore.
-- **Gone for good:** `hard_delete_bit()`, Empty Trash, the cleanup after 30 days and `delete_my_account()`, no row of the three tables left; a backup of an account with such an idea, restored, and one of an idea trashed by the old function.
-- **Together:** a trash against a Stage, an Unstage, a Change staged type and a placement of a candidate, in both orders, without a deadlock.
-- **The deployed code:** its calls through REST; the agent's isolated-browser check of the acceptance on today's pages, and that no other screen, number or limit shows a candidate of a trashed idea.
-- **The one-time step of Task 381 again** (mi-1 there): equal to the one in `20261063000000_done_scratch.sql`, and a complete idea made between the two migrations is open after the second.
-- **All:** change-set, cross-account; `pnpm typecheck` stays green with the `reconcile*` methods taken out of `DataStore` and what calls them in `src/` left aside (tried once, not committed). The `expert` review.
-
-**Commit message:** `feat(db): an idea in Trash keeps its candidates`.
+Idea Tasks 381–382 are accepted (2027-01-02); their task contracts, the shared rules and the completion-time
+scope are in [the Phase 77 archive](execution-plan/archive/phase-77.md). An idea can be kept as done and
+reopened, and a done one takes no other change; an idea in Trash keeps its candidates, so every restore brings
+them back. No screen changed, and the two new functions have no production caller until Phase 79. Two migrations
+reach production at the close (ledger, Close), after the deploy of Phase 75. Nothing is deferred; mi-1 ends with
+the last count of that close.
 
 ## Phase 78 — The Ideas page: writing and splitting
 
@@ -4491,7 +4414,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** in the DB lane Phase 77 (Tasks 381 and 382), open since 2027-01-01, after Phase 72. In the app lane Phase 75 (the Calendar's rules, then 76, its screens) is open; Phase 73, which waits for nothing more, never opens beside another app phase unless the user decides it. The Ideas page (78, then 79) comes after 73 and 74, Phase 81 after 73, and the account (82) after 74, 80 and 81.
+- **Next planned implementation phase/task:** in the DB lane, free since Phase 77 closed (2027-01-02), Phase 80 (Task 406), which waits for the deploy of Phase 73. In the app lane Phase 75 (the Calendar's rules, then 76, its screens) is open; Phase 73, which waits for nothing more, never opens beside another app phase unless the user decides it. The Ideas page (78, then 79) comes after 73 and 74, Phase 81 after 73, and the account (82) after 74, 80 and 81.
 - **The first DB-lane phase that is opened after Phase 73 is deployed** is Phase 80 (PROMOTION_MAP §3.10b and §3.11a; user, 2027-01-01), its Task 406. Whatever else it changes, it (1) runs the function of Task 337 once more for every account (SCHEMA Hook 10), its close counting first and asking by the same rules (user, 2027-01-01), with the count after, and (2) removes `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and
   `classify_archive_scratch_recovery()` with their suites. **Phase 77 is not it,** also when it should be deployed later than 73. If it is opened after Phase 79 is deployed, it also takes the `reconcile_*` functions; otherwise a later DB-lane phase does.
 - **Next unallocated numbers:** Phase 83 / Task 430. Phases 42–82 and
@@ -4499,10 +4422,10 @@ This register covers every implementation/test path declared by two or more task
   removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
-- Graph reconciliation: 213 accepted tasks (101–163 plus 105A, 166–172, 171A,
+- Graph reconciliation: 215 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
   plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275,
-  277–282, 283–284, 285–290, 291–340), forty-two completed archives (Phases 23–31, 34, 35, 41–58, 60–72), two historical unaccepted transfer records
+  277–282, 283–284, 285–290, 291–340, 381–382), forty-three completed archives (Phases 23–31, 34, 35, 41–58, 60–72, 77), two historical unaccepted transfer records
   (164/165), 29 retired tasks (180–208) in retired Phases 36–40, and two reserved
   phases (32–33).
 - This amendment and C05/C06/flow review are accepted under their exact-artifact
