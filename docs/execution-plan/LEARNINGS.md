@@ -96,6 +96,12 @@
 
 **A list with something left out still has to name it in the paths of the rest.** In the chooser a project inside a Favorite stood at the wrong place → look at a path, not only at which rows there are. *(Phase 70, Task 333)*
 
+**Keeping equal rows equal takes away a redraw that something else lived on.** Once a list stopped being made again at each fetch, yesterday stayed marked as today → look for what was drawn new only because of it, and cross midnight with the page mounted. *(Phase 75, Task 361)*
+
+**A choice that waits outside its owner can be neither shown, replaced nor cleared.** A dropped step whose account was still being read was unknown to the queue, so `×` and the task window wrote past it → register a choice at its first moment, make what it waits for a check of it, and press `×`, drop again and open the window in every gap. *(Phase 75, Task 364)*
+
+**An Undo that registers itself as the newest choice before it has looked silences the one that is really the newest.** A refused newer date was told to nobody → look first, register only what will be sent, and take "what it was" from the server's rows, not from what shows. *(Phase 75, Task 365)*
+
 ---
 
 ## Radix UI
@@ -141,6 +147,8 @@
 **`@dnd-kit/core` keeps one registration for each id, and a card that fades out still has its own.** A refused move drew the card in both cells for a moment, and the leaving copy took the other's registration with it: the card could not be dragged again → give what is leaving its own id (`useIsPresent`), and drag the same card twice after a refused drop. *(Phase 65, mi-13)*
 
 **What is held and stops short of the pointer is let go where nothing takes it.** A card that stopped beside the rail was dropped outside by every hand, and no script noticed, since a script moves the pointer itself → let the user drag the first rough build. *(Phase 70, Task 328)*
+
+**The library scrolls by itself during a drag, so a short drag can land on a place that moved under the pointer.** An item held near the edge of a narrow or low window took another day's date → decide `autoScroll` for each page, and let an item go where it was pressed at every edge, at the narrowest and the lowest window, counting the writes. *(Phase 75, Task 360 and mi-1)*
 
 ---
 
@@ -262,7 +270,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **jsdom never matches `:focus-visible`.** A keyboard-focus test needs a stubbed `matches`, and its negative tests pass with no implementation at all. Check the browser heuristic (Tab, mouse, drop, click) in the mounted app before claiming focus-visible behavior. *(Phase 35, Task 179A)*
 
-**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. The same for the test of a fix: jsdom sent a `blur` that the browser does not, and the test passed on the old code (Phase 70, Task 332). When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)* A test that a drop writes nothing passed on drop data that no target has, and tests with a fake `@dnd-kit/core` that still named the old rule would have passed with it back: a "nothing happens" test is broken once too, and a fake names only what the code uses. *(Phase 67, Tasks 313 and 309)* A guard that the author and a review had both read as working never ran, since a library stopped the event: do it before the Finish review. A script that takes guards away restores the file from a copy, since a second replace broke the code beside it. *(Phase 68, Tasks 321 and 316)* A test that asks a second session while the first still holds its locks waits for itself, so every defect looked caught: run a changed test on the right code before counting defects with it. *(Phase 72, Task 340)*
+**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. The same for the test of a fix: jsdom sent a `blur` that the browser does not, and the test passed on the old code (Phase 70, Task 332). When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)* A test that a drop writes nothing passed on drop data that no target has, and tests with a fake `@dnd-kit/core` that still named the old rule would have passed with it back: a "nothing happens" test is broken once too, and a fake names only what the code uses. *(Phase 67, Tasks 313 and 309)* A guard that the author and a review had both read as working never ran, since a library stopped the event: do it before the Finish review. A script that takes guards away restores the file from a copy, since a second replace broke the code beside it. *(Phase 68, Tasks 321 and 316)* A test that asks a second session while the first still holds its locks waits for itself, so every defect looked caught: run a changed test on the right code before counting defects with it. Run the unchanged code first and stop when it fails: one test that failed already made every guard look covered. *(Phase 72, Task 340; Phase 75, Task 362)*
 
 **Count calls after enough ticks, and check a toggle before reading its class.** A count taken after one `Promise.resolve()` passes when the call has not happened yet; flush about ten ticks. A class-name check for a toggle (`bg-accent`) matched the hover variant in every state. *(Phase 51, Task 254)*
 
@@ -281,7 +289,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A CDP `rawKeyDown` Enter carries no character, so Chrome neither fires keypress nor submits the form.** A "plain Enter" sent that way read as the composition guard blocking a real submit → send `keyDown` with `text: "\r"`; jsdom never submits a form from a scripted Enter, so emulate it in the test helper. *(Phase 57, Task 280)*
 
-**A test run can say every test passed and still fail.** An error thrown outside a test leaves the count green and the exit code 1 → judge a run by its exit code, not by its last lines, a filtered one too. *(Phase 60, Task 289; Phase 70, Task 325)*
+**A test run can say every test passed and still fail.** An error thrown outside a test leaves the count green and the exit code 1 → judge a run by its exit code, not by its last lines, a filtered one too. The other way round, a filter that matches no file ends with 0 (in zsh a list of files in one variable is one argument) → read the number of tests too. *(Phase 60, Task 289; Phase 70, Task 325; Phase 75, Task 363)*
 
 **A test that passes alone in milliseconds can pass its time limit when shards, typecheck and lint run together.** Five did in Phase 60: a slow expression over the whole of `globals.css`, a `waitFor` of 1 second, a line read before the answer came, a Grid of 162 cells drawn several times, and the first drawing of a file → find what is slow or early before raising a limit, and give a file that draws the whole Grid 20 seconds. *(Phase 60, mi-5, mi-7, mi-13, mi-19, mi-31)* The whole suite started as three parts at once failed the same way → run it once, whole. *(Phase 68, Task 334)* A drawer test that failed in a full run was put down to load since it passed alone once; it took 4.6 of its 5 seconds on `main` too → run it with a longer limit, and on `main`, before naming the cause. *(Phase 72, Task 339 mi-6)*
 
@@ -376,6 +384,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **When a change lets a stored date go backwards, or deletes rows by a mark, look for every reader of the date and every writer that carries the mark along.** An Undo gave a project its old day in Trash back, and the cleanup, which leaned on "a project is never older in Trash than what is in it", would have deleted a newer task with it. "Only these functions archive a task" was read off the functions that set the time, and a move that keeps it was missed. *(Phase 72, Tasks 335 MI-1 and 337 MI-2)*
 
 **A note for a later phase is checked like code.** Notes on what the first caller of a new option must keep had five wrong or missing statements in three reviews, where the code had none → run each statement against the real store or hook before writing it, and mark what was only read. *(Phase 71, Task 330 mi-1)*
+
+**A check on the code before the fix fails only where the scene makes it fail.** → work out first, from the sizes, at which width and with which items the old code has to go wrong; else a clean run proves nothing. *(Phase 75, Task 360)*
 
 ---
 

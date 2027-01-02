@@ -1961,7 +1961,7 @@ Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with
     plan says nothing of it beforehand.
   - The Calendar's code starts after Phase 70 has closed and is merged, and the plan is matched with it first.
   - The plan is right whether Phase 73 comes before or after; what differs is written for both cases.
-- **Phase 75 is the next app phase after 70** (user, 2027-01-01). The order of 73 and 76 is open.
+- **Phase 75 is the next app phase after 70** (user, 2027-01-01), then 73, then 76 (user, later that day).
 - **Two phases** (user, 2027-01-01): first the rules, which have no new look (the month in which a date can change comes
   first; user, 2026-12-26), then the screens. In between, today's screens ask the new questions.
 - **What is past its deadline** stands in a group of its own at the top of the left list, called 마감지남, in the week and the month

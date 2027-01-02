@@ -264,7 +264,8 @@ theme", "Trash, bundle 9") and the Korean-first
 its own, and the store judges a lost answer of every restore and delete (SCHEMA Hooks 5, 10 and 11). Phase 73 (app, after
 both): the [Archive screen](#archive-screen-from-phase-73) with its reading view, [archiving with a toast and
 Undo](#archiving-a-project-and-its-undo-from-phase-73), and the Ideas page without its Archive. Phase 74 (app, after 73): the
-[Trash screen](#trash-screen-from-phase-74). Whether Phase 73 or the Calendar's phase is built first is open. Until a
+[Trash screen](#trash-screen-from-phase-74). Phase 73 comes after Phase 75 began and before Phase 76
+(user, 2027-01-01). Until a
 task lands, the code keeps today's behavior.
 
 ## Visual Stage Amendment — Bundle 7, 2027-01-01
@@ -278,8 +279,8 @@ card menu and creating from Calendar", "Calendar weekly view") and the Korean-fi
 [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) ("Calendar design two"). It was planned after
 bundle 8. Phase 75 (app): the rules of the [Calendar](#calendar-from-phases-75-and-76) on today's screens, and a
 step's date with its place in one call, in the task window too. Phase 76 (app, after 75): the week, the month, the left list, dragging and
-the keys, and the balloon of a chip in the launcher and the task window. No database work. Phase 75 is the next
-app phase after 70 (user, 2027-01-01); whether the Archive's phase (73) or 76 comes first is open. Until a task lands, the code keeps today's behavior.
+the keys, and the balloon of a chip in the launcher and the task window. No database work. The Archive's phase (73) comes before
+Phase 76 (user, 2027-01-01). Until a task lands, the code keeps today's behavior.
 
 ## Visual Stage Amendment — Bundle 9, 2027-01-01
 
@@ -1363,11 +1364,8 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
     it, if any, not earlier, or when a date or a time is cleared. So of 27일 and 31일 a new 29일 stands right
     under 27일, and in a list mixed by hand as 31, 25, 27 under 27일, the rest untouched.
     Afterwards it can be moved anywhere: a move never changes a date, and nothing stops it.
-  - **Until Phase 75** the date is saved first and the order after it, two calls (PLANNING_STANDARD §6). The order goes only once the
-    date is known to be saved by its answer, not after an unknown one, also when a later read finds it saved; when the order
-    fails the date stays, and the step where it was, and a toast says so. From Phase 71 one call can carry both (SCHEMA
-    Hook 3, "A step's place with its date"; user, 2026-12-27).
-  - **From Phase 75** the date and the place go in that one call, and both are saved or neither (user, 2026-12-27 and 2026-12-31).
+  - **From Phase 75** the date and the place go in one call (SCHEMA
+    Hook 3, "A step's place with its date"), and both are saved or neither (user, 2026-12-27 and 2026-12-31).
     - Whenever the row must not move, as below (a small window or a question open, a drag, a title being typed, a press in progress), the date waits with its place and
       shows as chosen meanwhile. A date for which no row moves goes at once, unless another date of the task waits, or a date, a delete or an order of its steps has no answer yet; a cleared one always does. Before the task goes to Trash or becomes a project, what waits goes without its place. Closing this window, in any way, saves what waits; with the browser's tab closed meanwhile it
       is not saved (user, 2026-12-31).
@@ -1381,9 +1379,9 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
     (user, 2026-12-27). If the steps were reordered by hand meanwhile, no order is sent; during a
     drag it waits for the drop (user, 2026-12-27), and so it does while a step's small window or its question is open or a
     step's title is being typed, or a press is in progress, so that no row moves under what the user does; steps that waited together are placed
-    in the order they were chosen, until Phase 75 by one order, from then on each by its own call (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
-  - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order, and a step dated
-    by a drop on the Calendar keeps its place until Phase 75, and takes it by this rule from then on, by the same queue.
+    in the order they were chosen, each by its own call (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
+  - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order. A step dated
+    by a drop on the Calendar takes its place by it too, through the same queue (Phase 75).
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
@@ -1514,7 +1512,7 @@ One rule for the pointer and the keys (from Phase 75). Let go on its own day, no
 | Dropped | On a day |
 |---|---|
 | Any item with a time | keeps its time on the new day (user, 2026-12-26) |
-| Any item without one | the day, all day (until Phase 75 a task and a step got its first minute) |
+| Any item without one | the day, all day |
 | A project | its parent's deadline is not looked at (user, 2026-12-24) |
 | A task later than its project's deadline | [the deadline question](#create-and-edit-windows-modal--not-a-route-from-phase-65) in its words, 취소 · 함께 조정; yes saves both in one call |
 | A step later than its task's deadline | the question about a step's date (할일창-70, 75); yes saves both in one call |

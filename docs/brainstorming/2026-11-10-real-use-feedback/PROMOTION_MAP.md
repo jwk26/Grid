@@ -101,7 +101,7 @@
   (DECISION "Visual stage bundle 7").
   A fifth one (user, 2027-01-01): bundle 9 (the Ideas page, §3.10 and §3.10a) is planned before bundles 7 and 8 are built. Only the plan is made; its screens
   start after Phase 73 has closed, matched with the code first; the order of 75, 73 and 76 stays open (DECISION "Visual stage bundle 9").
-  Since then: Phase 75 is the next app phase after 70 (user, 2027-01-01); the order of 73 and 76 is open (DECISION "Visual stage bundle 7").
+  Since then: the order is 75, 73, 76, with 73 open beside 75 (user, 2027-01-01).
   A sixth one (user, 2027-01-01): bundle 10 (the account, the state screens, the narrow and the wide window, the path, §3.11) is planned before bundles 7, 8 and 9 are built. Only the plan is made; two screen
   phases are still never open together; the plan names the phases it waits for (73 for the path's menu, 74 for the frame of the questions) and is matched with the code when it starts (DECISION "Visual stage bundle 10").
 
@@ -448,7 +448,7 @@ tasks).
   - **Phase 75, the rules, without a new look:** first the month in which a date can change (Phase 67 mi-3; user, 2026-12-26); what the left list and the days hold and their order; what a drop does, with its
     questions and the pulling window ("From bundle 5"); a step's date with its place in one call, here and in the task window ("From Phase 68", "From bundle 6"), with every condition of Phase 71 mi-1 as a test; clearing a date with Undo. The create window takes a day since Phase 65, so what opens it with one is a look and belongs to 76.
   - **Phase 76, the screens:** the cards, the week, the month, the left list with its search and its steps, dragging, the keys, the narrow window, the balloon of a chip.
-- **Waits for:** 75 for Phase 70, closed and merged, with which the plan is matched first; 76 for 75. Phase 75 is the next app phase after 70 (user, 2027-01-01); whether Phase 73 is built before, after or beside 76 the user decides with the list of shared files at the end of this plan (the execution plan).
+- **Waits for:** 75 for Phase 70, closed and merged, with which the plan is matched first; 76 for 75. Phase 73 is open beside 75 and comes before 76 (user, 2027-01-01); what they share stands in the execution plan.
 - **The balloon of a chip** (user, 2026-12-27 and 2026-12-29; drawn in `grid-final-board@27d8668`, `#/options/b7-chip/…`) is built here or in Phase 73, whichever comes first, as one part: the Calendar's cards, lists and search; the launcher's search, where a
   chip takes the place of the path at the right end of a task's and a step's row; the task window's chip, whose balloon then says the whole path in place of the cut name. A chip is for a task only.
 - **The row card** is built here; the Ideas page's map (§3.10) and the rows of Trash (§3.9) take it in their phases, or bring it if Trash should come first. (§3.5 calls the map's card the Grid card's part; DECISION R15 makes it the Calendar's, so
@@ -865,7 +865,7 @@ Bundle 7 (2027-01-01): the rows of phase 7, by the phase that takes each. All 17
 | Row | Phase |
 |---|---|
 | Phase 67 mi-1 (tasks and steps), mi-3 (first); Phase 57 mi-9 and Phase 60 mi-24 (the older question, which goes); Phase 64 mi-4 (built-in Nodes in the list); Phase 67 mi-20 for the late 취소; Phase 68 mi-2; Phase 71 mi-1 | 75 |
-| ISSUE-21-03; Phase 14 popup `focus-visible` (there since Phase 21: closed by a check) and its `toSorted()` note, which waited for after the link and is measured here; Phase 57 mi-4 (the Calendar); Phase 60 mi-16; Phase 64 mi-3 (the Calendar); Phase 67 mi-4, mi-5 and mi-20 for the spoken words; Phase 68 MI-1 (the Calendar) | 76 |
+| Phase 75 mi-1 (the week scrolls by itself during a drag); ISSUE-21-03; Phase 14 popup `focus-visible` (there since Phase 21: closed by a check) and its `toSorted()` note, which waited for after the link and is measured here; Phase 57 mi-4 (the Calendar); Phase 60 mi-16; Phase 64 mi-3 (the Calendar); Phase 67 mi-4, mi-5 and mi-20 for the spoken words; Phase 68 MI-1 (the Calendar) | 76 |
 | In no list until now, from the Phase 67 ledger: today's mark after midnight; one drag id for an item in two lists; a light blue block once seen in the week (not proven) | 75 (the id), 76 |
 
 Bundle 9 (2027-01-01): the rows of phase 10, by the phase that takes each.
@@ -1064,3 +1064,4 @@ Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phas
 - 2027-01-01 — bundle 10 plan: Phase 80, Tasks 406–409, 427 and 428, Phase 81, Tasks 410–416, and Phase 82, Tasks 417–426 and 429. The check of an account chosen the second time is a task of its own (426), which can be left out without the rest of signing in from a guest (user). What they share with
   Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").
 - 2027-01-01 — Phase 72 closed, after Phase 70. No scene moved. Its deferred rows are in §6. Phase 80 counts and asks before its cleaning as Phase 72 did (user).
+- 2027-01-02 — Phase 75 closed, after Phase 72. No scene moved. All eight rows of it in §6 are closed (of Phase 67 mi-20 the late 취소); its one deferred row, Phase 75 mi-1, is there too.
