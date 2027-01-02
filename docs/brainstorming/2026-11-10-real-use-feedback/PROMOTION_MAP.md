@@ -864,7 +864,7 @@ Bundle 7 (2027-01-01): the rows of phase 7, by the phase that takes each. All 17
 | Row | Phase |
 |---|---|
 | Phase 67 mi-1 (tasks and steps), mi-3 (first); Phase 57 mi-9 and Phase 60 mi-24 (the older question, which goes); Phase 64 mi-4 (built-in Nodes in the list); Phase 67 mi-20 for the late 취소; Phase 68 mi-2; Phase 71 mi-1 | 75 |
-| Phase 75 mi-1 (the week scrolls by itself during a drag); ISSUE-21-03; Phase 14 popup `focus-visible` (there since Phase 21: closed by a check) and its `toSorted()` note, which waited for after the link and is measured here; Phase 57 mi-4 (the Calendar); Phase 60 mi-16; Phase 64 mi-3 (the Calendar); Phase 67 mi-4, mi-5 and mi-20 for the spoken words; Phase 68 MI-1 (the Calendar) | 76 |
+| Phase 75 mi-1 (the week scrolls by itself during a drag) and mi-3 (a clear that no toast tells); ISSUE-21-03; Phase 14 popup `focus-visible` (there since Phase 21: closed by a check) and its `toSorted()` note, which waited for after the link and is measured here; Phase 57 mi-4 (the Calendar); Phase 60 mi-16; Phase 64 mi-3 (the Calendar); Phase 67 mi-4, mi-5 and mi-20 for the spoken words; Phase 68 MI-1 (the Calendar) | 76 |
 | In no list until now, from the Phase 67 ledger: today's mark after midnight; one drag id for an item in two lists; a light blue block once seen in the week (not proven) | 75 (the id), 76 |
 
 Bundle 9 (2027-01-01): the rows of phase 10, by the phase that takes each.
@@ -1063,4 +1063,4 @@ Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phas
 - 2027-01-01 — bundle 10 plan: Phase 80, Tasks 406–409, 427 and 428, Phase 81, Tasks 410–416, and Phase 82, Tasks 417–426 and 429. The check of an account chosen the second time is a task of its own (426), which can be left out without the rest of signing in from a guest (user). What they share with
   Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").
 - 2027-01-01 — Phase 72 closed, after Phase 70. No scene moved. Its deferred rows are in §6. Phase 80 counts and asks before its cleaning as Phase 72 did (user).
-- 2027-01-02 — Phase 75 closed, after Phase 72. No scene moved. All eight rows of it in §6 are closed (of Phase 67 mi-20 the late 취소); its one deferred row, Phase 75 mi-1, is there too.
+- 2027-01-02 — Phase 75 closed, after Phase 72. No scene moved. All eight rows of it in §6 are closed (of Phase 67 mi-20 the late 취소); its two deferred rows, Phase 75 mi-1 and mi-3, are there too.

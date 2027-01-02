@@ -29,7 +29,7 @@ shows, and can be taken back, replaced or cleared. Every clear of a step goes th
 
 Tasks 363 to 365 ran unattended in the night of 2027-01-02; their choices, each with its undo, are in the table of the
 ledger's header (user, 2027-01-02). Closed: Phase 57 mi-9, Phase 60 mi-24, Phase 64 mi-4, Phase 67 mi-1 and mi-3, Phase
-68 Task 315 mi-2 and Phase 71 mi-1, of Phase 67 mi-20 the late 취소, and mi-2. Deferred: mi-1, to Phase 76 Task 376. What
+68 Task 315 mi-2 and Phase 71 mi-1, of Phase 67 mi-20 the late 취소, and mi-2. Deferred: mi-1 and mi-3, to Phase 76 Tasks 376 and 372. What
 the close itself found is in the ledger, Close.
 
 ## Task contracts at close

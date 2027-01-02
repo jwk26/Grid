@@ -416,7 +416,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 72 | db | Completed | [Visual stage bundle 8: undoing a restore, and nothing archived on its own](execution-plan/archive/phase-72.md) | 335–340 | Accepted and archived (2027-01-01); four migrations on production at the close; Phase 69 mi-2 and Phase 71 mi-2 closed; mi-3 closed by the count of the close; mi-1, mi-2, mi-5 and mi-7 (Phase 73, but for mi-1) and mi-4 (Phase 74) carried in `Issues_Deferred.md`. |
 | Phase 73 | app | Planned | [Visual stage bundle 8: the Archive screen](#phase-73--the-archive-screen) | 341–349, 359 | Waited for Phases 70 and 72 (closed 2027-01-01) and was matched with both. Open since 2027-01-02, beside Phases 75 and 77 and before 76 (user, 2027-01-01). No migration. |
 | Phase 74 | app | Planned | [Visual stage bundle 8: the Trash screen](#phase-74--the-trash-screen) | 350–358, 379, 380 | Waits for Phase 73, closed and merged; not for the Calendar's phases. Tasks 379 and 380 are the question windows of the whole app (user, 2027-01-01). No migration. |
-| Phase 75 | app | Completed | [Visual stage bundle 7: the Calendar's rules](execution-plan/archive/phase-75.md) | 360–365, 377 | Accepted and archived (2027-01-02); no migration; Phase 57 mi-9, Phase 60 mi-24, Phase 64 mi-4, Phase 67 mi-1 and mi-3, Phase 68 Task 315 mi-2 and Phase 71 mi-1 closed; mi-1 (Phase 76) deferred. |
+| Phase 75 | app | Completed | [Visual stage bundle 7: the Calendar's rules](execution-plan/archive/phase-75.md) | 360–365, 377 | Accepted and archived (2027-01-02); no migration; Phase 57 mi-9, Phase 60 mi-24, Phase 64 mi-4, Phase 67 mi-1 and mi-3, Phase 68 Task 315 mi-2 and Phase 71 mi-1 closed; mi-1 and mi-3 (Phase 76) deferred. |
 | Phase 76 | app | Planned | [Visual stage bundle 7: the Calendar's screens](#phase-76--the-calendars-screens) | 366–376, 378 | Waits for Phase 75 and, by the user's order (user, 2027-01-01), for 73, both closed and merged. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 77 | db | Planned | [Visual stage bundle 9: an idea kept as done, and candidates that stay](#phase-77--an-idea-kept-as-done-and-candidates-that-stay) | 381–382 | Waits for Phase 72 alone, closed and merged; beside any app phase, deployed before or after 73. Two migrations. |
 | Phase 78 | app | Planned | [Visual stage bundle 9: the Ideas page, writing and splitting](#phase-78--the-ideas-page-writing-and-splitting) | 383–394, 403, 404 | Waits for Phases 73 and 74, closed and merged, and is matched with the code before its first task; Tasks 394 and 404 also for 77. Never open together with another app phase unless the user decides it. No migration. |
@@ -2550,8 +2550,8 @@ Calendar rule Tasks 360–365 and 377 are accepted (2027-01-01 and 2027-01-02); 
 the completion-time scope are in [the Phase 75 archive](execution-plan/archive/phase-75.md). On the Calendar's older
 screens: no press changes a day that it was not meant for; the lists, the days and the sidebar's mark hold what they
 should, in their order; a drop gives the day and asks what it has to; a cleared date can be put back; a step's date and
-its place are one call, in the task window too. No migration. Deferred: mi-1, to Phase 76 Task 376 (row in
-`Issues_Deferred.md`).
+its place are one call, in the task window too. No migration. Deferred: mi-1 and mi-3, to Phase 76 Tasks 376
+and 372 (rows in `Issues_Deferred.md`).
 
 ## Phase 76 — The Calendar's screens
 
@@ -2705,6 +2705,7 @@ forced-colours mode; Korean and English; the user's stage judgment.
 - `item-menu.ts`, `item-menu.tsx`, `copy/menu.ts` and tests: the three menus of SPEC's table, for a card of a day, of a day's list, of the month and a row of the left list; `…`, right-click, the menu keys, a hold; no `⌫`.
 - **Opening:** a task and a step over the Calendar in both views, the step with the focus on it; a project goes into the left list, which opens; 수정 by the one edit window, whose focus comes back to the card (the opener of Task 333).
 - **The focus** after the task window, opened by a card and by its address, after a trash, a cleared date and an Undo. `use-calendar-actions.ts` and `use-move-to-trash.ts` do the rest.
+- `use-calendar-actions.ts` and tests: a clear whose answer comes after a newer date was chosen is told once that date has ended without being saved, refused or taken back, for a task, a project and a step (Phase 75 mi-3).
 - `ko-copy.tsv`: 캘린더-15, 72; `maps/grid.json`: the 3 scenes. `Issues_Deferred.md`: Phase 68 MI-1 (the Calendar).
 
 **Dependencies:** Task 371. **Needs of the user:** one look.
