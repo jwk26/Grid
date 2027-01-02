@@ -19,7 +19,7 @@ idea in Trash.
 mi-1: an old call that waits while the migrations run can still leave an idea complete. So the second migration runs
 the one-time step again, and the close counts once more a minute after the push (user, 2027-01-02).
 
-Two migrations reach production at the close (ledger, Close), after the deploy of Phase 75; no Edge Function and no
+Two migrations reached production at the close (ledger, Close), after the deploy of Phase 75; no Edge Function and no
 secret. mi-2, older than the phase and found by the close
 review, has its row in `Issues_Deferred.md` (Phase 78 Task 394).
 
