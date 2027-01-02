@@ -418,7 +418,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 74 | app | Planned | [Visual stage bundle 8: the Trash screen](#phase-74--the-trash-screen) | 350–358, 379, 380 | Waits for Phase 73, closed and merged; not for the Calendar's phases. Tasks 379 and 380 are the question windows of the whole app (user, 2027-01-01). No migration. |
 | Phase 75 | app | Planned | [Visual stage bundle 7: the Calendar's rules](#phase-75--the-calendars-rules) | 360–365, 377 | Waits for Phase 70, closed and merged, and is matched with it before its first task; not for 72 or 73. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 76 | app | Planned | [Visual stage bundle 7: the Calendar's screens](#phase-76--the-calendars-screens) | 366–376, 378 | Waits for Phase 75, closed and merged; not for 73. Never open together with another app phase unless the user decides it. No migration. |
-| Phase 77 | db | Completed | [Visual stage bundle 9: an idea kept as done, and candidates that stay](execution-plan/archive/phase-77.md) | 381–382 | Accepted and archived (2027-01-02); two migrations on production at the close, after the deploy of Phase 75; mi-1 and mi-2 in the ledger's Close. |
+| Phase 77 | db | Completed | [Visual stage bundle 9: an idea kept as done, and candidates that stay](execution-plan/archive/phase-77.md) | 381–382 | Accepted and archived (2027-01-02); two migrations on production at the close, after the deploy of Phase 75; mi-1 ends with the count of that close; mi-2 (Phase 78) carried in `Issues_Deferred.md`. |
 | Phase 78 | app | Planned | [Visual stage bundle 9: the Ideas page, writing and splitting](#phase-78--the-ideas-page-writing-and-splitting) | 383–394, 403, 404 | Waits for Phases 73 and 74, closed and merged, and is matched with the code before its first task; Tasks 394 and 404 also for 77. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 79 | app | Planned | [Visual stage bundle 9: the Ideas page, placing and finishing](#phase-79--the-ideas-page-placing-and-finishing) | 395–402, 405 | Waits for Phases 77 and 78, closed and merged. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 80 | db | Planned | [Visual stage bundle 10: demo items at a first sign-up, what a backup holds, the old archive functions](#phase-80--demo-items-at-a-first-sign-up-what-a-backup-holds-and-the-end-of-the-old-archive-functions) | 406–409, 427, 428 | Waits for Phase 73, closed, merged and deployed, and for 72 and 77; beside any app phase. The first DB-lane phase opened after that deploy. Five migrations and the Edge Function. |
@@ -3092,7 +3092,8 @@ scope are in [the Phase 77 archive](execution-plan/archive/phase-77.md). An idea
 reopened, and a done one takes no other change; an idea in Trash keeps its candidates, so every restore brings
 them back. No screen changed, and the two new functions have no production caller until Phase 79. Two migrations
 reach production at the close (ledger, Close), after the deploy of Phase 75. mi-1 ends with the
-last count of that close; mi-2, older than the phase, waits for the user (ledger, Close).
+last count of that close; mi-2, older than the phase, is deferred
+to Phase 78 Task 394 (row in `Issues_Deferred.md`).
 
 ## Phase 78 — The Ideas page: writing and splitting
 
@@ -3398,7 +3399,7 @@ Copy: 아이디어-2, 3, 50, 60, 150, 151 · Tokens: as Task 391 · Behavior: SP
 ### Task 394: [ ] Moving an idea to Trash, and back
 
 **Files and actions:**
-- `scratch-trash-dialog.tsx`, `use-trash-scratch.ts`, `use-move-to-trash.ts` and tests: the question in the frame, 아이디어-5 and 6, a black button, without the lines about rows, candidates and the text that was begun; the command without the set of candidates; the hidden `.scratch-trash-dialog__mark` goes from every window that carries it, with its rule; the toast of a move with 되돌리기, whose owner is the one of every other item.
+- `scratch-trash-dialog.tsx`, `use-trash-scratch.ts`, `use-move-to-trash.ts` and tests: the question in the frame, 아이디어-5 and 6, a black button, without the lines about rows, candidates and the text that was begun; the command without the set of candidates, which ends Phase 77 mi-2 (a second tab took a candidate out while the question was open: each press was refused until a reload; its row in `Issues_Deferred.md`); the hidden `.scratch-trash-dialog__mark` goes from every window that carries it, with its rule; the toast of a move with 되돌리기, whose owner is the one of every other item.
 - **After 되돌리기** the idea is selected again, unless a text is begun or edited in another idea or something is being placed or on its way; from another page nothing is opened (user, 2027-01-01).
 - The window about an idea that went elsewhere (아이디어-23 to 25, 84 to 88, 160 to 163, 171 to 173) in the board's look with the line timer, standing still with a text begun.
 - `parts.css`, DESIGN_TOKENS table, `maps/ideas.json`; `src/lib/copy/ideas.ts`; PROMOTION_MAP §6.

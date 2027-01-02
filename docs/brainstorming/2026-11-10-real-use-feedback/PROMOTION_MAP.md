@@ -890,6 +890,12 @@ Added 2027-01-01 (the Phase 72 close). Closed there: Phase 69 mi-2, Phase 71 mi-
 | Phase 72 mi-4 | 9 (Phase 74 Task 351) |
 | Phase 72 mi-1 | when one of the three suites next grows |
 
+Added 2027-01-02 (the Phase 77 close).
+
+| Row | Phase |
+|---|---|
+| Phase 77 mi-2 | 10 (Phase 78 Task 394) |
+
 Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phase 65 mi-1 has nothing left: its breadcrumb part closed in Phase 68.
 
 | Row | Phase |
@@ -1063,4 +1069,4 @@ Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phas
 - 2027-01-01 — bundle 10 plan: Phase 80, Tasks 406–409, 427 and 428, Phase 81, Tasks 410–416, and Phase 82, Tasks 417–426 and 429. The check of an account chosen the second time is a task of its own (426), which can be left out without the rest of signing in from a guest (user). What they share with
   Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").
 - 2027-01-01 — Phase 72 closed, after Phase 70. No scene moved. Its deferred rows are in §6. Phase 80 counts and asks before its cleaning as Phase 72 did (user).
-- 2027-01-02 — Phase 77 closed, beside Phase 75 and deployed after it. No scene moved and no row of §6 is its own.
+- 2027-01-02 — Phase 77 closed, beside Phase 75 and deployed after it. No scene moved. Its deferred row is in §6.
