@@ -40,9 +40,9 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 ## Task 381 — An idea can be kept as done and reopened
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 381 acceptance (`/advise 381` is recommended before it, ledger header)
-- Open: mi-1 (for Task 382 and the close)
+- Status: Accepted
+- Next: Task 382 acceptance
+- Open: mi-1 (its part in Task 382 is built; the late count is the close's)
 
 ### Log
 - Work plan:
@@ -78,7 +78,8 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 - Review (`expert`, Finish): no Fix now, six low notes; it agrees with mi-1 going to Task 382 and the close. Fixed after it: a wrong number in the migration's header, the check of the second run and what the close does when its late count is not 0, the plan's silence about a dated idea that is open again, the table above. Left: the button [Reopen] of today's Ideas page (Checkpoint).
 - Review (advisory, 2027-01-02, acceptance): approve, nothing to change in the code. Apply, both in the plan's Production close of Phase 77: (1) Phase 75 is deployed before this phase, so that an idea finished on today's Calendar does not count as overdue again; (2) when the count of step (3) is not 0, `pnpm check:restore` can report `bits.status` as different, without a fault in the backup, until the first backup after the deploy. Not applied: none.
 - Decision: the three rows of Task 381 in the header's table are accepted as they stand (user, 2027-01-02).
-- Decision: Phase 75 is deployed before Phase 77 (user, 2027-01-02).
+- Decision: Phase 75 is deployed before Phase 77 (user, 2027-01-02). Reflected with both points of the advisory review in the plan: Production close, the table of waits, the Phase Index.
+- Decision: Task 381 is accepted (user, 2027-01-02).
 
 ### Checkpoint
 - Changed: the migration `20261063000000_done_scratch.sql`; `keepScratchDone()` and `reopenScratch()` in the store with `scratch-done-verdict.ts`; the state switch; two new database suites and the named places; SCHEMA and the plan. No screen.

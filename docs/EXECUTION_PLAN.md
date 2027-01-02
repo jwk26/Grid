@@ -3106,7 +3106,7 @@ In the examples 주말 여행 아이디어 is an idea with six rows, four of the
   idea with two rows and one candidate sent to Trash and restored, with its candidate; that idea opened by its address and its circle pressed, after which a row can be added; a row added, staged, placed and undone; the test items sent to Trash; no console error. **It comes after the deploy of Phase 75** (user, 2027-01-02), so that an idea finished on today's Calendar and opened again by (4) does not count as overdue; before or after Phase 73's.
   When the count of (3) is not 0, `pnpm check:restore` can report `bits.status` as different until the first backup after the deploy: its file then holds a complete idea that a restore opens, which is no fault in the backup.
 
-### Task 381: [ ] An idea can be kept as done and reopened
+### Task 381: [x] An idea can be kept as done and reopened
 
 **Files and actions:**
 - A new migration, by SCHEMA (matrix rows Keep as done and Reopen; Inbox/Triage command functions; Hooks 3 and 15):
