@@ -27,8 +27,9 @@ import type { ForcedState } from "@/lib/feedback/forced-item-status";
  *   client (`withDevClient`): the pending layer has already shown the change
  *   when the request is answered, so a forced `rejected` runs the real
  *   rollback and a forced unknown outcome runs the real refetch. Change staged
- *   type (Phase 58) is injected there too: it has no reconcile twin, and its
- *   recovery (the refetch and the classification) runs inside the store.
+ *   type (Phase 58), Keep as done and Reopen (Phase 77) are injected there too:
+ *   they have no reconcile twin, and their recovery (the refetch and the
+ *   classification) runs inside the store.
  */
 export const STATE_SWITCH_MARKER = "GRIDDO_STATE_SWITCH_DEV_ONLY";
 
@@ -58,6 +59,9 @@ const INJECTABLE_NAMES = [
   "undoDirectPlacement",
   "reconcileDirectPlacementUndo",
   "archiveScratch",
+  // At the Supabase client too (Phase 77).
+  "keepScratchDone",
+  "reopenScratch",
   "trashScratch",
   "reconcileTrashScratch",
   // Ordinary writes (Task 231): injected at the Supabase client, not at the DataStore.
@@ -178,7 +182,7 @@ const DATED_OUTCOMES = [...WRITE_OUTCOMES, "rejected-deadline"] as const;
 const UNARCHIVE_OUTCOMES = [...WRITE_OUTCOMES, "rejected-home-full"] as const;
 const UNDO_ARCHIVE_OUTCOMES = [...RESTORE_OUTCOMES, "rejected-home-full", "rejected-invalid-target"] as const;
 
-// Change staged type answers applied, already_applied, rejected or conflict, or no answer; with no
+// Change staged type, Keep as done and Reopen answer applied, already_applied, rejected or conflict, or no answer; with no
 // reconcile twin, a forced unknown outcome runs the store's own refetch and classification.
 const CLIENT_COMMAND_OUTCOMES = [
   "real",
@@ -284,6 +288,8 @@ const SPECS: Record<InjectableMethod, InjectableMethodSpec> = {
     RECONCILE_REJECTING_OUTCOMES,
   ),
   archiveScratch: command("Archive Scratch", null),
+  keepScratchDone: clientCommand("Keep as done"),
+  reopenScratch: clientCommand("Reopen"),
   trashScratch: command("Trash Scratch", "reconcileTrashScratch"),
   reconcileTrashScratch: reconcile("Trash Scratch", "reconcileTrashScratch"),
   createNode: writeSpec("Create Node"),

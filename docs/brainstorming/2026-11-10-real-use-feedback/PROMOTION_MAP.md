@@ -549,7 +549,7 @@ tasks).
 - **Decisions:** DECISION "Visual stage bundle 9" (user, 2027-01-01). Closes N8.
 - **Two tasks:** (1) Keep as done and Reopen, each checked against the version, and nothing else changes a finished idea; (2) an idea in Trash keeps its candidates, so that the restore that
   exists brings them back, for 되돌리기 too. No function of its own for that Undo.
-- **Waits for** Phase 72 alone (user) and runs beside any app phase. No scene and no screen change.
+- **Closed** on 2027-01-02. It waited for Phase 72 alone (user) and ran beside Phase 75, after which it is deployed (user, 2027-01-02). No scene and no screen change.
 - **Not in it** (user): what §3.10b holds.
 
 ### 3.10b The DB phase after Phase 73 (Phase 80, §3.11a)
@@ -890,6 +890,12 @@ Added 2027-01-01 (the Phase 72 close). Closed there: Phase 69 mi-2, Phase 71 mi-
 | Phase 72 mi-4 | 9 (Phase 74 Task 351) |
 | Phase 72 mi-1 | when one of the three suites next grows |
 
+Added 2027-01-02 (the Phase 77 close).
+
+| Row | Phase |
+|---|---|
+| Phase 77 mi-2 | 10 (Phase 78 Task 394) |
+
 Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phase 65 mi-1 has nothing left: its breadcrumb part closed in Phase 68.
 
 | Row | Phase |
@@ -1064,3 +1070,4 @@ Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phas
   Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").
 - 2027-01-01 — Phase 72 closed, after Phase 70. No scene moved. Its deferred rows are in §6. Phase 80 counts and asks before its cleaning as Phase 72 did (user).
 - 2027-01-02 — Phase 75 closed, after Phase 72. No scene moved. All eight rows of it in §6 are closed (of Phase 67 mi-20 the late 취소); its two deferred rows, Phase 75 mi-1 and mi-3, are there too.
+- 2027-01-02 — Phase 77 closed, beside Phase 75 and deployed after it. No scene moved. Its deferred row is in §6.

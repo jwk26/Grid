@@ -428,11 +428,18 @@ describe("unstage_candidate", () => {
     });
   });
 
-  it("does not need an active Scratch, as the Dexie command does not", async () => {
+  it("refuses a Scratch that is archived or in Trash, and its reconcile then says conflict (Phase 77)", async () => {
     await withActor(A(), async (db, owner) => {
       const t = await staged(db, owner);
-      await owner(() => sql(db, "update app.bits set archived_at = 5 where id = $1", [t.scratch]));
-      expect(await unstage(db, t.cand, 1, t.src, 2)).toMatchObject({ status: "applied" });
+      for (const column of ["archived_at", "deleted_at"]) {
+        await owner(() => sql(db, `update app.bits set archived_at = null, deleted_at = null where id = $1; update app.bits set ${column} = 5 where id = $1`, [t.scratch]));
+        const refused = await unstage(db, t.cand, 1, t.src, 2);
+        expect(refused, column).toMatchObject({ status: "rejected", rejection: { code: "invalid_target" } });
+        expect(refused.changes.bits?.upserted[0]).toMatchObject({ id: t.scratch, [column]: 5 });
+        expect(await reconcileUnstage(db, t.cand, 1, t.src, 2)).toMatchObject({ status: "conflict" });
+        expect(await candidate(db, t.cand)).toMatchObject({ version: 1 });
+        expect(await source(db, t.src)).toMatchObject({ version: 2 });
+      }
     });
   });
 

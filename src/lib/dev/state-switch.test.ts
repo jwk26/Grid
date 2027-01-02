@@ -90,12 +90,12 @@ describe("injectable method table", () => {
     }
     expect(names.size).toBe(23);
     expect(WRITE_METHODS).toHaveLength(24);
-    // Every ordinary write and Change staged type, and nothing else, is injected at the client.
-    expect(new Set(CLIENT_METHODS)).toEqual(new Set([...WRITE_METHODS, "changeStagedType"]));
+    // Every ordinary write and the commands without a reconcile twin, and nothing else, are injected at the client.
+    expect(new Set(CLIENT_METHODS)).toEqual(new Set([...WRITE_METHODS, "changeStagedType", "keepScratchDone", "reopenScratch"]));
   });
 
-  it("injects Change staged type at the client as a command, with no reconcile outcomes", () => {
-    const spec = injectableMethodSpec("changeStagedType");
+  it.each(["changeStagedType", "keepScratchDone", "reopenScratch"] as const)("injects %s at the client as a command, with no reconcile outcomes", (method) => {
+    const spec = injectableMethodSpec(method);
     expect(spec).toMatchObject({ kind: "command", injectedAt: "client", recordsFrom: null });
     expect(spec.outcomes).toEqual(["real", "unknown-before-send", "unknown-after-commit", "rejected", "conflict"]);
   });
@@ -652,6 +652,24 @@ describe("ordinary writes (Task 231)", () => {
       const answered = (await client.rpc("change_staged_type" as never, {} as never)) as unknown as { data: unknown };
       expect(answered.data).toEqual({ status: "conflict", result: null, changes: {} });
       expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it.each([["keepScratchDone", "keep_scratch_done"], ["reopenScratch", "reopen_scratch"]] as const)("forces each outcome of %s", async (method, fn) => {
+      const { rpc, client } = setup();
+      for (const [outcome, data] of [
+        ["rejected", { status: "rejected", result: null, changes: {}, rejection: { code: "not_found" } }],
+        ["conflict", { status: "conflict", result: null, changes: {} }],
+        ["unknown-before-send", null],
+      ] as const) {
+        queue(method, outcome);
+        const answered = (await client.rpc(fn as never, {} as never)) as unknown as { data: unknown; status: number };
+        expect(answered.data, outcome).toEqual(data);
+        if (data === null) expect(answered.status).toBe(0);
+      }
+      expect(rpc).not.toHaveBeenCalled();
+      queue(method, "unknown-after-commit");
+      expect(((await client.rpc(fn as never, {} as never)) as unknown as { status: number }).status).toBe(0);
+      expect(rpc).toHaveBeenCalledTimes(1);
     });
 
     it("never touches an Inbox command function or get_snapshot", async () => {

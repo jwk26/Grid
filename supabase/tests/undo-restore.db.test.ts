@@ -863,7 +863,7 @@ describe("back under the former project", () => {
 });
 
 describe("an idea", () => {
-  it("goes back with its rows; a candidate staged meanwhile goes, its row gets a version", async () => {
+  it("goes back with its rows and its candidates, also one that was staged meanwhile", async () => {
     await withActor(authed(user), async (db, owner) => {
       const [inbox, idea, second, row, staged, cand, kept] = Array.from({ length: 7 }, () => randomUUID());
       await owner(async () => {
@@ -890,12 +890,16 @@ describe("an idea", () => {
       expect(await same(db)).toEqual(was);
       await db.query("rollback to savepoint plain");
       expect((await step("stage_candidate", [cand, idea, staged, 1, "bit"])).status).toBe("applied");
+      const candidates = async () => (await db.query("select to_jsonb(c) as r from app.staged_candidates c order by id")).rows;
+      const [two, rows] = [await candidates(), (await db.query("select to_jsonb(s) as r from app.scratch_breakdowns s order by id")).rows];
       const e = await step("undo_restore", [value]);
       expect(e.status).toBe("applied");
-      expect(e.changes.staged_candidates).toEqual({ upserted: [], deleted: [cand] });
-      expect(e.changes.scratch_breakdowns?.upserted).toMatchObject([{ id: staged, version: 3 }]);
+      expect(Object.keys(e.changes).sort()).toEqual(["bits", "nodes"]);
+      expect(await candidates()).toEqual(two);
+      expect(two).toHaveLength(2);
+      expect((await db.query("select to_jsonb(s) as r from app.scratch_breakdowns s order by id")).rows).toEqual(rows);
       expect(e.changes.nodes?.upserted).toMatchObject([{ id: inbox, mtime: await now(db), version: 1 }]);
-      expect(await same(db)).toEqual(was);
+      expect((await same(db)).filter((r) => (r as Row).id !== cand)).toEqual(was);
     });
   });
 });

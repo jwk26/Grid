@@ -524,6 +524,14 @@ export const FUNCTION_CASES: Record<string, FunctionCases> = {
     crossAccount: { file: "archive-scratch-commands.db.test.ts", title: "leaves another account's rows untouched and sees nothing of them" },
     changeSet: { file: "archive-scratch-commands.db.test.ts", title: "before + changes equals after for Archive, recovery and their rejections" },
   },
+  keep_scratch_done: {
+    crossAccount: { file: "done-scratch.db.test.ts", title: "leave another account's idea alone and see nothing of it" },
+    changeSet: { file: "done-scratch.db.test.ts", title: "before + changes equals after for Keep as done, Reopen and their refusals" },
+  },
+  reopen_scratch: {
+    crossAccount: { file: "done-scratch.db.test.ts", title: "leave another account's idea alone and see nothing of it" },
+    changeSet: { file: "done-scratch.db.test.ts", title: "before + changes equals after for Keep as done, Reopen and their refusals" },
+  },
   trash_scratch: {
     crossAccount: { file: "trash-scratch-commands.db.test.ts", title: "leaves another account's rows untouched and sees nothing of them" },
     changeSet: { file: "trash-scratch-commands.db.test.ts", title: "before + changes equals after for Trash Scratch, its reconcile and their rejections" },

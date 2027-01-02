@@ -79,6 +79,51 @@ describe("the request each command sends", () => {
     ]);
   });
 
+  it("Trash and its reconcile send null when the set is left out", async () => {
+    const { rpc, store } = setup(() => ok({ status: "not_applied" }));
+    const trash = { operationId: OP, scratchBitId: SCRATCH, expectedVersion: 5 };
+    await store.trashScratch(trash);
+    await store.reconcileTrashScratch(trash);
+    const args = { p_scratch_id: SCRATCH, p_expected_version: 5, p_candidates: null };
+    expect(rpc.mock.calls).toStrictEqual([["trash_scratch", args], ["reconcile_trash_scratch", args]]);
+  });
+
+  // The methods stay until Phase 78; their only other tests called the real functions.
+  it("each reconcile sends the arguments of its command, and those without a deleted id refetch when already applied", async () => {
+    const source = { ...baseEntities.scratchBreakdown, id: SOURCE, scratchBitId: SCRATCH };
+    const unstage = { operationId: OP, candidateId: CANDIDATE, candidateExpectedVersion: 2, sourceBreakdownId: SOURCE, sourceExpectedVersion: 3 };
+    const title = { operationId: OP, scratchBitId: SCRATCH, expectedVersion: 5, baseTitle: "Old", title: "New" };
+    const save = { operationId: OP, breakdownId: SOURCE, expectedVersion: 3, baseContent: "Old", baseOrder: 0, content: "New", order: 1 };
+    const remove = { operationId: OP, breakdownId: SOURCE, expectedVersion: 3, scratchBitId: SCRATCH, scratchExpectedVersion: 5 };
+    const stage = { operationId: OP, candidateId: CANDIDATE, scratchBitId: SCRATCH, sourceBreakdownId: SOURCE, sourceExpectedVersion: 3, resultType: "bit" as const };
+    const undo = {
+      operationId: OP, resultSnapshot: { ...baseEntities.bit, id: RESULT }, sourceSnapshot: source,
+      candidateSnapshot: { ...baseEntities.stagedCandidate, id: CANDIDATE, scratchBitId: SCRATCH, sourceBreakdownId: SOURCE },
+    };
+    const trash = { operationId: OP, scratchBitId: SCRATCH, expectedVersion: 5, candidates: [] };
+    type Store = ReturnType<typeof setup>["store"];
+    const pairs: [fn: string, send: (s: Store) => Promise<unknown>, ask: (s: Store) => Promise<unknown>, refetches: number][] = [
+      ["save_scratch_title", (s) => s.saveScratchTitle(title), (s) => s.reconcileSaveScratchTitle(title), 0],
+      ["save_breakdown", (s) => s.saveBreakdown(save), (s) => s.reconcileSaveBreakdown(save), 0],
+      ["delete_breakdown", (s) => s.deleteBreakdown(remove), (s) => s.reconcileDeleteBreakdown(remove), 1],
+      ["stage_candidate", (s) => s.stageCandidate(stage), (s) => s.reconcileStageCandidate(stage), 0],
+      ["unstage_candidate", (s) => s.unstageCandidate(unstage), (s) => s.reconcileUnstageCandidate(unstage), 1],
+      ["undo_staged_placement", (s) => s.undoStagedPlacement(undo), (s) => s.reconcileStagedPlacementUndo(undo), 1],
+      ["trash_scratch", (s) => s.trashScratch(trash), (s) => s.reconcileTrashScratch(trash), 1],
+    ];
+    for (const [fn, send, ask, refetches] of pairs) {
+      const { rpc, store, snapshot } = setup(() => ok({ status: "already_applied" }));
+      await snapshot.load();
+      await send(store);
+      const refetch = vi.spyOn(snapshot, "refetch");
+      await ask(store);
+      expect(rpc.mock.calls.map(([name]) => name)).toEqual([fn, `reconcile_${fn}`]);
+      expect(rpc.mock.calls[1][1], fn).toEqual(rpc.mock.calls[0][1]);
+      expect(Object.keys(rpc.mock.calls[1][1]), fn).not.toHaveLength(0);
+      expect(refetch, fn).toHaveBeenCalledTimes(refetches);
+    }
+  });
+
   it("Undo sends snake_case rows without user_id; a Node result is told by its level key", async () => {
     const { rpc, store } = setup(() => ok({ status: "applied" }));
     const source = { ...baseEntities.scratchBreakdown, id: SOURCE, scratchBitId: SCRATCH };
@@ -136,6 +181,24 @@ describe("an already_applied answer carries no deleted id", () => {
     const refetch = vi.spyOn(snapshot, "refetch");
     await store.reconcileDirectPlacement(placement);
     expect(refetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("an idea in Trash keeps its candidates", () => {
+  it("they are read for an idea that is not in Trash alone, so a page that has it open still empties its wells", async () => {
+    const candidate = stagedCandidateToRow({ ...baseEntities.stagedCandidate, id: CANDIDATE, scratchBitId: SCRATCH, sourceBreakdownId: SOURCE }, USER);
+    const bit = (deletedAt: number | null, version: number) => bitToRow({ ...baseEntities.bit, id: SCRATCH, deletedAt, version } as never, USER);
+    const { store, snapshot } = setup((name) => name === "trash_scratch"
+      ? ok({ status: "applied", changes: { bits: { upserted: [bit(9, 6)], deleted: [] } } })
+      : ok({ status: "applied", changes: { bits: { upserted: [bit(null, name === "restore_bit" ? 7 : 5)], deleted: [] }, staged_candidates: { upserted: [candidate], deleted: [] } } }));
+    await snapshot.load();
+    await store.addBreakdown(addCommand); // any answer that carries the candidate
+    expect(await store.getStagedCandidates(SCRATCH)).toMatchObject([{ id: CANDIDATE }]);
+    await store.trashScratch({ operationId: OP, scratchBitId: SCRATCH, expectedVersion: 5 });
+    expect(await store.getStagedCandidates(SCRATCH)).toEqual([]);
+    expect(await store.getAllStagedCandidates()).toMatchObject([{ id: CANDIDATE }]);
+    await store.restoreBit(SCRATCH);
+    expect(await store.getStagedCandidates(SCRATCH)).toMatchObject([{ id: CANDIDATE }]);
   });
 });
 

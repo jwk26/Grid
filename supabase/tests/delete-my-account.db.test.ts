@@ -47,6 +47,8 @@ const CALLS: Record<string, () => string> = {
   add_breakdown: () => `public.add_breakdown(${uuid()}, ${uuid()}, 1, 'x')`,
   archive_bit: () => `public.archive_bit(${uuid()})`,
   archive_node: () => `public.archive_node(${uuid()})`,
+  keep_scratch_done: () => `public.keep_scratch_done(${uuid()}, 1)`,
+  reopen_scratch: () => `public.reopen_scratch(${uuid()}, 1)`,
   archive_scratch: () => `public.archive_scratch(${uuid()}, 1)`,
   change_staged_type: () => `public.change_staged_type(${uuid()}, 1, ${uuid()}, 1, 'bit')`,
   classify_archive_scratch_recovery: () => `public.classify_archive_scratch_recovery(${uuid()}, 1, 1)`,

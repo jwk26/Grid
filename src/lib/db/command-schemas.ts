@@ -139,6 +139,12 @@ export const archiveScratchCommandSchema = z.object({
   }).strict(),
 }).strict();
 
+export const scratchDoneCommandSchema = z.object({
+  operationId: repositoryOperationIdSchema,
+  scratchBitId: z.string().uuid(),
+  expectedVersion: commandVersionSchema,
+}).strict();
+
 export const trashScratchCommandSchema = z.object({
   operationId: repositoryOperationIdSchema,
   scratchBitId: z.string().uuid(),
@@ -153,7 +159,7 @@ export const trashScratchCommandSchema = z.object({
       new Set(items.map((item) => item.candidateId)).size === items.length &&
       new Set(items.map((item) => item.sourceBreakdownId)).size === items.length,
     "Trash Scratch candidates must be a set",
-  ),
+  ).optional(),
 }).strict();
 
 export const trashScratchResultSchema = z.object({

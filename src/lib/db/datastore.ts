@@ -243,6 +243,21 @@ export type ArchiveScratchRecoveryResult =
     }>
   | UnknownRepositoryOperationOutcome;
 
+/** Keep as done and Reopen (Phase 77): the idea at the version that the caller saw. */
+export type ScratchDoneCommand = RepositoryOperationCommand<{
+  scratchBitId: string;
+  expectedVersion: number;
+}>;
+
+/** The answer of both. An unknown outcome is judged from the account read again, or is `unknown`; never a resend. */
+export type ScratchDoneResult =
+  | RepositoryOperationResult<{
+      status: RepositoryOperationStatus;
+      scratch: Bit | null;
+      rejection?: CommandRejection;
+    }>
+  | UnknownRepositoryOperationOutcome;
+
 export type TrashScratchCandidate = Readonly<{
   candidateId: string;
   candidateExpectedVersion: number;
@@ -253,7 +268,8 @@ export type TrashScratchCandidate = Readonly<{
 export type TrashScratchCommand = RepositoryOperationCommand<{
   scratchBitId: string;
   expectedVersion: number;
-  candidates: readonly TrashScratchCandidate[];
+  /** The candidates that a question showed, compared by the server; left out, nothing is compared (Hook 4). They stay. */
+  candidates?: readonly TrashScratchCandidate[];
 }>;
 
 export type TrashScratchResult = RepositoryOperationResult<{
@@ -408,6 +424,17 @@ export interface DataStore {
   classifyArchiveScratchRecovery(
     recovery: PendingOperationRecovery,
   ): Promise<ArchiveScratchRecoveryResult>;
+
+  // --- An idea kept as done (Phase 77) ---
+  /**
+   * Keeps an idea as done: every row placed, at least one, no candidate (SCHEMA Hook 15). It then takes no other change
+   * until `reopenScratch()`. No component or hook calls either until Phase 79. A refusal is an answer, not a throw,
+   * and so is an unknown outcome, judged from the account read again (`scratchDoneVerdict`). When the account was left
+   * before the answer, the call throws an error that is marked as reported.
+   */
+  keepScratchDone(command: ScratchDoneCommand): Promise<ScratchDoneResult>;
+  /** Opens a done idea again, with the answers of `keepScratchDone()`. */
+  reopenScratch(command: ScratchDoneCommand): Promise<ScratchDoneResult>;
 
   // --- Authoritative Inbox Scratch Trash ---
   trashScratch(command: TrashScratchCommand): Promise<TrashScratchResult>;

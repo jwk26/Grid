@@ -187,9 +187,8 @@ describe("change_staged_type: refusals, in SCHEMA's order", () => {
     });
   });
 
-  // No write path leaves a candidate under an inactive Scratch today: soft_delete_bit and
-  // archive_bit refuse an Inbox Bit, trash_scratch removes the candidates, archive_scratch needs
-  // none. The check still runs after the Scratch lock, so these cases seed the state directly.
+  // trash_scratch leaves the candidates since Phase 77; soft_delete_bit and archive_bit refuse an Inbox
+  // Bit and archive_scratch needs none. The check runs after the Scratch lock.
   it("is invalid_target for a trashed Scratch that still holds the candidate, even when the postcondition holds", async () => {
     await withActor(A(), async (db, owner) => {
       const t = await staged(db, owner);
@@ -210,15 +209,16 @@ describe("change_staged_type: refusals, in SCHEMA's order", () => {
     });
   });
 
-  it("is invalid_target, not conflict, for a Scratch trashed by trash_scratch, which removed the candidate", async () => {
+  it("is invalid_target for a Scratch trashed by trash_scratch, whose candidate stays as it was", async () => {
     await withActor(A(), async (db, owner) => {
       const t = await staged(db, owner);
       expect(await call(db, "trash_scratch", [t.scratch, 5, trashSet(t.cand, 1, t.src, 2)])).toMatchObject({ status: "applied" });
-      expect(await candidate(db, t.cand)).toBeUndefined();
+      const cand = await candidate(db, t.cand);
       const envelope = await change(db, t.cand, 1, t.src, 2, "bit");
       expect(envelope).toMatchObject({ status: "rejected", rejection: { code: "invalid_target" } });
-      expect(envelope.changes.staged_candidates).toBeUndefined();
-      expect(await source(db, t.src)).toMatchObject({ version: 3 });
+      expect(envelope.changes.staged_candidates?.upserted).toEqual([cand]);
+      expect(cand).toMatchObject({ result_type: "node", version: 1 });
+      expect(await source(db, t.src)).toMatchObject({ version: 2 });
     });
   });
 
@@ -447,8 +447,16 @@ describe("change_staged_type: concurrency (S30)", () => {
       const [first, second] = await race(t.u, doTrash, doChange(t), "change_staged_type");
       expect(first.status).toBe("applied");
       expect(second).toMatchObject({ status: "rejected", rejection: { code: "invalid_target" } });
-      expect(await rowOf(t.owner, "staged_candidates", t.cand)).toBeUndefined();
-      expect(await rowOf(t.owner, "scratch_breakdowns", t.src)).toMatchObject({ version: 2 });
+      expect(await rowOf(t.owner, "staged_candidates", t.cand)).toMatchObject({ result_type: "node", version: 1 });
+      expect(await rowOf(t.owner, "scratch_breakdowns", t.src)).toMatchObject({ version: 1 });
+    }), 30_000);
+
+  it.each([["the set that was shown", false, "conflict"], ["null", true, "applied"]] as const)("a trash with %s waits for the change and sees it", (_label, none, status) =>
+    withFresh("cst-race-trash-2", async (t) => {
+      const doTrash = (db: Client) => call(db, "trash_scratch", [t.scratch, 5, none ? null : trashSet(t.cand, 1, t.src, 1)]);
+      const [first, second] = await race(t.u, doChange(t), doTrash, "trash_scratch");
+      expect([first.status, second.status]).toEqual(["applied", status]);
+      expect(await rowOf(t.owner, "staged_candidates", t.cand)).toMatchObject({ result_type: "bit", version: 2 });
     }), 30_000);
 
   it.each([true, false])("Change and Unstage on one base (Change first: %s): one wins, no deadlock", (changeFirst) =>

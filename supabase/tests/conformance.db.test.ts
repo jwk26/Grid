@@ -174,7 +174,7 @@ describe("conformance: Trash Scratch", () => {
     });
   });
 
-  it("a candidate staged after the confirmation makes Trash conflict and removes nothing", async () => {
+  it("a candidate staged after the confirmation makes a Trash that sends a set conflict, and one without a set takes it along", async () => {
     await withActor(A(), async (db, owner) => {
       const t = await setup(db, owner);
       const cand = randomUUID();
@@ -188,6 +188,8 @@ describe("conformance: Trash Scratch", () => {
       expect(await call(db, "reconcile_trash_scratch", [t.scratch, 5, JSON.stringify(set)])).toMatchObject({ status: "conflict" });
       expect(await snap(db)).toEqual(before);
       expect(await row(db, "staged_candidates", cand)).toBeDefined();
+      expect(await call(db, "trash_scratch", [t.scratch, 5, null])).toMatchObject({ status: "applied" });
+      expect((await db.query("select count(*)::int as n from app.staged_candidates where scratch_bit_id = $1", [t.scratch])).rows).toEqual([{ n: 2 }]);
     });
   });
 });
@@ -255,6 +257,7 @@ describe("conformance: database constraints and the function catalog", () => {
       "add_breakdown", "save_scratch_title", "save_breakdown", "delete_breakdown", "stage_candidate", "unstage_candidate",
       "place_staged_candidate", "place_direct_breakdown", "undo_staged_placement", "undo_direct_placement", "archive_scratch", "trash_scratch",
       "change_staged_type", // Phase 58: no reconcile function (SCHEMA §Inbox/Triage command functions)
+      "keep_scratch_done", "reopen_scratch", // Phase 77: none either
     ];
     const reconciles = [
       "reconcile_add_breakdown", "reconcile_save_scratch_title", "reconcile_save_breakdown", "reconcile_delete_breakdown",

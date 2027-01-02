@@ -6,6 +6,7 @@ import type {
   DirectPlacementUndoCommand,
   SaveBreakdownCommand,
   SaveScratchTitleCommand,
+  ScratchDoneCommand,
   StageCandidateCommand,
   StagedPlacementCommand,
   StagedPlacementUndoCommand,
@@ -157,6 +158,12 @@ export const reconcileDirectUndoCall = (c: DirectPlacementUndoCommand) =>
 export const archiveScratchCall = (c: { scratchBitId: string; expectedVersion: number }) =>
   call("archive_scratch", { p_scratch_id: c.scratchBitId, p_expected_version: c.expectedVersion });
 
+// No reconcile twin for either (SCHEMA §Inbox/Triage command functions).
+export const keepScratchDoneCall = (c: ScratchDoneCommand) =>
+  call("keep_scratch_done", { p_scratch_id: c.scratchBitId, p_expected_version: c.expectedVersion });
+export const reopenScratchCall = (c: ScratchDoneCommand) =>
+  call("reopen_scratch", { p_scratch_id: c.scratchBitId, p_expected_version: c.expectedVersion });
+
 export const classifyRecoveryCall = (c: PendingOperationRecovery) =>
   call("classify_archive_scratch_recovery", {
     p_scratch_id: c.scratchBitId,
@@ -167,12 +174,13 @@ export const classifyRecoveryCall = (c: PendingOperationRecovery) =>
 const trashArgs = (c: TrashScratchCommand): Args<"trash_scratch"> => ({
   p_scratch_id: c.scratchBitId,
   p_expected_version: c.expectedVersion,
-  p_candidates: c.candidates.map((item) => ({
+  // Null, never left out: the function has no default.
+  p_candidates: c.candidates?.map((item) => ({
     candidate_id: item.candidateId,
     candidate_expected_version: item.candidateExpectedVersion,
     source_breakdown_id: item.sourceBreakdownId,
     source_expected_version: item.sourceExpectedVersion,
-  })),
+  })) ?? null,
 });
 export const trashScratchCall = (c: TrashScratchCommand) => call("trash_scratch", trashArgs(c));
 export const reconcileTrashScratchCall = (c: TrashScratchCommand) => call("reconcile_trash_scratch", trashArgs(c));
