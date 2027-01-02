@@ -324,8 +324,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 365 — A cleared date can be put back
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 365 acceptance
+- Status: Accepted
+- Next: the close of the phase (`/end-phase`)
 - Open: none
 
 ### Log
@@ -351,6 +351,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Review (Finish, on screen too): nothing to fix now. Six low notes: 1 재시도 did nothing after a press on the bin of the undated row → fixed; 2 to 6 → Unresolved.
 - Review (the fix of 1): nothing to fix now. Its note, a date that waited and was dropped still ended the older toast's Undo → fixed as the reviewer had tried it in a copy, with a test; no review after that.
 - Gate on that fix: all pass (6657 unit tests, lint, typecheck, build, diff check).
+- Decision: accepted, with the four choices of the header's table, the English of the six toasts among them (user, 2027-01-02).
 
 ### Checkpoint
 - Changed: `use-calendar-actions.ts` (the owner of a clear, its toast and its 되돌리기), `give-step-date.ts`, `read-account-again.ts` (what a clear took), `use-chunk-actions.ts` (a step's calls as plain functions), `use-calendar-drop.ts`, `feedback.ts` and the copy table (알림-36 to 41), the made-up server of the tests (it refuses a step later than its task), tests; SPEC, SCHEMA Hook 2.

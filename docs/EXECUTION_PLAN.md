@@ -2871,7 +2871,7 @@ task's window open and a small window in it, and with a delete of its neighbour 
 
 **Commit message:** `feat(calendar): a drop asks about the parent's deadline and about what is later inside`.
 
-### Task 365: [ ] A cleared date can be put back
+### Task 365: [x] A cleared date can be put back
 
 **Files and actions:**
 - `use-calendar-actions.ts` and tests, the one owner of clearing, for the `×` and the bin of today's cards and a drop on the left list, later for the menu: the write, the toast once the server has confirmed it, 되돌리기, and every outcome. Plain functions behind the hook, as `use-move-to-trash.ts`, so that Undo works from any page.
