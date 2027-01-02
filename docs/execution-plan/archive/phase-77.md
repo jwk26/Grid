@@ -7,7 +7,7 @@ the app lane's Phase 75.
 
 381: `keep_scratch_done()` and `reopen_scratch()`, each checked against the version. A done idea takes no other
 change: ten commands ask `internal.active_inbox_scratch()`, which wants an open one now; Unstage and the Scratch
-Archive ask for themselves. No step, no `update_bit()` and no restored backup makes an idea done. Every idea that
+Archive ask for themselves. No step and no `update_bit()` makes an idea done, and no restored backup an unfinished one. Every idea that
 was complete is opened once. The store has both commands, with the verdict of a lost answer.
 
 382: `trash_scratch()` writes the idea and the Inbox Node alone, so `restore_bit()` brings the candidates back in
@@ -20,7 +20,7 @@ mi-1: an old call that waits while the migrations run can still leave an idea co
 the one-time step again, and the close counts once more a minute after the push (user, 2027-01-02).
 
 Two migrations reach production at the close (ledger, Close), after the deploy of Phase 75; no Edge Function and no
-secret. Nothing is deferred.
+secret. mi-2, older than the phase, was found by the close review (ledger, Close).
 
 ## Task contracts at close
 
